@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BusinessProfileController;
+use App\Http\Controllers\Api\V1\DirectoryController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use Illuminate\Support\Facades\Route;
@@ -37,5 +39,20 @@ Route::prefix('v1')->group(function () {
         Route::delete('/organizations/{id}/members/{memberId}', [OrganizationController::class, 'removeMember'])
             ->middleware('org.member');
         Route::post('/organizations/invitations/accept', [OrganizationController::class, 'acceptInvitation']);
+
+        // Business profile management (org context required).
+        Route::middleware('org.member')->group(function () {
+            Route::get('/businesses/profile', [BusinessProfileController::class, 'show']);
+            Route::put('/businesses/profile', [BusinessProfileController::class, 'update']);
+            Route::post('/businesses/profile/logo', [BusinessProfileController::class, 'uploadLogo']);
+            Route::post('/businesses/profile/verification', [BusinessProfileController::class, 'submitVerification']);
+        });
     });
+
+    // Public directory (FR-4) — no auth, published profiles only.
+    Route::get('/directory', [DirectoryController::class, 'index']);
+    Route::get('/directory/autocomplete', [DirectoryController::class, 'autocomplete']);
+    Route::get('/directory/categories', [DirectoryController::class, 'categories']);
+    Route::get('/directory/locations', [DirectoryController::class, 'locations']);
+    Route::get('/directory/{slug}', [DirectoryController::class, 'show'])->where('slug', '.*');
 });

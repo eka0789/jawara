@@ -1,6 +1,7 @@
 ---
 title: Epics & Stories — JAWARA MVP
 status: final
+implemented: E1-E6 (2026-11-21)
 created: 2026-11-21
 updated: 2026-11-21
 prd: ../prds/prd-jawara-2026-11-21/prd.md

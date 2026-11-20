@@ -1,6 +1,6 @@
 # JAWARA — API Contract v1
 
-Semua endpoint di bawah prefix `/api/v1`. Auth: Sanctum SPA cookie (CSRF via `/sanctum/csrf-cookie`). Context organisasi privat: header `X-Organization-Id` (divalidasi keanggotaan server-side).
+Semua endpoint di bawah prefix `/api/v1`. Auth: Sanctum SPA cookie (CSRF via `/sanctum/csrf-cookie`). Context organisasi privat: header `X-Organization-Id` (divalidasi keanggotaan server-side oleh middleware `org.member`).
 
 ## Envelope
 
@@ -8,29 +8,71 @@ Semua endpoint di bawah prefix `/api/v1`. Auth: Sanctum SPA cookie (CSRF via `/s
 // sukses tunggal
 { "data": { ... } }
 // koleksi terpaginasi
-{ "data": [ ... ], "meta": { "current_page", "last_page", "per_page", "total" } }
-// error
-{ "message": "human readable", "errors": { "field": ["msg"] } }   // 422/4xx
+{ "data": [ ... ], "meta": { "current_page", "last_page", "total" } }
+// error validasi
+{ "message": "human readable", "errors": { "field": ["msg"] } }   // 422
 ```
 
-## Route groups (dari spec)
-
-`/auth/*`, `/users/*`, `/organizations/*`, `/businesses/*`, `/categories/*`, `/suppliers/*`, `/products/*`, `/services/*`, `/rfqs/*`, `/quotations/*`, `/purchase-orders/*`, `/conversations/*`, `/messages/*`, `/notifications/*`, `/admin/*`.
-
-## Endpoint MVP (di-update per epic selesai)
+## Endpoint (status MVP)
 
 | Method | Path | Auth | Keterangan |
 |---|---|---|---|
-| GET | /health | — | Health check (db, redis, app) |
-| POST | /auth/register | — | Daftar user + verifikasi email |
-| POST | /auth/login | — | Login (rate limited) |
-| POST | /auth/logout | ✓ | Logout sesi saat ini |
-| GET | /auth/me | ✓ | Profil user + organisasi keanggotaan |
-| POST | /auth/email/verify | ✓ | Verifikasi token email |
-| POST | /auth/password/forgot / reset | — | Reset password |
-| GET/POST | /organizations | ✓ | Daftar organisasi saya / buat organisasi |
-| GET/PATCH | /organizations/{id} | ✓ | Detail / update (owner/admin) |
-| POST | /organizations/{id}/switch | ✓ | Set context organisasi aktif |
-| GET/POST | /organizations/{id}/members | ✓ | Anggota + invite |
-| DELETE | /organizations/{id}/members/{userId} | ✓ | Keluarkan anggota (policy) |
-| PATCH | /organizations/{id}/members/{userId}/role | ✓ | Ganti peran (anti-escalation) |
+| GET | /health | — | Health check (app, database, cache) |
+| POST | /auth/register | — | Daftar + kirim email verifikasi (throttle 10/menit) |
+| POST | /auth/login | — | Login (throttle) |
+| POST | /auth/logout | ✓ | Hapus token sesi |
+| GET | /auth/me | ✓ | Profil + daftar organisasi aktif + peran |
+| POST | /auth/email/verify | — | Verifikasi { id, hash } |
+| POST | /auth/email/resend | ✓ | Kirim ulang verifikasi |
+| POST | /auth/password/forgot · /reset | — | Reset password |
+| GET/POST | /organizations | ✓ | Daftar organisasi saya / buat (creator = Owner) |
+| GET/PATCH | /organizations/{id} | ✓+org | Detail / update (rank ≥ admin) |
+| GET | /organizations/{id}/members | ✓+org | Anggota aktif |
+| POST | /organizations/{id}/members/invite | ✓+org | Undang anggota (rank ≥ admin) |
+| PATCH | /organizations/{id}/members/{memberId}/role | ✓+org | Ganti peran (anti-escalation, audit) |
+| DELETE | /organizations/{id}/members/{memberId} | ✓+org | Keluarkan (owner terakhir terlindungi) |
+| POST | /organizations/invitations/accept | ✓ | Terima undangan { token } |
+| GET/PUT | /businesses/profile | ✓+org | Profil bisnis organisasi |
+| POST | /businesses/profile/logo | ✓+org | Upload logo (whitelist gambar) |
+| POST | /businesses/profile/verification | ✓+org | Kirim dokumen verifikasi (disk privat) |
+| GET | /directory | — | Direktori publik: `q, category, location, verified, page` |
+| GET | /directory/autocomplete | — | Autocomplete nama |
+| GET | /directory/categories · /locations | — | Opsi filter |
+| GET | /directory/{slug} | — | Profil publik perusahaan |
+| GET/POST | /rfqs | ✓+org | RFQ milik organisasi (buyer) |
+| PATCH | /rfqs/{id} | ✓+org | Edit RFQ draft |
+| POST | /rfqs/{id}/publish | ✓+org | Publish (wajib punya items, audit) |
+| POST | /rfqs/{id}/close | ✓+org | Close/cancel `{ action }` |
+| POST | /rfqs/{id}/invite | ✓+org | Undang supplier `{ supplier_organization_ids }` |
+| GET | /opportunities | ✓+org | RFQ publik/terundang untuk supplier |
+| POST | /rfqs/{rfqId}/quotations | ✓+org | Submit penawaran (server-computed total, idempotency_key) |
+| GET | /quotations · /{id} | ✓+org | Penawaran supplier |
+| POST | /quotations/{id}/withdraw | ✓+org | Tarik penawaran |
+| POST | /quotations/{quotationId}/accept | ✓+org | Buyer terima penawaran (award + snapshot immutable) |
+| POST | /quotations/{quotationId}/reject | ✓+org | Buyer tolak penawaran |
+| POST | /quotations/{quotationId}/purchase-order | ✓+org | Buat PO (idempotent per quotation) |
+| GET | /purchase-orders · /{id} | ✓+org | Daftar/detail PO |
+| POST | /purchase-orders/{id}/transition | ✓+org | Transisi status PO (approval rank-gated) |
+| GET/POST | /catalog/products | ✓+org | Kelola produk (draft/published/archived) |
+| PATCH | /catalog/products/{id} | ✓+org | Update produk |
+| POST | /catalog/products/{id}/archive | ✓+org | Arsipkan |
+| POST/PATCH | /catalog/services[/{id}] | ✓+org | Kelola jasa |
+| GET | /catalog | ✓+org | Katalog organisasi |
+| GET | /products | — | Katalog publik + search + filter kategori |
+| GET | /products/{slug} | — | Detail produk (harga privat disembunyikan AD-3) |
+| GET | /storefront/{orgSlug} | — | Storefront organisasi |
+| POST | /inquiries | — | Inquiry produk/jasa (opsional login) |
+| GET | /product-categories | — | Kategori produk |
+
+## State machines (AD-4)
+
+- **RFQ**: `draft → published → closed|cancelled`, `published → awarded`
+- **Quotation**: `draft → submitted → revised → accepted|rejected|withdrawn|expired`
+- **PO**: `draft → pending_approval → approved → issued → acknowledged → completed|cancelled` (cancel wajib `reason`)
+- Accept quotation ≠ transaksi selesai: PO adalah dokumen terpisah dengan snapshot finansial immutable (AD-3).
+
+## Konvensi
+
+- ID: UUID string. Tanggal: ISO-8601 UTC. Uang: decimal string + `currency` (default `IDR`).
+- Konteks organisasi: header `X-Organization-Id`; server memverifikasi keanggotaan aktif.
+- Semua operasi kritis (publish, accept, PO) berada dalam DB transaction + audit_logs.

@@ -193,6 +193,300 @@ parameters:
 			path: app/Domain/Organization/Actions/CreateOrganizationAction.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\OrganizationMember\:\:\$organization_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/AcceptQuotationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/AcceptQuotationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$rfq_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/AcceptQuotationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/AcceptQuotationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AuditLog\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/AcceptQuotationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Quotation\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: app/Domain/Procurement/Actions/AcceptQuotationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Rfq\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/AcceptQuotationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rfq\:\:\$buyer_organization_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CloseRfqAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rfq\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CloseRfqAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rfq\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CloseRfqAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CloseRfqAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AuditLog\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CloseRfqAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Procurement/Actions/CreatePurchaseOrderAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CreatePurchaseOrderAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CreatePurchaseOrderAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$supplier_organization_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CreatePurchaseOrderAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$total_amount\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Procurement/Actions/CreatePurchaseOrderAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\QuotationItem\:\:\$line_total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CreatePurchaseOrderAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\QuotationItem\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CreatePurchaseOrderAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\QuotationItem\:\:\$unit_of_measure\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CreatePurchaseOrderAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\QuotationItem\:\:\$unit_price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CreatePurchaseOrderAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Procurement/Actions/CreatePurchaseOrderAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AuditLog\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CreatePurchaseOrderAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\PurchaseOrder\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CreatePurchaseOrderAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\PurchaseOrder\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CreatePurchaseOrderAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\PurchaseOrderItem\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/CreatePurchaseOrderAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rfq\:\:\$buyer_organization_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/PublishRfqAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rfq\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/PublishRfqAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rfq\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Procurement/Actions/PublishRfqAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/PublishRfqAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AuditLog\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/PublishRfqAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rfq\:\:\$buyer_organization_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/SubmitQuotationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rfq\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/SubmitQuotationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rfq\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Procurement/Actions/SubmitQuotationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rfq\:\:\$quotation_deadline_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/SubmitQuotationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rfq\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/SubmitQuotationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\RfqItem\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/SubmitQuotationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\RfqItem\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Procurement/Actions/SubmitQuotationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\RfqItem\:\:\$unit_of_measure\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/SubmitQuotationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Procurement/Actions/SubmitQuotationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AuditLog\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/SubmitQuotationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Quotation\:\:firstOrNew\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/SubmitQuotationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Quotation\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/SubmitQuotationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\QuotationItem\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/SubmitQuotationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PurchaseOrder\:\:\$buyer_organization_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/TransitionPurchaseOrderAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PurchaseOrder\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/TransitionPurchaseOrderAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PurchaseOrder\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Domain/Procurement/Actions/TransitionPurchaseOrderAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/TransitionPurchaseOrderAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AuditLog\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Procurement/Actions/TransitionPurchaseOrderAction.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$email\.$#'
 			identifier: property.notFound
 			count: 1
@@ -223,6 +517,24 @@ parameters:
 			path: app/Http/Controllers/Api/V1/AuthController.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$rfq\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Api/V1/AwardController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/V1/AwardController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\PurchaseOrder\:\:forOrganization\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 3
+			path: app/Http/Controllers/Api/V1/AwardController.php
+
+		-
 			message: '#^Call to an undefined method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:download\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -251,6 +563,30 @@ parameters:
 			identifier: staticMethod.notFound
 			count: 1
 			path: app/Http/Controllers/Api/V1/BusinessProfileController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Product\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/CatalogController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Product\:\:forOrganization\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 3
+			path: app/Http/Controllers/Api/V1/CatalogController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Service\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/CatalogController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Service\:\:forOrganization\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: app/Http/Controllers/Api/V1/CatalogController.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\BusinessProfile\>\:\:published\(\)\.$#'
@@ -305,6 +641,204 @@ parameters:
 			identifier: staticMethod.notFound
 			count: 2
 			path: app/Http/Controllers/Api/V1/OrganizationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$category\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$images\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$min_order_quantity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$organization\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$price_visibility\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$unit_of_measure\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$variants\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Service\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Service\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Service\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Service\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Service\:\:\$price_visibility\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Service\:\:\$service_area\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Service\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Service\:\:\$starting_price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Product\>\:\:published\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Service\>\:\:published\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Product\:\:findOrFail\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\ProductInquiry\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Service\:\:findOrFail\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PublicCatalogController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Quotation\:\:forOrganization\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 3
+			path: app/Http/Controllers/Api/V1/QuotationController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Rfq\:\:published\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/QuotationController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\RfqInvitation\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 3
+			path: app/Http/Controllers/Api/V1/QuotationController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Rfq\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/RfqController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Rfq\:\:forOrganization\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 6
+			path: app/Http/Controllers/Api/V1/RfqController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\RfqInvitation\:\:firstOrCreate\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/RfqController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\RfqItem\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/RfqController.php
 
 		-
 			message: '#^Call to an undefined static method App\\Models\\Organization\:\:find\(\)\.$#'
@@ -459,6 +993,54 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
 			identifier: property.notFound
+			count: 11
+			path: tests/Feature/Api/V1/CatalogApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Api/V1/CatalogApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Organization\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Feature/Api/V1/CatalogApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Api/V1/CatalogApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Api/V1/CatalogApiTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: tests/Feature/Api/V1/CatalogApiTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: tests/Feature/Api/V1/CatalogApiTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Role\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: tests/Feature/Api/V1/CatalogApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
 			count: 1
 			path: tests/Feature/Api/V1/DirectoryApiTest.php
 
@@ -569,6 +1151,72 @@ parameters:
 			identifier: staticMethod.notFound
 			count: 7
 			path: tests/Feature/Api/V1/OrganizationApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Feature/Api/V1/ProcurementFlowTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Organization\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Api/V1/ProcurementFlowTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rfq\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 18
+			path: tests/Feature/Api/V1/ProcurementFlowTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rfq\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Api/V1/ProcurementFlowTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Feature/Api/V1/ProcurementFlowTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/ProcurementFlowTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\PurchaseOrder\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/ProcurementFlowTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Rfq\:\:findOrFail\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/ProcurementFlowTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\RfqInvitation\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/ProcurementFlowTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\RfqItem\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 7
+			path: tests/Feature/Api/V1/ProcurementFlowTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Role\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/ProcurementFlowTest.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Organization\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Organization\>\:\:\$id\.$#'

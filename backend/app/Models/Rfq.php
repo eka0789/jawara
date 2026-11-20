@@ -44,6 +44,12 @@ class Rfq extends Model
         ];
     }
 
+    /** @return BelongsTo<Organization, $this> */
+    public function buyer(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class, 'buyer_organization_id');
+    }
+
     /** @return BelongsTo<User, $this> */
     public function creator(): BelongsTo
     {

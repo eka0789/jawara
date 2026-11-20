@@ -1,10 +1,16 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\AwardController;
 use App\Http\Controllers\Api\V1\BusinessProfileController;
+use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\DirectoryController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\OrganizationController;
+use App\Http\Controllers\Api\V1\PublicCatalogController;
+use App\Http\Controllers\Api\V1\QuotationController;
+use App\Http\Controllers\Api\V1\RfqController;
+use App\Models\ProductCategory;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -46,7 +52,48 @@ Route::prefix('v1')->group(function () {
             Route::put('/businesses/profile', [BusinessProfileController::class, 'update']);
             Route::post('/businesses/profile/logo', [BusinessProfileController::class, 'uploadLogo']);
             Route::post('/businesses/profile/verification', [BusinessProfileController::class, 'submitVerification']);
+
+            // RFQ (buyer side, FR-6).
+            Route::get('/rfqs', [RfqController::class, 'index']);
+            Route::post('/rfqs', [RfqController::class, 'store']);
+            Route::get('/rfqs/{id}', [RfqController::class, 'show']);
+            Route::patch('/rfqs/{id}', [RfqController::class, 'update']);
+            Route::post('/rfqs/{id}/publish', [RfqController::class, 'publish']);
+            Route::post('/rfqs/{id}/close', [RfqController::class, 'close']);
+            Route::post('/rfqs/{id}/invite', [RfqController::class, 'invite']);
+
+            // Award & PO (buyer side, FR-6).
+            Route::post('/quotations/{quotationId}/accept', [AwardController::class, 'acceptQuotation']);
+            Route::post('/quotations/{quotationId}/reject', [AwardController::class, 'rejectQuotation']);
+            Route::post('/quotations/{quotationId}/purchase-order', [AwardController::class, 'createPurchaseOrder']);
+            Route::get('/purchase-orders', [AwardController::class, 'purchaseOrders']);
+            Route::get('/purchase-orders/{id}', [AwardController::class, 'showPurchaseOrder']);
+            Route::post('/purchase-orders/{id}/transition', [AwardController::class, 'transitionPurchaseOrder']);
+
+            // Quotations (supplier side, FR-6).
+            Route::get('/opportunities', [QuotationController::class, 'openRfqs']);
+            Route::get('/quotations', [QuotationController::class, 'index']);
+            Route::get('/quotations/{id}', [QuotationController::class, 'show']);
+            Route::post('/rfqs/{rfqId}/quotations', [QuotationController::class, 'submit']);
+            Route::post('/quotations/{id}/withdraw', [QuotationController::class, 'withdraw']);
+
+            // Catalog management (FR-5).
+            Route::get('/catalog', [CatalogController::class, 'index']);
+            Route::post('/catalog/products', [CatalogController::class, 'storeProduct']);
+            Route::patch('/catalog/products/{id}', [CatalogController::class, 'updateProduct']);
+            Route::post('/catalog/products/{id}/archive', [CatalogController::class, 'archiveProduct']);
+            Route::post('/catalog/services', [CatalogController::class, 'storeService']);
+            Route::patch('/catalog/services/{id}', [CatalogController::class, 'updateService']);
         });
+    });
+
+    // Public catalog (FR-5) — no auth, published listings only.
+    Route::get('/products', [PublicCatalogController::class, 'index']);
+    Route::get('/products/{slug}', [PublicCatalogController::class, 'show']);
+    Route::get('/storefront/{orgSlug}', [PublicCatalogController::class, 'storefront']);
+    Route::post('/inquiries', [PublicCatalogController::class, 'submitInquiry']);
+    Route::get('/product-categories', function () {
+        return response()->json(['data' => ProductCategory::orderBy('name')->get(['id', 'name', 'slug'])]);
     });
 
     // Public directory (FR-4) — no auth, published profiles only.

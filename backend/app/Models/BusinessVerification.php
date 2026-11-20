@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Enums\VerificationStatus;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BusinessVerification extends Model
 {
+    use HasUuids;
+
     protected $fillable = [
         'organization_id',
         'business_profile_id',

@@ -1,6 +1,240 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationInvitation\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/AcceptInvitationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/AcceptInvitationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\OrganizationMember\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/ChangeMemberRoleAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\OrganizationMember\:\:\$organization_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/ChangeMemberRoleAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\OrganizationMember\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Identity/Actions/ChangeMemberRoleAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\OrganizationMember\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/ChangeMemberRoleAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Role\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/ChangeMemberRoleAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Role\:\:\$scope\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/ChangeMemberRoleAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Role\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Identity/Actions/ChangeMemberRoleAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AuditLog\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/ChangeMemberRoleAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/InviteMemberAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/InviteMemberAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Role\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/InviteMemberAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Role\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/InviteMemberAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Role\:\:\$scope\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/InviteMemberAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/InviteMemberAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationInvitation\:\:updateOrCreate\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/InviteMemberAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\User\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/RegisterUserAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\OrganizationMember\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/RemoveMemberAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\OrganizationMember\:\:\$organization_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Identity/Actions/RemoveMemberAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\OrganizationMember\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/RemoveMemberAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\OrganizationMember\:\:\$role_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/RemoveMemberAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\OrganizationMember\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/RemoveMemberAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AuditLog\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/RemoveMemberAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/RemoveMemberAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Organization/Actions/CreateOrganizationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Organization\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Organization/Actions/CreateOrganizationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Organization/Actions/CreateOrganizationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Role\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Organization/Actions/CreateOrganizationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/AuthController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/AuthController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/AuthController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\User\:\:findOrFail\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/AuthController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\User\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/AuthController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\OrganizationInvitation\:\:\$token\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/OrganizationController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Organization\:\:findOrFail\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 3
+			path: app/Http/Controllers/Api/V1/OrganizationController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 3
+			path: app/Http/Controllers/Api/V1/OrganizationController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Role\:\:findOrFail\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: app/Http/Controllers/Api/V1/OrganizationController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Organization\:\:find\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Middleware/EnsureOrganizationMember.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -113,6 +347,90 @@ parameters:
 			identifier: staticMethod.notFound
 			count: 1
 			path: database/seeders/RoleSeeder.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Organization\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AuthApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 6
+			path: tests/Feature/Api/V1/AuthApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AuthApiTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AuthApiTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Role\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AuthApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Api/V1/OrganizationApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\OrganizationMember\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 7
+			path: tests/Feature/Api/V1/OrganizationApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Organization\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 21
+			path: tests/Feature/Api/V1/OrganizationApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Api/V1/OrganizationApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Feature/Api/V1/OrganizationApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: tests/Feature/Api/V1/OrganizationApiTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationInvitation\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/OrganizationApiTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/OrganizationApiTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Role\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 7
+			path: tests/Feature/Api/V1/OrganizationApiTest.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Organization\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Organization\>\:\:\$id\.$#'

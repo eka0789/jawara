@@ -18,7 +18,7 @@ class BillingController extends Controller
 {
     public function plans(): JsonResponse
     {
-        $plans = Plan::where('is_active', true)->with('planFeatures:plan_id,feature_key,limit_value')->get();
+        $plans = Plan::where('is_active', true)->with('features:plan_id,feature_key,limit_value')->get();
 
         return response()->json(['data' => $plans->map(fn ($p) => [
             'id' => $p->id,
@@ -26,7 +26,7 @@ class BillingController extends Controller
             'slug' => $p->slug,
             'monthly_price' => $p->monthly_price,
             'currency' => $p->currency,
-            'features' => $p->planFeatures->map(fn ($f) => ['key' => $f->feature_key, 'limit' => $f->limit_value]),
+            'features' => $p->features->map(fn ($f) => ['key' => $f->feature_key, 'limit' => $f->limit_value]),
         ])]);
     }
 

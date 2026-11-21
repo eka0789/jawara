@@ -64,6 +64,37 @@ Semua endpoint di bawah prefix `/api/v1`. Auth: Sanctum SPA cookie (CSRF via `/s
 | POST | /inquiries | — | Inquiry produk/jasa (opsional login) |
 | GET | /product-categories | — | Kategori produk |
 
+### E7 Messaging & Notifications
+
+| Method | Path | Auth | Keterangan |
+|---|---|---|---|
+| GET/POST | /conversations | ✓+org | Daftar/buat percakapan buyer↔supplier |
+| GET | /conversations/{id} · /{id}/messages | ✓+org | Detail & riwayat (participant-only) |
+| POST | /conversations/{id}/messages | ✓+org | Kirim pesan (+lampiran disk privat) |
+| POST | /conversations/{id}/read | ✓+org | Tandai terbaca (clear notif) |
+| GET | /notifications · /notifications/unread-count | ✓ | Notifikasi user-level |
+| POST | /notifications/{id}/read · /read-all | ✓ | Tandai terbaca |
+
+### E8 Admin & Moderation (platform.role gate)
+
+| Method | Path | Keterangan |
+|---|---|---|
+| GET | /admin/overview | Statistik platform |
+| GET/POST | /admin/verifications[/{id}/review] | Antrean + review 5-status (anti self-approval) |
+| GET | /admin/verifications/{id}/document | Unduh dokumen privat (ter-audit) |
+| GET/POST | /admin/organizations[/{id}/status] | Suspensi/reinstatement |
+| GET/POST | /admin/reports[/{id}/resolve] | Laporan pengguna |
+| GET | /admin/audit-logs · /admin/analytics | Jejak audit & KPI |
+
+### E9 Billing & E10 Stats
+
+| Method | Path | Keterangan |
+|---|---|---|
+| GET | /plans · /stats | Publik: daftar plan & statistik agregat |
+| GET/POST | /billing · /billing/subscribe · /billing/cancel | Langganan organisasi (aktivasi hanya via admin/webhook) |
+| POST | /billing/invoices/{id}/confirm | Konfirmasi manual (admin platform) |
+| POST | /webhooks/payments | Webhook provider (signature verified, idempotent) |
+
 ## State machines (AD-4)
 
 - **RFQ**: `draft → published → closed|cancelled`, `published → awarded`

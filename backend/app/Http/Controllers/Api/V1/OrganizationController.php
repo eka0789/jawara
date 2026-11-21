@@ -13,6 +13,7 @@ use App\Http\Requests\Organization\CreateOrganizationRequest;
 use App\Http\Requests\Organization\InviteMemberRequest;
 use App\Http\Requests\Organization\UpdateMemberRoleRequest;
 use App\Http\Requests\Organization\UpdateOrganizationRequest;
+use App\Models\BusinessProfile;
 use App\Models\Organization;
 use App\Models\OrganizationMember;
 use App\Models\Role;
@@ -110,6 +111,23 @@ class OrganizationController extends Controller
         $invitation->update(['status' => 'revoked']);
 
         return response()->json(['message' => 'Undangan dibatalkan.']);
+    }
+
+    /** Tier 3: public referral landing — resolve a referral code to org info. */
+    public function resolveReferral(Request $request, string $code): JsonResponse
+    {
+        $organization = Organization::where('referral_code', $code)
+            ->where('status', 'active')
+            ->firstOrFail();
+
+        $profile = BusinessProfile::forOrganization($organization)->first();
+
+        return response()->json(['data' => [
+            'ref' => $code,
+            'organization_name' => $organization->name,
+            'profile_name' => $profile?->display_name,
+            'profile_slug' => $profile?->slug,
+        ]]);
     }
 
     public function acceptInvitation(Request $request, AcceptInvitationAction $action): JsonResponse

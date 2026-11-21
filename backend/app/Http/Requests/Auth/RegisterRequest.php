@@ -19,6 +19,7 @@ class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', Password::min(8)],
+            'referral_code' => ['nullable', 'string', 'max:20'],
         ];
     }
 }

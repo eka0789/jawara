@@ -45,6 +45,7 @@ const NAV_GROUPS = [
       { key: "opportunities", label: "Peluang Penjualan", href: (id: string) => `/dashboard/org/${id}/opportunities` },
       { key: "quotations", label: "Penawaran Saya", href: (id: string) => `/dashboard/org/${id}/quotations` },
       { key: "pos", label: "Purchase Order", href: (id: string) => `/dashboard/org/${id}/pos` },
+  { key: "connections", label: "Koneksi", href: (id: string) => `/dashboard/connections` },
     ],
   },
   {

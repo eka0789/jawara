@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader, VerificationBadge } from "@/components/SiteHeader";
 import { fetchPublic } from "@/lib/api";
 import type { CompanyProfile } from "@/lib/types";
+import { ProfileTrustWidgets } from "@/components/ProfileTrustWidgets";
 
 // FR-4 / FR-9: canonical, indexable company profile page with structured data (AD-9).
 export const instant = false;
@@ -89,6 +90,11 @@ function ProfileBody({ company }: { company: CompanyProfile }) {
                   {company.display_name}
                 </h1>
                 <VerificationBadge status={company.verification_status} />
+                {company.founding_partner && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#B45309]/10 px-3 py-1 text-xs font-bold text-[#B45309]">
+                    ★ Founding Partner
+                  </span>
+                )}
               </div>
               <p className="mt-2 text-sm font-medium text-slate-600">
                 {[company.category, company.location].filter(Boolean).join(" · ") ||
@@ -186,6 +192,11 @@ function ProfileBody({ company }: { company: CompanyProfile }) {
               )}
           </dl>
         </aside>
+      </div>
+
+      {/* Tier 1 trust widgets: rating, reviews, follow */}
+      <div className="mx-auto max-w-5xl px-4 pb-10 sm:px-6">
+        <ProfileTrustWidgets slug={company.slug} organizationName={company.display_name} />
       </div>
     </main>
   );

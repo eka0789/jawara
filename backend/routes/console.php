@@ -7,3 +7,6 @@ use Illuminate\Support\Facades\Schedule;
 
 // Expire quotations past their valid_until window, nightly.
 Schedule::command('quotations:expire')->dailyAt('01:00');
+
+// Tier 3: email onboarding sequence (day 1/3/7), daily at 07:00.
+Schedule::command('jawara:send-onboarding-emails')->dailyAt('07:00');

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class BusinessProfile extends Model
@@ -50,6 +51,40 @@ class BusinessProfile extends Model
     public function location(): BelongsTo
     {
         return $this->belongsTo(BusinessLocation::class, 'location_id');
+    }
+
+    /** @return HasMany<BusinessReview, $this> */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(BusinessReview::class);
+    }
+
+    /**
+     * Tier 1: profile completeness percentage (spec Phase 10 — profile
+     * completion drives directory quality). Weighted over public fields.
+     */
+    public function completenessPercentage(): int
+    {
+        $checks = [
+            'display_name' => 10,
+            'description' => 25,
+            'category_id' => 15,
+            'location_id' => 15,
+            'logo_path' => 10,
+            'public_email' => 10,
+            'public_phone' => 5,
+            'website_url' => 5,
+            'full_address' => 5,
+        ];
+
+        $score = 0;
+        foreach ($checks as $field => $weight) {
+            if (filled($this->{$field})) {
+                $score += $weight;
+            }
+        }
+
+        return $score;
     }
 
     public function scopePublished(Builder $query): Builder

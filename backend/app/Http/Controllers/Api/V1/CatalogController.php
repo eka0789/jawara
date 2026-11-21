@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\BusinessFollow;
+use App\Models\Notification;
 use App\Models\Product;
 use App\Models\Service;
 use Illuminate\Http\JsonResponse;
@@ -63,7 +65,13 @@ class CatalogController extends Controller
         $product = Product::forOrganization($organization)->findOrFail($id);
         $validated = $this->validateProduct($request, partial: true);
 
+        $wasPublished = $product->status === 'published';
         $product->update($validated);
+
+        // Tier 1: notify followers when a product goes live for the first time.
+        if (! $wasPublished && $product->status === 'published') {
+            $this->notifyFollowers($product);
+        }
 
         return response()->json(['data' => $product, 'message' => 'Produk diperbarui.']);
     }
@@ -150,5 +158,31 @@ class CatalogController extends Controller
         }
 
         return $validated;
+    }
+
+    /** Tier 1: fan out "produk baru" notifications to organization followers. */
+    private function notifyFollowers(Product $product): void
+    {
+        $followers = BusinessFollow::where('organization_id', $product->organization_id)->pluck('user_id');
+
+        if ($followers->isEmpty()) {
+            return;
+        }
+
+        $now = now();
+        $rows = $followers->map(fn ($userId) => [
+            'id' => (string) Str::uuid(),
+            'user_id' => $userId,
+            'type' => 'product.published',
+            'title' => 'Produk baru dari supplier yang Anda ikuti',
+            'body' => $product->name,
+            'link' => '/products/'.$product->slug,
+            'data' => json_encode(['product_id' => $product->id]),
+            'read_at' => null,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ])->all();
+
+        Notification::insert($rows);
     }
 }

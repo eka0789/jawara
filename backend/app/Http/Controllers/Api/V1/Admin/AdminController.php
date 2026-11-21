@@ -12,6 +12,7 @@ use App\Models\ModerationAction;
 use App\Models\Notification;
 use App\Models\Organization;
 use App\Models\OrganizationMember;
+use App\Models\Product;
 use App\Models\PurchaseOrder;
 use App\Models\Quotation;
 use App\Models\Report;
@@ -101,6 +102,15 @@ class AdminController extends Controller
                     'verification_status' => $profileStatus,
                     'verified_at' => $profileStatus === 'verified' ? now() : null,
                 ]);
+
+                // Tier 3 Founding Partner (spec Phase 10): the first 100
+                // verified organizations earn the badge automatically.
+                if ($profileStatus === 'verified') {
+                    $verifiedCount = BusinessProfile::where('verification_status', 'verified')->count();
+                    if ($verifiedCount <= 100) {
+                        Organization::where('id', $verification->organization_id)->update(['founding_partner' => true]);
+                    }
+                }
             }
 
             ModerationAction::create([
@@ -234,6 +244,28 @@ class AdminController extends Controller
         ]);
 
         return response()->json(['data' => $report, 'message' => 'Laporan diperbarui.']);
+    }
+
+    /** Tier 2: feature a published product for N days (revenue stream #2). */
+    public function featureProduct(Request $request, string $id): JsonResponse
+    {
+        $validated = $request->validate(['days' => ['required', 'integer', 'min:1', 'max:90']]);
+
+        $product = Product::published()->findOrFail($id);
+        $product->update(['featured_until' => now()->addDays($validated['days'])]);
+
+        ModerationAction::create([
+            'moderator_user_id' => $request->user()->id,
+            'action' => 'product.featured',
+            'subject_type' => Product::class,
+            'subject_id' => $product->id,
+            'data' => ['days' => $validated['days']],
+        ]);
+
+        return response()->json([
+            'data' => ['featured_until' => $product->featured_until->toIso8601String()],
+            'message' => "Produk ditampilkan selama {$validated['days']} hari.",
+        ]);
     }
 
     public function auditLogs(Request $request): JsonResponse

@@ -100,6 +100,38 @@ export default function DashboardPage() {
                 </div>
               </div>
 
+              {/* Tier 3: referral share card */}
+              {me?.organizations.some((o) => o.referral_code) && (
+                <div className="mt-8 rounded-xl border border-amber-300 bg-amber-50 p-5">
+                  <p className="font-bold text-[#0B1F3A]">Ajak bisnis lain bergabung</p>
+                  <p className="mt-1 text-sm text-slate-600">
+                    Bagikan tautan undangan Anda — bisnis yang mendaftar lewat
+                    tautan ini tercatat sebagai jaringan Anda.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {me.organizations
+                      .filter((o) => o.referral_code)
+                      .map((o) => (
+                        <button
+                          key={o.id}
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard
+                              ?.writeText(
+                                `${window.location.origin}/join/${o.referral_code}`
+                              )
+                              .then(() => alert("Tautan undangan disalin!"))
+                              .catch(() => undefined);
+                          }}
+                          className="inline-flex min-h-[36px] items-center rounded-lg border border-amber-400 bg-white px-3.5 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+                        >
+                          Salin tautan: {o.name}
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              )}
+
               {/* Organizations section */}
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>

@@ -25,6 +25,7 @@ class AuthController extends Controller
             $request->validated('name'),
             $request->validated('email'),
             $request->validated('password'),
+            $request->validated('referral_code'),
         );
 
         $user->sendEmailVerificationNotification();
@@ -100,6 +101,7 @@ class AuthController extends Controller
                 'name' => $m->organization->name,
                 'slug' => $m->organization->slug,
                 'role' => $m->role->slug,
+                'referral_code' => $m->organization->referral_code,
             ])->values();
 
         return response()->json([

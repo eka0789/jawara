@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Shared\Contracts\SearchService;
 use App\Http\Controllers\Controller;
 use App\Models\BusinessCategory;
+use App\Models\BusinessConnection;
+use App\Models\BusinessFollow;
 use App\Models\BusinessLocation;
 use App\Models\BusinessProfile;
+use App\Models\ProfileView;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -84,13 +87,28 @@ class DirectoryController extends Controller
         ]);
     }
 
-    public function show(string $slug): JsonResponse
+    public function show(Request $request, string $slug): JsonResponse
     {
         $profile = BusinessProfile::query()
             ->published()
             ->with(['category:id,name,slug', 'location:id,name,slug,city'])
             ->where('slug', $slug)
             ->firstOrFail();
+
+        // Tier 3 analytics: privacy-preserving view tracking (1 row per
+        // org + visitor + day). Anonymous viewers are hashed IP only.
+        $ipHash = hash('sha256', $request->ip().'|'.$request->userAgent());
+        ProfileView::firstOrCreate([
+            'organization_id' => $profile->organization_id,
+            'ip_hash' => $ipHash,
+            'view_date' => now()->toDateString(),
+        ], [
+            'viewer_user_id' => $request->user()?->id,
+        ]);
+
+        $isFollowing = $request->user()
+            ? BusinessFollow::where('user_id', $request->user()->id)->where('organization_id', $profile->organization_id)->exists()
+            : null;
 
         return response()->json([
             'data' => [
@@ -104,9 +122,20 @@ class DirectoryController extends Controller
                 'public_phone' => $profile->public_phone,
                 'full_address' => $profile->full_address,
                 'verification_status' => $profile->verification_status,
+                'founding_partner' => $profile->organization?->founding_partner ?? false,
                 'category' => $profile->category?->name,
                 'location' => $profile->location?->city ?? $profile->location?->name,
                 'updated_at' => $profile->updated_at?->toIso8601String(),
+                // Tier 1 trust widgets
+                'rating_avg' => (float) ($profile->reviews()->avg('rating') ?? 0),
+                'reviews_count' => $profile->reviews()->count(),
+                'followers_count' => BusinessFollow::where('organization_id', $profile->organization_id)->count(),
+                'connections_count' => BusinessConnection::where(fn ($q) => $q
+                    ->where('requester_organization_id', $profile->organization_id)
+                    ->orWhere('target_organization_id', $profile->organization_id))
+                    ->where('status', 'accepted')->count(),
+                'completeness' => $profile->completenessPercentage(),
+                'is_following' => $isFollowing,
             ],
         ]);
     }

@@ -22,12 +22,15 @@ class Organization extends Model
         'legal_name',
         'organization_type',
         'status',
+        'referral_code',
+        'founding_partner',
     ];
 
     protected function casts(): array
     {
         return [
             'organization_type' => OrganizationType::class,
+            'founding_partner' => 'boolean',
         ];
     }
 

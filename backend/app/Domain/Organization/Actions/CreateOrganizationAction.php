@@ -24,6 +24,8 @@ class CreateOrganizationAction
                 'legal_name' => $legalName,
                 'organization_type' => $organizationType,
                 'status' => 'active',
+                // Tier 3 referral: unique shareable code per organization.
+                'referral_code' => strtoupper(substr(md5($name.now()->timestamp.Str::random(4)), 0, 8)),
             ]);
 
             OrganizationMember::create([

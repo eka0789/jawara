@@ -29,7 +29,7 @@ class PublicCatalogController extends Controller
         $query = Product::query()
             ->published()
             ->with(['category:id,name,slug', 'organization:id,name,slug'])
-            ->select(['id', 'organization_id', 'category_id', 'name', 'slug', 'description', 'unit_of_measure', 'min_order_quantity', 'price', 'price_visibility', 'currency']);
+            ->select(['id', 'organization_id', 'category_id', 'name', 'slug', 'description', 'unit_of_measure', 'min_order_quantity', 'price', 'price_visibility', 'currency', 'featured_until']);
 
         if (! empty($validated['q'])) {
             // AD-10 (H7 audit fix): search behind SearchService interface.
@@ -41,7 +41,11 @@ class PublicCatalogController extends Controller
             $query->whereHas('category', fn ($q) => $q->where('slug', $validated['category']));
         }
 
-        $products = $query->orderBy('name')->paginate(12)->withQueryString();
+        // Tier 2: featured products surface first (revenue stream #2).
+        $products = $query->orderByRaw('featured_until IS NULL, featured_until DESC')
+            ->orderBy('name')
+            ->paginate(12)
+            ->withQueryString();
 
         return response()->json([
             'data' => collect($products->items())->map(fn ($p) => $this->present($p)),
@@ -121,6 +125,7 @@ class PublicCatalogController extends Controller
             'min_order_quantity' => $product->min_order_quantity,
             'price_visibility' => $product->price_visibility,
             'currency' => $product->currency,
+            'featured' => $product->featured_until && $product->featured_until->isFuture(),
             'category' => $product->category?->name,
             'organization' => $product->organization ? ['name' => $product->organization->name, 'slug' => $product->organization->slug] : null,
         ];

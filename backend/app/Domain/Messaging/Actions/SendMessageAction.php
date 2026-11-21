@@ -2,6 +2,7 @@
 
 namespace App\Domain\Messaging\Actions;
 
+use App\Events\MessageSent;
 use App\Models\Conversation;
 use App\Models\ConversationParticipant;
 use App\Models\Message;
@@ -76,6 +77,10 @@ class SendMessageAction
 
                 Notification::insert($rows);
             }
+
+            // Tier 4 realtime: broadcast over the private conversation channel.
+            // Frontend falls back to polling when Reverb is unavailable.
+            broadcast(new MessageSent($message, $conversation->id))->toOthers();
 
             return $message->load('attachments');
         });

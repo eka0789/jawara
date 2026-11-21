@@ -37,3 +37,21 @@ Homepage + directory + profil perusahaan (server-first SEO), login/register, das
 ## Prinsip urutan
 
 Monetisasi tidak mendahului proof-of-value. Fitur premium harus memberi manfaat ekonomi terukur. Akuisisi wilayah (Salatiga→Semarang→Solo) sebelum nasional.
+
+
+## Fitur Penyempurnaan (2026-11-21, sesi ketiga) — ✅ SELESAI
+
+- [x] **Tier 1 Trust & Network**: Reviews + rating (1/user/bisnis, avg publik), Follow perusahaan (+notifikasi produk baru), Connections dengan handshake auto-accept, completeness meter, widget trust di profil publik
+- [x] **Tier 2 Monetisasi**: XenditProvider (Invoice API + callback token fail-closed) di balik abstraksi, Featured Listing (admin + spot di katalog publik), invoice print page, follower notifications
+- [x] **Tier 3 Growth**: Referral program (kode per organisasi, landing /join/[code], atribusi register), Founding Partner otomatis (100 verified pertama), email onboarding day 1/3/7 (command + scheduler), org analytics API (views/followers/RFQ/response-rate) + card UI
+- [x] **Tier 4 Enabler**: Reverb ter-install + `MessageSent` broadcast (private channel), MeilisearchSearchService (driver-selectable via SEARCH_DRIVER), PWA manifest, Playwright E2E specs (`npm run e2e`), config/jawara.php
+
+**Total: 84 test backend hijau (294 assertions), 32 route frontend, semua gates hijau.**
+
+## Roadmap lanjutan
+
+- Meilisearch indexing pipeline (sync job katalog → index)
+- Integrasi MidtransProvider + UI pembayaran hosted page
+- Qualified-lead packaging (RFQ match → lead terkualifikasi)
+- Blog/CMS SEO (Phase 10)
+- Playwright E2E di CI (butuh service container)

@@ -27,9 +27,17 @@ export interface CompanyProfile {
   public_phone: string | null;
   full_address: string | null;
   verification_status: string;
+  founding_partner: boolean;
   category: string | null;
   location: string | null;
   updated_at: string;
+  // Tier 1 trust widgets (nullable when unauthenticated)
+  rating_avg?: number;
+  reviews_count?: number;
+  followers_count?: number;
+  connections_count?: number;
+  completeness?: number;
+  is_following?: boolean | null;
 }
 
 export interface OrgContext {
@@ -37,6 +45,7 @@ export interface OrgContext {
   name: string;
   slug: string;
   role: string | null;
+  referral_code?: string | null;
 }
 
 export interface MeResponse {

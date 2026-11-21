@@ -250,6 +250,16 @@ export function BillingManager({ orgId }: { orgId: string }) {
                         <td className="px-4 py-3.5 text-slate-600">
                           {formatDate(inv.paid_at)}
                         </td>
+                        <td className="px-4 py-3.5">
+                          <a
+                            href={`/dashboard/org/billing/invoice/${inv.id}?org=${orgId}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex min-h-[36px] items-center rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-[#0B1F3A] hover:bg-slate-50"
+                          >
+                            Cetak
+                          </a>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

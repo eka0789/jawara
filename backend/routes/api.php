@@ -4,16 +4,19 @@ use App\Http\Controllers\Api\V1\Admin\AdminController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AwardController;
 use App\Http\Controllers\Api\V1\BillingController;
+use App\Http\Controllers\Api\V1\BusinessInteractionController;
 use App\Http\Controllers\Api\V1\BusinessProfileController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\ConversationController;
 use App\Http\Controllers\Api\V1\DirectoryController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\OrgAnalyticsController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\PublicCatalogController;
 use App\Http\Controllers\Api\V1\QuotationController;
+use App\Http\Controllers\Api\V1\ReviewController;
 use App\Http\Controllers\Api\V1\RfqController;
 use App\Http\Controllers\Api\V1\StatsController;
 use App\Models\ProductCategory;
@@ -36,6 +39,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
         Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
         Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead']);
+
+        // Tier 1: follow + reviews (user-scoped, no org context needed).
+        Route::post('/businesses/{slug}/follow', [BusinessInteractionController::class, 'follow']);
+        Route::delete('/businesses/{slug}/follow', [BusinessInteractionController::class, 'unfollow']);
+        Route::post('/businesses/{slug}/reviews', [ReviewController::class, 'store']);
+        Route::delete('/businesses/{slug}/reviews', [ReviewController::class, 'destroy']);
 
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
@@ -90,6 +99,13 @@ Route::prefix('v1')->group(function () {
             Route::post('/rfqs/{rfqId}/quotations', [QuotationController::class, 'submit']);
             Route::post('/quotations/{id}/withdraw', [QuotationController::class, 'withdraw']);
 
+            // Tier 1: connections + org analytics (org context required).
+            Route::post('/businesses/{slug}/connections', [BusinessInteractionController::class, 'connect']);
+            Route::post('/connections', [BusinessInteractionController::class, 'connectById']);
+            Route::get('/connections', [BusinessInteractionController::class, 'myConnections']);
+            Route::post('/connections/{id}/respond', [BusinessInteractionController::class, 'respond']);
+            Route::get('/analytics/stats', [OrgAnalyticsController::class, 'stats']);
+
             // Catalog management (FR-5).
             Route::get('/catalog', [CatalogController::class, 'index']);
             Route::post('/catalog/products', [CatalogController::class, 'storeProduct']);
@@ -126,6 +142,8 @@ Route::prefix('v1')->group(function () {
             Route::post('/reports/{id}/resolve', [AdminController::class, 'resolveReport']);
             Route::get('/audit-logs', [AdminController::class, 'auditLogs']);
             Route::get('/analytics', [StatsController::class, 'admin']);
+            // Tier 2: featured listing (revenue stream #2, admin-managed MVP).
+            Route::post('/products/{id}/feature', [AdminController::class, 'featureProduct']);
         });
     });
 
@@ -154,7 +172,12 @@ Route::prefix('v1')->group(function () {
     Route::middleware('throttle:public')->group(function () {
         Route::get('/stats', [StatsController::class, 'public']);
         Route::get('/plans', [BillingController::class, 'plans']);
+        // Tier 1: public reviews listing.
+        Route::get('/businesses/{slug}/reviews', [ReviewController::class, 'index']);
     });
+
+    // Tier 3: referral landing resolution (public, throttled).
+    Route::get('/referrals/{code}', [OrganizationController::class, 'resolveReferral'])->middleware('throttle:public');
 
     // Payment webhook (Phase 09) — signature verified inside; throttled.
     Route::post('/webhooks/payments', PaymentWebhookController::class)

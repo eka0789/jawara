@@ -71,13 +71,15 @@ export function ProfileManager({ orgId }: { orgId: string }) {
         data: Profile | null;
         latestVerification?: { status: string; notes: string | null; reviewed_at: string | null } | null;
       }>("/businesses/profile", orgId);
-      const [c, l] = await Promise.all([
+      const [c, l, a] = await Promise.all([
         api.get<{ data: CategoryOption[] }>("/directory/categories"),
         api.get<{ data: LocationOption[] }>("/directory/locations"),
+        api.get<{ data: Record<string, number | null> }>("/analytics/stats", orgId).catch(() => ({ data: {} as Record<string, number | null> })),
       ]);
       return {
         profile: p.data ?? emptyProfile,
         latestVerification: p.latestVerification ?? null,
+        analytics: a.data,
         categories: c.data,
         locations: l.data,
       };
@@ -187,10 +189,43 @@ export function ProfileManager({ orgId }: { orgId: string }) {
 
       {message && <Alert kind={message.kind} text={message.text} />}
 
+      {/* Tier 3: org analytics strip */}
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          ["Dilihat (30 hari)", profileQuery.data?.analytics?.profile_views_30d],
+          ["Pengikut", profileQuery.data?.analytics?.followers],
+          ["RFQ Diterbitkan", profileQuery.data?.analytics?.rfq_published],
+          ["RFQ Di-award", profileQuery.data?.analytics?.rfq_awarded],
+        ].map(([label, value]) => (
+          <div
+            key={String(label)}
+            className="rounded-xl border border-[#E5E2DC] bg-white p-4 text-center"
+          >
+            <p className="text-xl font-extrabold text-[#0B1F3A]">{value ?? 0}</p>
+            <p className="mt-1 text-[11px] text-slate-500">{label}</p>
+          </div>
+        ))}
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-start">
         {/* Main profile form */}
         <section className="rounded-2xl border border-[#E5E2DC] bg-white p-6 sm:p-8">
           <h2 className="text-base font-bold text-[#0B1F3A]">Identitas & Kontak Publik</h2>
+
+          {typeof profileQuery.data?.analytics?.completeness === "number" && (
+            <div className="mt-4 rounded-xl bg-[#F8F7F4] p-4">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+                <span>Kelengkapan profil</span>
+                <span>{profileQuery.data.analytics.completeness}%</span>
+              </div>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200">
+                <div
+                  className="h-full rounded-full bg-amber-400 transition-all"
+                  style={{ width: `${profileQuery.data.analytics.completeness}%` }}
+                />
+              </div>
+            </div>
+          )}
 
           <form onSubmit={onSubmit} className="mt-5 space-y-4">
             <div>

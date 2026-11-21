@@ -8,6 +8,7 @@ import { formatRupiah } from "@/lib/format";
 export const instant = false;
 
 interface PublicProduct {
+  featured?: boolean;
   id: string;
   slug: string;
   name: string;

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { STATUS_COLORS, STATUS_LABELS } from "@/lib/format";
 
@@ -8,13 +9,13 @@ export const textareaClass =
   "mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 transition hover:border-slate-400 focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#B45309]/25";
 
 export const btnPrimary =
-  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#0B1F3A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#132C4F] active:bg-[#071529] disabled:opacity-50";
+  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#0B1F3A] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#132C4F] active:scale-[0.98] disabled:opacity-50";
 
 export const btnSecondary =
-  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-[#F8F7F4] active:bg-slate-100 disabled:opacity-50";
+  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-[#F8F7F4] active:scale-[0.98] disabled:opacity-50";
 
 export const btnAccent =
-  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#F59E0B] px-5 py-2.5 text-sm font-bold text-[#0B1F3A] transition hover:bg-[#FBBF24] active:bg-[#D97706] disabled:opacity-50";
+  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#F59E0B] px-5 py-2.5 text-sm font-bold text-[#0B1F3A] shadow-sm transition hover:bg-[#FBBF24] active:scale-[0.98] disabled:opacity-50";
 
 export function StatusBadge({ status }: { status: string | null | undefined }) {
   if (!status) return null;
@@ -60,12 +61,11 @@ export function OrgNav({ orgId, active }: { orgId: string; active: string }) {
   return (
     <div className="border-b border-[#E5E2DC] bg-white">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Top workspace bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 py-3">
           <div className="flex items-center gap-3">
             <Link
               href="/dashboard"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] px-3 py-1.5 text-xs font-semibold text-[#0B1F3A] transition hover:border-slate-300 hover:bg-slate-100"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] px-3 py-1.5 text-xs font-semibold text-[#0B1F3A] transition hover:border-slate-300 hover:bg-slate-100 active:scale-[0.98]"
             >
               <svg
                 aria-hidden="true"
@@ -105,7 +105,6 @@ export function OrgNav({ orgId, active }: { orgId: string; active: string }) {
           </div>
         </div>
 
-        {/* Horizontal scrollable tab rail */}
         <nav
           aria-label="Navigasi organisasi"
           className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-0 sm:mx-0 sm:px-0"
@@ -124,12 +123,12 @@ export function OrgNav({ orgId, active }: { orgId: string; active: string }) {
                 }`}
               >
                 {item.label}
-                {isCurrent && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-[#B45309]"
-                  />
-                )}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-[#B45309] transition-transform duration-200 ${
+                    isCurrent ? "scale-x-100" : "scale-x-0"
+                  }`}
+                />
               </Link>
             );
           })}
@@ -151,7 +150,7 @@ export function DashboardHeader({
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#0B1F3A]">
           {title}
         </h1>
         {subtitle && (
@@ -167,16 +166,31 @@ export function EmptyState({
   title,
   body,
   action,
+  showIllustration = false,
 }: {
   title: string;
   body?: string;
   action?: React.ReactNode;
+  showIllustration?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-      <p className="text-base font-semibold text-[#0B1F3A]">{title}</p>
+    <div className="jawara-card rounded-2xl border-dashed border-slate-300 px-6 py-12 text-center">
+      {showIllustration && (
+        <div className="mx-auto mb-4 w-36 overflow-hidden rounded-xl">
+          <Image
+            src="/assets/illustrations/jawara-empty-state.jpg"
+            alt=""
+            width={288}
+            height={216}
+            className="h-auto w-full object-contain"
+          />
+        </div>
+      )}
+      <p className="text-base font-bold text-[#0B1F3A]">{title}</p>
       {body && (
-        <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">{body}</p>
+        <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-slate-600">
+          {body}
+        </p>
       )}
       {action && <div className="mt-5 flex justify-center">{action}</div>}
     </div>
@@ -188,7 +202,7 @@ export function Loading({ label = "Memuat data..." }: { label?: string }) {
     <div
       role="status"
       aria-live="polite"
-      className="space-y-3 rounded-xl border border-[#E5E2DC] bg-white p-6"
+      className="jawara-card space-y-3 rounded-2xl p-6"
     >
       <div className="flex items-center gap-3 text-sm font-medium text-slate-600">
         <span
@@ -218,15 +232,15 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="rounded-xl border border-red-200 bg-red-50/70 px-6 py-8 text-center"
+      className="rounded-2xl border border-red-200 bg-red-50/80 px-6 py-8 text-center"
     >
-      <p className="text-base font-semibold text-red-900">{title}</p>
+      <p className="text-base font-bold text-red-900">{title}</p>
       <p className="mx-auto mt-1.5 max-w-md text-sm text-red-800">{body}</p>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-800 transition hover:bg-red-50"
+          className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-800 transition hover:bg-red-50 active:scale-[0.98]"
         >
           Coba Lagi
         </button>
@@ -239,7 +253,7 @@ export function Alert({ kind, text }: { kind: "ok" | "err"; text: string }) {
   return (
     <div
       role="alert"
-      className={`mb-5 flex items-start gap-2.5 rounded-lg px-4 py-3 text-sm font-medium ring-1 ring-inset ${
+      className={`jawara-slide-down mb-5 flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm font-medium ring-1 ring-inset ${
         kind === "ok"
           ? "bg-emerald-50 text-emerald-900 ring-emerald-700/20"
           : "bg-red-50 text-red-900 ring-red-700/20"

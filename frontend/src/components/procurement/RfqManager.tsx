@@ -595,6 +595,7 @@ export function RfqManager({ orgId }: { orgId: string }) {
         />
       ) : (rfqsQuery.data?.length ?? 0) === 0 ? (
         <EmptyState
+          showIllustration
           title="Belum ada RFQ"
           body="Buat RFQ pertama untuk mulai mengundang penawaran dari supplier di jaringan JAWARA."
           action={

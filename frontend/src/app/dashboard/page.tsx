@@ -61,7 +61,7 @@ export default function DashboardPage() {
           ) : (
             <>
               {/* Top workspace header */}
-              <div className="rounded-2xl border border-[#E5E2DC] bg-white p-6 sm:p-7">
+              <div className="jawara-card rounded-2xl p-6 sm:p-7">
                 <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-[#B45309]">
@@ -119,6 +119,7 @@ export default function DashboardPage() {
               {(me?.organizations.length ?? 0) === 0 ? (
                 <div className="mt-5">
                   <EmptyState
+                    showIllustration
                     title="Anda belum tergabung di organisasi bisnis"
                     body="Buat organisasi baru untuk mulai mempublikasikan profil bisnis, mengunggah katalog, dan bertransaksi di JAWARA."
                     action={
@@ -136,7 +137,7 @@ export default function DashboardPage() {
                   {me?.organizations.map((org) => (
                     <div
                       key={org.id}
-                      className="flex flex-col justify-between rounded-2xl border border-[#E5E2DC] bg-white p-6 transition hover:border-[#0B1F3A]/40 hover:shadow-md"
+                      className="jawara-card jawara-card-interactive flex flex-col justify-between rounded-2xl p-6"
                     >
                       <div>
                         <div className="flex items-start justify-between gap-3">

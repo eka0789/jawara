@@ -10,6 +10,31 @@ const PUBLIC_LINKS = [
   { href: "/dashboard", label: "Dashboard" },
 ];
 
+export function HeaderShell({ children }: { children: React.ReactNode }) {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > 12);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <header
+      className={`sticky top-0 z-30 border-b transition-all duration-200 ${
+        scrolled
+          ? "border-[#D4CFC5] bg-white/92 shadow-[0_6px_20px_-8px_rgba(11,31,58,0.12)] backdrop-blur-md"
+          : "border-[#E5E2DC] bg-white"
+      }`}
+    >
+      {children}
+    </header>
+  );
+}
+
 export function SiteNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -43,19 +68,19 @@ export function SiteNav() {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`relative rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+              className={`relative rounded-lg px-3.5 py-2 text-sm transition ${
                 active
-                  ? "bg-[#0B1F3A]/5 font-semibold text-[#0B1F3A]"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-[#0B1F3A]"
+                  ? "bg-[#0B1F3A]/[0.05] font-semibold text-[#0B1F3A]"
+                  : "font-medium text-slate-600 hover:bg-[#F8F7F4] hover:text-[#0B1F3A]"
               }`}
             >
               {item.label}
-              {active && (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-3.5 -bottom-[17px] h-0.5 rounded-full bg-[#B45309]"
-                />
-              )}
+              <span
+                aria-hidden="true"
+                className={`absolute inset-x-3.5 -bottom-[17px] h-[2.5px] rounded-full bg-[#B45309] transition-transform duration-200 ${
+                  active ? "scale-x-100" : "scale-x-0"
+                }`}
+              />
             </Link>
           );
         })}
@@ -63,13 +88,13 @@ export function SiteNav() {
         <div className="ml-3 flex items-center gap-2 border-l border-[#E5E2DC] pl-4">
           <Link
             href="/login"
-            className="rounded-lg px-3.5 py-2 text-sm font-semibold text-[#0B1F3A] transition hover:bg-slate-100"
+            className="rounded-lg px-3.5 py-2 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#F8F7F4] active:scale-[0.98]"
           >
             Masuk
           </Link>
           <Link
             href="/register"
-            className="rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#132C4F] active:bg-[#071529]"
+            className="rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#132C4F] active:scale-[0.98]"
           >
             Daftar Bisnis
           </Link>
@@ -84,7 +109,7 @@ export function SiteNav() {
         aria-expanded={open}
         aria-controls="mobile-site-menu"
         aria-label={open ? "Tutup menu navigasi" : "Buka menu navigasi"}
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#F8F7F4] md:hidden"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#F8F7F4] active:scale-[0.98] md:hidden"
       >
         <svg
           aria-hidden="true"
@@ -103,52 +128,61 @@ export function SiteNav() {
         <span>{open ? "Tutup" : "Menu"}</span>
       </button>
 
-      {/* Mobile slide-down sheet */}
+      {/* Mobile slide-down drawer + subtle backdrop */}
       {open && (
-        <div
-          id="mobile-site-menu"
-          className="fixed inset-x-0 top-16 z-40 border-b border-[#E5E2DC] bg-white px-4 pb-5 pt-3 shadow-lg md:hidden"
-        >
-          <nav aria-label="Navigasi seluler" className="flex flex-col gap-1">
-            {PUBLIC_LINKS.map((item) => {
-              const active = isActive(item.href);
-              return (
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+            className="fixed inset-x-0 bottom-0 top-16 z-30 bg-[#0B1F3A]/25 md:hidden"
+          />
+          <div
+            id="mobile-site-menu"
+            className="jawara-slide-down fixed inset-x-0 top-16 z-40 border-b border-[#E5E2DC] bg-white px-4 pb-5 pt-3 shadow-xl md:hidden"
+          >
+            <nav aria-label="Navigasi seluler" className="flex flex-col gap-1">
+              {PUBLIC_LINKS.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex min-h-[44px] items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium transition ${
+                      active
+                        ? "border-l-2 border-[#B45309] bg-[#F8F7F4] font-semibold text-[#0B1F3A]"
+                        : "text-slate-700 hover:bg-[#F8F7F4]"
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {active && (
+                      <span className="text-xs font-semibold text-[#B45309]">
+                        Aktif
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+              <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-[#E5E2DC] pt-3">
                 <Link
-                  key={item.href}
-                  href={item.href}
+                  href="/login"
                   onClick={() => setOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[44px] items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium transition ${
-                    active
-                      ? "border-l-2 border-[#B45309] bg-[#F8F7F4] font-semibold text-[#0B1F3A]"
-                      : "text-slate-700 hover:bg-[#F8F7F4]"
-                  }`}
+                  className="flex min-h-[44px] items-center justify-center rounded-lg border border-[#E5E2DC] bg-white px-4 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#F8F7F4]"
                 >
-                  <span>{item.label}</span>
-                  {active && (
-                    <span className="text-xs font-semibold text-[#B45309]">Aktif</span>
-                  )}
+                  Masuk
                 </Link>
-              );
-            })}
-            <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-[#E5E2DC] pt-3">
-              <Link
-                href="/login"
-                onClick={() => setOpen(false)}
-                className="flex min-h-[44px] items-center justify-center rounded-lg border border-[#E5E2DC] bg-white px-4 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#F8F7F4]"
-              >
-                Masuk
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setOpen(false)}
-                className="flex min-h-[44px] items-center justify-center rounded-lg bg-[#0B1F3A] px-4 text-sm font-semibold text-white transition hover:bg-[#132C4F]"
-              >
-                Daftar Bisnis
-              </Link>
-            </div>
-          </nav>
-        </div>
+                <Link
+                  href="/register"
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-[44px] items-center justify-center rounded-lg bg-[#0B1F3A] px-4 text-sm font-semibold text-white transition hover:bg-[#132C4F]"
+                >
+                  Daftar Bisnis
+                </Link>
+              </div>
+            </nav>
+          </div>
+        </>
       )}
     </>
   );

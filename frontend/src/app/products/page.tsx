@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { fetchPublic } from "@/lib/api";
@@ -165,8 +166,17 @@ export default async function ProductsPage({
 
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
           {list.data.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-              <p className="text-base font-semibold text-[#0B1F3A]">
+            <div className="jawara-card rounded-2xl border-dashed border-slate-300 px-6 py-12 text-center">
+              <div className="mx-auto mb-4 w-36 overflow-hidden rounded-xl">
+                <Image
+                  src="/assets/illustrations/jawara-empty-state.jpg"
+                  alt=""
+                  width={288}
+                  height={216}
+                  className="h-auto w-full object-contain"
+                />
+              </div>
+              <p className="text-base font-bold text-[#0B1F3A]">
                 Tidak ada produk yang cocok
               </p>
               <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
@@ -175,7 +185,7 @@ export default async function ProductsPage({
               {hasFilters && (
                 <Link
                   href="/products"
-                  className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#0B1F3A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#132C4F]"
+                  className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#0B1F3A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#132C4F] active:scale-[0.98]"
                 >
                   Tampilkan Semua Produk
                 </Link>
@@ -187,7 +197,7 @@ export default async function ProductsPage({
                 <Link
                   key={p.id}
                   href={`/products/${p.slug}`}
-                  className="group flex flex-col justify-between rounded-xl border border-[#E5E2DC] bg-white p-5 transition hover:border-[#0B1F3A]/40 hover:shadow-md"
+                  className="jawara-card jawara-card-interactive group flex flex-col justify-between rounded-xl p-5"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">

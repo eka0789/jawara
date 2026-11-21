@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -43,9 +44,9 @@ export default function LoginPage() {
         id="main-content"
         className="flex flex-1 items-center justify-center bg-[#F8F7F4] px-4 py-10 sm:px-6 sm:py-16"
       >
-        <div className="grid w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E5E2DC] bg-white shadow-sm lg:grid-cols-[0.95fr_1.15fr]">
-          {/* Context panel */}
-          <div className="flex flex-col justify-between bg-[#0B1F3A] p-7 text-white sm:p-9">
+        <div className="jawara-card grid w-full max-w-4xl overflow-hidden rounded-2xl lg:grid-cols-[0.95fr_1.15fr]">
+          {/* Atmospheric brand context panel */}
+          <div className="jawara-hero-surface flex flex-col justify-between p-7 text-white sm:p-9">
             <div>
               <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#FBBF24]">
                 Ruang Kerja B2B
@@ -58,8 +59,17 @@ export default function LoginPage() {
                 menerbitkan Purchase Order, dan berkomunikasi langsung dengan
                 mitra bisnis.
               </p>
+              <div className="mt-6 hidden overflow-hidden rounded-xl border border-white/15 bg-[#071529] sm:block">
+                <Image
+                  src="/assets/hero/jawara-b2b-hero.jpg"
+                  alt=""
+                  width={600}
+                  height={450}
+                  className="aspect-[16/10] h-auto w-full object-cover"
+                />
+              </div>
             </div>
-            <div className="mt-8 border-t border-white/15 pt-5 text-xs text-slate-300">
+            <div className="mt-7 border-t border-white/15 pt-5 text-xs text-slate-300">
               Belum mendaftarkan perusahaan Anda?{" "}
               <Link
                 href="/register"
@@ -72,7 +82,9 @@ export default function LoginPage() {
 
           {/* Login form */}
           <div className="p-7 sm:p-9">
-            <h2 className="text-xl font-bold text-[#0B1F3A]">Masuk ke JAWARA</h2>
+            <h2 className="text-xl font-extrabold tracking-tight text-[#0B1F3A]">
+              Masuk ke JAWARA
+            </h2>
             <p className="mt-1 text-sm text-slate-600">
               Gunakan email dan password akun yang telah terdaftar.
             </p>
@@ -117,7 +129,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="text-xs font-semibold text-[#B45309] hover:text-[#92400E]"
+                    className="text-xs font-semibold text-[#B45309] transition hover:text-[#92400E]"
                   >
                     {showPassword ? "Sembunyikan" : "Tampilkan"}
                   </button>
@@ -137,6 +149,15 @@ export default function LoginPage() {
                     {fieldErrors.password[0]}
                   </p>
                 )}
+              </div>
+
+              <div className="flex justify-end">
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-semibold text-[#B45309] underline underline-offset-4 transition hover:text-[#92400E]"
+                >
+                  Lupa password?
+                </Link>
               </div>
 
               <button

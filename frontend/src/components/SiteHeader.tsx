@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SiteNav } from "@/components/SiteNav";
+import { HeaderShell, SiteNav } from "@/components/SiteNav";
 
 export function BrandMark({ tone = "light" }: { tone?: "light" | "dark" }) {
   const isDark = tone === "dark";
@@ -7,7 +7,7 @@ export function BrandMark({ tone = "light" }: { tone?: "light" | "dark" }) {
     <span className="inline-flex items-center gap-2.5">
       <span
         aria-hidden="true"
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold tracking-tight ${
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold tracking-tight shadow-sm ${
           isDark
             ? "bg-[#FBBF24] text-[#0B1F3A]"
             : "bg-[#0B1F3A] text-[#FBBF24]"
@@ -24,7 +24,7 @@ export function BrandMark({ tone = "light" }: { tone?: "light" | "dark" }) {
           JAWARA
         </span>
         <span
-          className={`mt-0.5 text-[10px] font-medium tracking-wide ${
+          className={`mt-0.5 text-[10px] font-semibold tracking-wide ${
             isDark ? "text-slate-300" : "text-slate-600"
           }`}
         >
@@ -37,7 +37,7 @@ export function BrandMark({ tone = "light" }: { tone?: "light" | "dark" }) {
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E5E2DC] bg-white/95 backdrop-blur-sm">
+    <HeaderShell>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
           href="/"
@@ -48,7 +48,7 @@ export function SiteHeader() {
         </Link>
         <SiteNav />
       </div>
-    </header>
+    </HeaderShell>
   );
 }
 
@@ -66,16 +66,16 @@ export function SiteFooter() {
               UMKM, distributor, manufaktur, dan enterprise di Jawa Tengah dan
               Indonesia.
             </p>
-            <p className="mt-4 text-xs font-medium text-[#FBBF24]">
+            <p className="mt-4 font-mono text-xs font-medium text-[#FBBF24]">
               Salatiga · Semarang · Solo
             </p>
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
               Eksplorasi
             </h2>
-            <ul className="mt-3 space-y-2.5 text-sm">
+            <ul className="mt-3.5 space-y-2.5 text-sm">
               <li>
                 <Link
                   href="/directory"
@@ -96,10 +96,10 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
               Akun & Pengadaan
             </h2>
-            <ul className="mt-3 space-y-2.5 text-sm">
+            <ul className="mt-3.5 space-y-2.5 text-sm">
               <li>
                 <Link
                   href="/register"

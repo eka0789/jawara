@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { Alert, btnPrimary, inputClass } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 
-// H11 (audit): login previously had no path to password reset even though
-// the backend exposed /auth/password/forgot + /auth/password/reset.
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
@@ -28,70 +28,89 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center bg-slate-50 px-4 py-16">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8">
-        {sent ? (
-          <>
-            <h1 className="text-xl font-bold text-[#0B1F3A]">Periksa email Anda</h1>
-            <p className="mt-2 text-sm text-slate-600">
-              Jika <strong>{email}</strong> terdaftar, tautan reset password telah
-              dikirim. Tautan berlaku terbatas.
-            </p>
-            <Link
-              href="/login"
-              className="mt-6 inline-block rounded-lg bg-[#0B1F3A] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#132C4F]"
-            >
-              Kembali ke halaman masuk
-            </Link>
-          </>
-        ) : (
-          <>
-            <h1 className="text-xl font-bold text-[#0B1F3A]">Lupa password</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Masukkan email Anda dan kami akan mengirim tautan reset.
-            </p>
-            {error && (
-              <div
-                role="alert"
-                className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-inset ring-red-600/10"
-              >
-                {error}
+    <>
+      <SiteHeader />
+      <main
+        id="main-content"
+        className="flex flex-1 items-center justify-center bg-[#F8F7F4] px-4 py-12 sm:px-6 sm:py-16"
+      >
+        <div className="jawara-card w-full max-w-md rounded-2xl p-7 sm:p-9">
+          {sent ? (
+            <div className="text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-xl font-bold text-emerald-800 ring-1 ring-inset ring-emerald-700/20">
+                ✓
               </div>
-            )}
-            <form onSubmit={onSubmit} className="mt-6 space-y-4">
-              <div>
-                <label
-                  htmlFor="email"
-                  className="text-sm font-medium text-slate-700"
-                >
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full rounded-lg bg-[#0B1F3A] py-2.5 text-sm font-semibold text-white transition hover:bg-[#132C4F] disabled:opacity-50"
-              >
-                {loading ? "Mengirim…" : "Kirim tautan reset"}
-              </button>
-            </form>
-            <p className="mt-4 text-sm text-slate-500">
-              <Link href="/login" className="font-medium text-amber-600">
-                Kembali ke halaman masuk
+              <h1 className="mt-4 text-xl font-extrabold text-[#0B1F3A]">
+                Periksa email Anda
+              </h1>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Jika <strong className="text-[#0B1F3A]">{email}</strong>{" "}
+                terdaftar, tautan reset password telah dikirim. Tautan berlaku
+                terbatas.
+              </p>
+              <Link href="/login" className={`${btnPrimary} mt-6 w-full`}>
+                Kembali ke Halaman Masuk
               </Link>
-            </p>
-          </>
-        )}
-      </div>
-    </main>
+            </div>
+          ) : (
+            <>
+              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#B45309]">
+                Pemulihan Akun
+              </p>
+              <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0B1F3A]">
+                Lupa password
+              </h1>
+              <p className="mt-1.5 text-sm text-slate-600">
+                Masukkan alamat email terdaftar Anda dan kami akan mengirim
+                tautan untuk mengatur ulang password.
+              </p>
+
+              <div className="mt-5">
+                {error && <Alert kind="err" text={error} />}
+              </div>
+
+              <form onSubmit={onSubmit} className="mt-5 space-y-4">
+                <div>
+                  <label
+                    htmlFor="forgot-email"
+                    className="block text-sm font-semibold text-slate-800"
+                  >
+                    Email
+                  </label>
+                  <input
+                    id="forgot-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder="nama@perusahaan.co.id"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className={`${btnPrimary} w-full`}
+                >
+                  {loading ? "Mengirim..." : "Kirim Tautan Reset"}
+                </button>
+              </form>
+
+              <p className="mt-5 border-t border-[#F1EFEA] pt-4 text-center text-sm text-slate-600">
+                Ingat password Anda?{" "}
+                <Link
+                  href="/login"
+                  className="font-semibold text-[#B45309] underline underline-offset-4 hover:text-[#92400E]"
+                >
+                  Kembali ke halaman masuk
+                </Link>
+              </p>
+            </>
+          )}
+        </div>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

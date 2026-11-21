@@ -105,7 +105,7 @@ function ProfileBody({ company }: { company: CompanyProfile }) {
 
       {/* Main Content + Contact Card */}
       <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1.5fr_1fr]">
-        <div className="rounded-2xl border border-[#E5E2DC] bg-white p-6 sm:p-8">
+        <div className="jawara-card rounded-2xl p-6 sm:p-8">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600">
             Tentang Perusahaan
           </h2>

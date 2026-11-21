@@ -107,7 +107,7 @@ async function Content({ orgSlug }: { orgSlug: string }) {
                 <Link
                   key={p.id}
                   href={`/products/${p.slug}`}
-                  className="group flex flex-col justify-between rounded-xl border border-[#E5E2DC] bg-white p-5 transition hover:border-[#0B1F3A]/40 hover:shadow-md"
+                  className="jawara-card jawara-card-interactive group flex flex-col justify-between rounded-xl p-5"
                 >
                   <div>
                     <h3 className="text-base font-bold text-[#0B1F3A] transition group-hover:text-[#B45309]">

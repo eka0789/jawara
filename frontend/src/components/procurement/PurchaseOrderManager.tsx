@@ -256,6 +256,7 @@ export function PurchaseOrderManager({ orgId }: { orgId: string }) {
         />
       ) : (pos.data?.length ?? 0) === 0 ? (
         <EmptyState
+          showIllustration
           title="Belum ada Purchase Order"
           body="Purchase Order dibuat dari penawaran supplier yang Anda terima pada halaman RFQ."
         />

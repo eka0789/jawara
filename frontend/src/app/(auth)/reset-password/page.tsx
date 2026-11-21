@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { Alert, btnPrimary, inputClass, Loading } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
-
-// Completes the password reset flow: the email link lands here from the
-// backend redirect (routes/web.php password.reset) with token + email.
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -16,6 +15,7 @@ function ResetPasswordForm() {
 
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -41,75 +41,95 @@ function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center">
-        <h1 className="text-xl font-bold text-[#0B1F3A]">Tautan tidak valid</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Tautan reset tidak lengkap. Minta tautan baru dari halaman{" "}
-          <Link href="/forgot-password" className="font-medium text-amber-600">
-            lupa password
-          </Link>
-          .
+      <div className="jawara-card w-full max-w-md rounded-2xl p-8 text-center">
+        <p className="font-mono text-xs font-semibold uppercase tracking-wider text-red-700">
+          Tautan Kedaluwarsa / Tidak Valid
         </p>
+        <h1 className="mt-2 text-xl font-extrabold text-[#0B1F3A]">
+          Tautan reset tidak lengkap
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          Silakan minta tautan reset baru dari halaman lupa password.
+        </p>
+        <Link href="/forgot-password" className={`${btnPrimary} mt-6 w-full`}>
+          Minta Tautan Baru
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8">
-      <h1 className="text-xl font-bold text-[#0B1F3A]">Set password baru</h1>
-      <p className="mt-1 text-sm text-slate-500">
-        Untuk akun <strong>{emailFromLink}</strong>
+    <div className="jawara-card w-full max-w-md rounded-2xl p-7 sm:p-9">
+      <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#B45309]">
+        Keamanan Akun
+      </p>
+      <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0B1F3A]">
+        Atur password baru
+      </h1>
+      <p className="mt-1.5 text-sm text-slate-600">
+        Untuk akun <strong className="text-[#0B1F3A]">{emailFromLink}</strong>
       </p>
 
-      {error && (
-        <div
-          role="alert"
-          className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-inset ring-red-600/10"
-        >
-          {error}
-        </div>
-      )}
+      <div className="mt-5">
+        {error && <Alert kind="err" text={error} />}
+      </div>
 
-      <form onSubmit={onSubmit} className="mt-6 space-y-4">
+      <form onSubmit={onSubmit} className="mt-5 space-y-4">
         <div>
-          <label htmlFor="password" className="text-sm font-medium text-slate-700">
-            Password baru
-          </label>
+          <div className="flex items-center justify-between">
+            <label
+              htmlFor="reset-password"
+              className="block text-sm font-semibold text-slate-800"
+            >
+              Password baru
+            </label>
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              className="text-xs font-semibold text-[#B45309] transition hover:text-[#92400E]"
+            >
+              {showPassword ? "Sembunyikan" : "Tampilkan"}
+            </button>
+          </div>
           <input
-            id="password"
-            type="password"
+            id="reset-password"
+            type={showPassword ? "text" : "password"}
             required
             minLength={8}
             autoComplete="new-password"
+            placeholder="Minimal 8 karakter"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30"
+            className={inputClass}
           />
         </div>
+
         <div>
           <label
-            htmlFor="password_confirmation"
-            className="text-sm font-medium text-slate-700"
+            htmlFor="reset-password-confirm"
+            className="block text-sm font-semibold text-slate-800"
           >
             Konfirmasi password baru
           </label>
           <input
-            id="password_confirmation"
-            type="password"
+            id="reset-password-confirm"
+            type={showPassword ? "text" : "password"}
             required
             minLength={8}
             autoComplete="new-password"
+            placeholder="Ulangi password baru"
             value={passwordConfirmation}
             onChange={(e) => setPasswordConfirmation(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30"
+            className={inputClass}
           />
         </div>
+
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-[#0B1F3A] py-2.5 text-sm font-semibold text-white transition hover:bg-[#132C4F] disabled:opacity-50"
+          className={`${btnPrimary} mt-2 w-full`}
         >
-          {loading ? "Menyimpan…" : "Simpan password baru"}
+          {loading ? "Menyimpan..." : "Simpan Password Baru"}
         </button>
       </form>
     </div>
@@ -118,16 +138,23 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <main className="flex flex-1 items-center justify-center bg-slate-50 px-4 py-16">
-      <Suspense
-        fallback={
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-            Memuat…
-          </div>
-        }
+    <>
+      <SiteHeader />
+      <main
+        id="main-content"
+        className="flex flex-1 items-center justify-center bg-[#F8F7F4] px-4 py-12 sm:px-6 sm:py-16"
       >
-        <ResetPasswordForm />
-      </Suspense>
-    </main>
+        <Suspense
+          fallback={
+            <div className="w-full max-w-md">
+              <Loading label="Memuat formulir reset password..." />
+            </div>
+          }
+        >
+          <ResetPasswordForm />
+        </Suspense>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

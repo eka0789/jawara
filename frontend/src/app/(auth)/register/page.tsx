@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
@@ -46,11 +47,11 @@ export default function RegisterPage() {
         className="flex flex-1 items-center justify-center bg-[#F8F7F4] px-4 py-10 sm:px-6 sm:py-16"
       >
         {success ? (
-          <div className="w-full max-w-md rounded-2xl border border-emerald-200 bg-white p-8 text-center shadow-sm">
+          <div className="jawara-card w-full max-w-md rounded-2xl border-emerald-200 p-8 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-xl font-bold text-emerald-800 ring-1 ring-inset ring-emerald-700/20">
               ✓
             </div>
-            <h1 className="mt-4 text-xl font-bold text-[#0B1F3A]">
+            <h1 className="mt-4 text-xl font-extrabold text-[#0B1F3A]">
               Registrasi berhasil
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -63,8 +64,8 @@ export default function RegisterPage() {
             </Link>
           </div>
         ) : (
-          <div className="grid w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E5E2DC] bg-white shadow-sm lg:grid-cols-[0.95fr_1.15fr]">
-            <div className="flex flex-col justify-between bg-[#0B1F3A] p-7 text-white sm:p-9">
+          <div className="jawara-card grid w-full max-w-4xl overflow-hidden rounded-2xl lg:grid-cols-[0.95fr_1.15fr]">
+            <div className="jawara-hero-surface flex flex-col justify-between p-7 text-white sm:p-9">
               <div>
                 <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#FBBF24]">
                   Mulai Bergabung
@@ -77,8 +78,17 @@ export default function RegisterPage() {
                   <li>• Ajukan verifikasi dokumen legal (NIB, SIUP, Akta)</li>
                   <li>• Kirim RFQ atau tawarkan katalog produk ke pembeli B2B</li>
                 </ul>
+                <div className="mt-6 hidden overflow-hidden rounded-xl border border-white/15 bg-[#071529] sm:block">
+                  <Image
+                    src="/assets/hero/jawara-b2b-hero.jpg"
+                    alt=""
+                    width={600}
+                    height={450}
+                    className="aspect-[16/10] h-auto w-full object-cover"
+                  />
+                </div>
               </div>
-              <div className="mt-8 border-t border-white/15 pt-5 text-xs text-slate-300">
+              <div className="mt-7 border-t border-white/15 pt-5 text-xs text-slate-300">
                 Sudah memiliki akun JAWARA?{" "}
                 <Link
                   href="/login"
@@ -90,7 +100,9 @@ export default function RegisterPage() {
             </div>
 
             <div className="p-7 sm:p-9">
-              <h2 className="text-xl font-bold text-[#0B1F3A]">Daftar Akun JAWARA</h2>
+              <h2 className="text-xl font-extrabold tracking-tight text-[#0B1F3A]">
+                Daftar Akun JAWARA
+              </h2>
               <p className="mt-1 text-sm text-slate-600">
                 Lengkapi data diri Anda sebagai penanggung jawab awal.
               </p>
@@ -158,7 +170,7 @@ export default function RegisterPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="text-xs font-semibold text-[#B45309] hover:text-[#92400E]"
+                      className="text-xs font-semibold text-[#B45309] transition hover:text-[#92400E]"
                     >
                       {showPassword ? "Sembunyikan" : "Tampilkan"}
                     </button>

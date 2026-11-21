@@ -318,6 +318,7 @@ export function CatalogManager({ orgId }: { orgId: string }) {
             {(catalog.data?.products?.length ?? 0) === 0 ? (
               <div className="mt-3">
                 <EmptyState
+                  showIllustration
                   title="Belum ada produk di katalog"
                   body="Tambahkan produk pertama agar pembeli B2B dapat menemukan penawaran Anda."
                   action={

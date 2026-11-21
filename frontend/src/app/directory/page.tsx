@@ -39,7 +39,10 @@ async function getData(params: SearchParams) {
     return { list, categories: categories.data, locations: locations.data };
   } catch {
     return {
-      list: { data: [] as DirectoryItem[], meta: { current_page: 1, last_page: 1, per_page: 12, total: 0 } },
+      list: {
+        data: [] as DirectoryItem[],
+        meta: { current_page: 1, last_page: 1, per_page: 12, total: 0 },
+      },
       categories: [] as FilterOption[],
       locations: [] as FilterOption[],
     };
@@ -64,10 +67,11 @@ function FilterLink({
   return (
     <Link
       href={href}
-      className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+      aria-current={active ? "true" : undefined}
+      className={`inline-flex min-h-[38px] items-center rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
         active
           ? "bg-[#0B1F3A] text-white"
-          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+          : "border border-[#E5E2DC] bg-white text-slate-700 hover:border-slate-400 hover:bg-[#F8F7F4]"
       }`}
     >
       {label}
@@ -87,7 +91,7 @@ function buildPageHref(params: SearchParams, page: number): string {
 export const metadata = {
   title: "Direktori Bisnis",
   description:
-    "Temukan perusahaan dan supplier terverifikasi di Jawa Tengah — manufaktur, F&B, kemasan, konstruksi, dan lebih banyak kategori.",
+    "Temukan perusahaan dan supplier terverifikasi di Jawa Tengah: manufaktur, F&B, kemasan, konstruksi, dan berbagai kategori B2B lainnya.",
 };
 
 export default async function DirectoryPage({
@@ -97,94 +101,179 @@ export default async function DirectoryPage({
 }) {
   const params = await searchParams;
   const { list, categories, locations } = await getData(params);
+  const hasFilters = Boolean(
+    params.q || params.category || params.location || params.verified
+  );
 
   return (
     <>
       <SiteHeader />
-      <main className="flex-1 bg-slate-50">
-        <div className="mx-auto max-w-6xl px-4 py-10">
-          <h1 className="text-3xl font-bold text-[#0B1F3A]">Direktori Bisnis</h1>
-          <p className="mt-2 text-sm text-slate-600">
-            {list.meta.total} perusahaan terdaftar di JAWARA
-          </p>
+      <main id="main-content" className="flex-1 bg-[#F8F7F4]">
+        {/* Header & Search Band */}
+        <section className="border-b border-[#E5E2DC] bg-white">
+          <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 className="text-2xl font-extrabold tracking-tight text-[#0B1F3A] sm:text-3xl">
+                  Direktori Bisnis
+                </h1>
+                <p className="mt-1.5 text-sm text-slate-600">
+                  <span className="font-mono font-semibold text-[#0B1F3A] tabular-nums">
+                    {list.meta.total}
+                  </span>{" "}
+                  perusahaan terdaftar di JAWARA
+                </p>
+              </div>
+              {hasFilters && (
+                <Link
+                  href="/directory"
+                  className="inline-flex min-h-[40px] items-center text-xs font-semibold text-[#B45309] underline underline-offset-4 hover:text-[#92400E]"
+                >
+                  Hapus semua filter
+                </Link>
+              )}
+            </div>
 
-          {/* Search */}
-          <form action="/directory" method="get" className="mt-6 flex gap-2">
-            <input
-              type="search"
-              name="q"
-              defaultValue={params.q}
-              placeholder="Cari perusahaan atau produk…"
-              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30"
-            />
-            <button
-              type="submit"
-              className="rounded-lg bg-[#0B1F3A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#132c4f]"
+            {/* Search */}
+            <form
+              action="/directory"
+              method="get"
+              role="search"
+              aria-label="Cari di direktori bisnis"
+              className="mt-6 flex flex-col gap-2.5 sm:flex-row"
             >
-              Cari
-            </button>
-          </form>
-
-          {/* Filters */}
-          <div className="mt-4 flex flex-wrap gap-2">
-            <FilterLink label="Semua" active={!params.category && !params.location && !params.verified} params={{}} />
-            {categories.slice(0, 10).map((c) => (
-              <FilterLink
-                key={c.id}
-                label={c.name}
-                active={params.category === c.slug}
-                params={{ ...params, category: c.slug }}
+              {params.category && (
+                <input type="hidden" name="category" value={params.category} />
+              )}
+              {params.location && (
+                <input type="hidden" name="location" value={params.location} />
+              )}
+              {params.verified && (
+                <input type="hidden" name="verified" value={params.verified} />
+              )}
+              <label htmlFor="directory-search" className="sr-only">
+                Cari perusahaan atau produk
+              </label>
+              <input
+                id="directory-search"
+                type="search"
+                name="q"
+                defaultValue={params.q}
+                placeholder="Cari nama perusahaan, produk, atau layanan..."
+                className="min-h-[46px] flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#B45309]/25"
               />
-            ))}
-            {locations
-              .filter((l) => l.city)
-              .map((l) => (
-                <FilterLink
-                  key={l.id}
-                  label={l.city ?? l.name}
-                  active={params.location === l.slug}
-                  params={{ ...params, location: l.slug }}
-                />
-              ))}
-            <FilterLink
-              label="Terverifikasi"
-              active={params.verified === "1"}
-              params={{ ...params, verified: "1" }}
-            />
-          </div>
+              <button
+                type="submit"
+                className="inline-flex min-h-[46px] shrink-0 items-center justify-center rounded-lg bg-[#0B1F3A] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#132C4F]"
+              >
+                Cari
+              </button>
+            </form>
 
-          {/* Results */}
+            {/* Structured Filters */}
+            <div className="mt-5 space-y-3 border-t border-[#F1EFEA] pt-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="mr-1 text-xs font-semibold text-slate-600">
+                  Filter:
+                </span>
+                <FilterLink
+                  label="Semua"
+                  active={!params.category && !params.location && !params.verified}
+                  params={{ q: params.q }}
+                />
+                <FilterLink
+                  label="Hanya Terverifikasi"
+                  active={params.verified === "1"}
+                  params={{
+                    ...params,
+                    verified: params.verified === "1" ? undefined : "1",
+                  }}
+                />
+                {locations
+                  .filter((l) => l.city)
+                  .map((l) => (
+                    <FilterLink
+                      key={l.id}
+                      label={l.city ?? l.name}
+                      active={params.location === l.slug}
+                      params={{
+                        ...params,
+                        location: params.location === l.slug ? undefined : l.slug,
+                      }}
+                    />
+                  ))}
+              </div>
+
+              {categories.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="mr-1 text-xs font-semibold text-slate-600">
+                    Kategori:
+                  </span>
+                  {categories.slice(0, 10).map((c) => (
+                    <FilterLink
+                      key={c.id}
+                      label={c.name}
+                      active={params.category === c.slug}
+                      params={{
+                        ...params,
+                        category: params.category === c.slug ? undefined : c.slug,
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Results */}
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
           {list.data.length === 0 ? (
-            <div className="mt-10 rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
-              <p className="font-medium text-slate-700">
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+              <p className="text-base font-semibold text-[#0B1F3A]">
                 Tidak ada perusahaan yang cocok
               </p>
-              <p className="mt-1 text-sm text-slate-500">
-                Coba ubah kata kunci atau hapus filter.
+              <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
+                Coba ubah kata kunci pencarian atau hapus filter yang sedang aktif.
               </p>
+              {hasFilters && (
+                <Link
+                  href="/directory"
+                  className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#0B1F3A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#132C4F]"
+                >
+                  Tampilkan Semua Perusahaan
+                </Link>
+              )}
             </div>
           ) : (
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {list.data.map((company) => (
                 <Link
                   key={company.id}
                   href={`/directory/${company.slug}`}
-                  className="rounded-xl border border-slate-200 bg-white p-5 transition hover:border-amber-400/60 hover:shadow-sm"
+                  className="group flex flex-col justify-between rounded-xl border border-[#E5E2DC] bg-white p-5 transition hover:border-[#0B1F3A]/40 hover:shadow-md"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <h2 className="font-semibold text-[#0B1F3A]">
-                      {company.display_name}
-                    </h2>
-                    <VerificationBadge status={company.verification_status} />
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <h2 className="text-base font-bold text-[#0B1F3A] transition group-hover:text-[#B45309]">
+                        {company.display_name}
+                      </h2>
+                      <VerificationBadge status={company.verification_status} />
+                    </div>
+                    <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-slate-600">
+                      {company.description || "Profil bisnis terdaftar di JAWARA."}
+                    </p>
                   </div>
-                  <p className="mt-2 line-clamp-2 text-sm text-slate-600">
-                    {company.description}
-                  </p>
-                  <p className="mt-3 text-xs text-slate-500">
-                    {[company.category, company.location]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
+                  <div className="mt-5 flex items-center justify-between border-t border-[#F1EFEA] pt-3 text-xs font-medium text-slate-600">
+                    <span className="truncate">
+                      {[company.category, company.location]
+                        .filter(Boolean)
+                        .join(" · ") || "Umum"}
+                    </span>
+                    <span className="shrink-0 font-semibold text-[#0B1F3A] group-hover:text-[#B45309]">
+                      Detail
+                    </span>
+                  </div>
                 </Link>
               ))}
             </div>
@@ -192,23 +281,29 @@ export default async function DirectoryPage({
 
           {/* Pagination */}
           {list.meta.last_page > 1 && (
-            <div className="mt-8 flex items-center justify-center gap-2">
+            <nav
+              aria-label="Navigasi halaman direktori"
+              className="mt-10 flex flex-wrap items-center justify-center gap-2"
+            >
               {Array.from({ length: list.meta.last_page }, (_, i) => i + 1).map(
                 (page) => (
                   <Link
                     key={page}
                     href={buildPageHref(params, page)}
-                    className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+                    aria-current={
+                      page === list.meta.current_page ? "page" : undefined
+                    }
+                    className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg px-3.5 text-sm font-semibold tabular-nums transition ${
                       page === list.meta.current_page
                         ? "bg-[#0B1F3A] text-white"
-                        : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+                        : "border border-[#E5E2DC] bg-white text-slate-700 hover:bg-[#F1EFEA]"
                     }`}
                   >
                     {page}
                   </Link>
                 )
               )}
-            </div>
+            </nav>
           )}
         </div>
       </main>

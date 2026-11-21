@@ -4,7 +4,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
-import { Alert, DashboardHeader, EmptyState, Loading, StatusBadge } from "@/components/ui";
+import {
+  Alert,
+  btnPrimary,
+  btnSecondary,
+  DashboardHeader,
+  EmptyState,
+  ErrorState,
+  inputClass,
+  Loading,
+  StatusBadge,
+  textareaClass,
+} from "@/components/ui";
 
 interface Product {
   id: string;
@@ -37,6 +48,12 @@ const emptyProduct = {
   status: "draft",
 };
 
+const VISIBILITY_LABEL: Record<string, string> = {
+  public: "Publik",
+  on_request: "Harga minta",
+  members_only: "Anggota saja",
+};
+
 // Catalog management (FR-5): products & services per organization.
 export function CatalogManager({ orgId }: { orgId: string }) {
   const queryClient = useQueryClient();
@@ -46,12 +63,21 @@ export function CatalogManager({ orgId }: { orgId: string }) {
 
   const catalog = useQuery({
     queryKey: ["catalog", orgId],
-    queryFn: async () => (await api.get<{ data: { products: Product[]; services: Service[] } }>("/catalog", orgId)).data,
+    queryFn: async () =>
+      (await api.get<{ data: { products: Product[]; services: Service[] } }>("/catalog", orgId)).data,
   });
 
   const createProduct = useMutation({
-    mutationFn: (payload: { name: string; description?: string; price?: string; unit_of_measure?: string; min_order_quantity?: string; stock_quantity?: string; price_visibility: string; status: string }) =>
-      api.post<{ data: Product; message: string }>("/catalog/products", payload, orgId),
+    mutationFn: (payload: {
+      name: string;
+      description?: string;
+      price?: string;
+      unit_of_measure?: string;
+      min_order_quantity?: string;
+      stock_quantity?: string;
+      price_visibility: string;
+      status: string;
+    }) => api.post<{ data: Product; message: string }>("/catalog/products", payload, orgId),
     onSuccess: (res) => {
       setMessage({ kind: "ok", text: res.message });
       setCreating(false);
@@ -62,22 +88,28 @@ export function CatalogManager({ orgId }: { orgId: string }) {
   });
 
   const archive = useMutation({
-    mutationFn: (id: string) => api.post<{ message: string }>(`/catalog/products/${id}/archive`, {}, orgId),
+    mutationFn: (id: string) =>
+      api.post<{ message: string }>(`/catalog/products/${id}/archive`, {}, orgId),
     onSuccess: () => {
-      setMessage({ kind: "ok", text: "Produk diarsipkan." });
+      setMessage({ kind: "ok", text: "Produk berhasil diarsipkan." });
       queryClient.invalidateQueries({ queryKey: ["catalog", orgId] });
     },
     onError: (err) => handleError(err, setMessage),
   });
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <DashboardHeader
         title="Katalog Produk & Jasa"
+        subtitle="Kelola daftar produk dan layanan yang ditawarkan organisasi Anda kepada pembeli B2B."
         actions={
           !creating && (
-            <button onClick={() => setCreating(true)} className="rounded-lg bg-[#0B1F3A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#132c4f]">
-              + Produk Baru
+            <button
+              type="button"
+              onClick={() => setCreating(true)}
+              className={btnPrimary}
+            >
+              + Tambah Produk
             </button>
           )
         }
@@ -90,122 +122,264 @@ export function CatalogManager({ orgId }: { orgId: string }) {
             e.preventDefault();
             createProduct.mutate({ ...form, price: form.price || undefined });
           }}
-          className="mb-8 space-y-3 rounded-2xl border border-amber-400/50 bg-white p-6"
+          className="mb-8 space-y-4 rounded-2xl border border-[#B45309]/40 bg-white p-6 shadow-sm sm:p-7"
         >
-          <h3 className="font-semibold text-[#0B1F3A]">Produk Baru</h3>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="flex items-center justify-between border-b border-[#F1EFEA] pb-3">
+            <h2 className="text-base font-bold text-[#0B1F3A]">Tambah Produk Baru</h2>
+            <button
+              type="button"
+              onClick={() => setCreating(false)}
+              className="text-xs font-semibold text-slate-600 hover:text-[#0B1F3A]"
+            >
+              Tutup
+            </button>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <label className="text-xs font-medium text-slate-500">Nama produk *</label>
-              <input required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <label htmlFor="cat-name" className="block text-sm font-semibold text-slate-800">
+                Nama produk *
+              </label>
+              <input
+                id="cat-name"
+                required
+                placeholder="Contoh: Kardus Corrugated 3 Ply"
+                value={form.name}
+                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                className={inputClass}
+              />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-500">Harga (IDR, kosong = harga minta)</label>
-              <input type="number" min="0" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <label htmlFor="cat-price" className="block text-sm font-semibold text-slate-800">
+                Harga (IDR, kosong = harga minta)
+              </label>
+              <input
+                id="cat-price"
+                type="number"
+                min="0"
+                placeholder="0"
+                value={form.price}
+                onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
+                className={inputClass}
+              />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-500">Visibilitas harga</label>
-              <select value={form.price_visibility} onChange={(e) => setForm((f) => ({ ...f, price_visibility: e.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+              <label htmlFor="cat-vis" className="block text-sm font-semibold text-slate-800">
+                Visibilitas harga
+              </label>
+              <select
+                id="cat-vis"
+                value={form.price_visibility}
+                onChange={(e) => setForm((f) => ({ ...f, price_visibility: e.target.value }))}
+                className={inputClass}
+              >
                 <option value="public">Publik</option>
                 <option value="on_request">Harga minta</option>
                 <option value="members_only">Anggota saja</option>
               </select>
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-500">Satuan</label>
-              <input value={form.unit_of_measure} onChange={(e) => setForm((f) => ({ ...f, unit_of_measure: e.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <label htmlFor="cat-unit" className="block text-sm font-semibold text-slate-800">
+                Satuan
+              </label>
+              <input
+                id="cat-unit"
+                placeholder="pcs, kg, karton"
+                value={form.unit_of_measure}
+                onChange={(e) => setForm((f) => ({ ...f, unit_of_measure: e.target.value }))}
+                className={inputClass}
+              />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-500">MOQ</label>
-              <input type="number" min="1" value={form.min_order_quantity} onChange={(e) => setForm((f) => ({ ...f, min_order_quantity: e.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <label htmlFor="cat-moq" className="block text-sm font-semibold text-slate-800">
+                Minimum Order (MOQ)
+              </label>
+              <input
+                id="cat-moq"
+                type="number"
+                min="1"
+                value={form.min_order_quantity}
+                onChange={(e) => setForm((f) => ({ ...f, min_order_quantity: e.target.value }))}
+                className={inputClass}
+              />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-500">Stok (opsional)</label>
-              <input type="number" min="0" value={form.stock_quantity} onChange={(e) => setForm((f) => ({ ...f, stock_quantity: e.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <label htmlFor="cat-stock" className="block text-sm font-semibold text-slate-800">
+                Stok (opsional)
+              </label>
+              <input
+                id="cat-stock"
+                type="number"
+                min="0"
+                placeholder="Kosongkan jika dibuat sesuai pesanan"
+                value={form.stock_quantity}
+                onChange={(e) => setForm((f) => ({ ...f, stock_quantity: e.target.value }))}
+                className={inputClass}
+              />
             </div>
           </div>
+
           <div>
-            <label className="text-xs font-medium text-slate-500">Deskripsi</label>
-            <textarea rows={3} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label htmlFor="cat-desc" className="block text-sm font-semibold text-slate-800">
+              Deskripsi produk
+            </label>
+            <textarea
+              id="cat-desc"
+              rows={3}
+              placeholder="Spesifikasi bahan, ukuran, dan ketentuan pengiriman..."
+              value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+              className={textareaClass}
+            />
           </div>
-          <div className="flex gap-2">
-            <button type="submit" disabled={createProduct.isPending} className="rounded-lg bg-[#0B1F3A] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
-              {createProduct.isPending ? "Menyimpan…" : "Simpan Produk"}
+
+          <div className="flex flex-wrap gap-2.5 pt-1">
+            <button
+              type="submit"
+              disabled={createProduct.isPending}
+              className={btnPrimary}
+            >
+              {createProduct.isPending ? "Menyimpan..." : "Simpan Produk"}
             </button>
-            <button type="button" onClick={() => setCreating(false)} className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-600">
+            <button
+              type="button"
+              onClick={() => setCreating(false)}
+              className={btnSecondary}
+            >
               Batal
             </button>
           </div>
         </form>
       )}
 
-      <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Produk</h3>
       {catalog.isLoading ? (
-        <Loading />
-      ) : (catalog.data?.products?.length ?? 0) === 0 ? (
-        <div className="mt-2"><EmptyState title="Belum ada produk" body="Tambahkan produk agar buyer dapat menemukan Anda." /></div>
+        <Loading label="Memuat katalog..." />
+      ) : catalog.isError ? (
+        <ErrorState
+          title="Gagal memuat katalog"
+          onRetry={() => catalog.refetch()}
+        />
       ) : (
-        <div className="mt-2 overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-xs text-slate-500">
-                <th className="px-4 py-3">Nama</th>
-                <th className="px-4 py-3">Harga</th>
-                <th className="px-4 py-3">Visibilitas</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {catalog.data!.products.map((p) => (
-                <tr key={p.id} className="border-t border-slate-100">
-                  <td className="px-4 py-3 font-medium text-slate-800">{p.name}</td>
-                  <td className="px-4 py-3">{formatRupiah(p.price)}</td>
-                  <td className="px-4 py-3 text-slate-600">{p.price_visibility}</td>
-                  <td className="px-4 py-3"><StatusBadge status={p.status} /></td>
-                  <td className="px-4 py-3">
-                    {p.status !== "archived" && (
-                      <button onClick={() => archive.mutate(p.id)} disabled={archive.isPending} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50">
-                        Arsipkan
+        <>
+          <section>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600">
+              Daftar Produk ({catalog.data?.products?.length ?? 0})
+            </h2>
+            {(catalog.data?.products?.length ?? 0) === 0 ? (
+              <div className="mt-3">
+                <EmptyState
+                  title="Belum ada produk di katalog"
+                  body="Tambahkan produk pertama agar pembeli B2B dapat menemukan penawaran Anda."
+                  action={
+                    !creating && (
+                      <button
+                        type="button"
+                        onClick={() => setCreating(true)}
+                        className={btnPrimary}
+                      >
+                        + Tambah Produk
                       </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+                    )
+                  }
+                />
+              </div>
+            ) : (
+              <div className="mt-3 overflow-x-auto rounded-xl border border-[#E5E2DC] bg-white">
+                <table className="w-full min-w-[600px] text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E5E2DC] bg-[#F8F7F4] text-left text-xs font-semibold text-slate-600">
+                      <th className="px-4 py-3">Nama Produk</th>
+                      <th className="px-4 py-3">Harga</th>
+                      <th className="px-4 py-3">Visibilitas</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F1EFEA]">
+                    {catalog.data!.products.map((p) => (
+                      <tr key={p.id} className="transition hover:bg-[#F8F7F4]/60">
+                        <td className="px-4 py-3.5 font-semibold text-[#0B1F3A]">
+                          {p.name}
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-slate-800 tabular-nums">
+                          {formatRupiah(p.price)}
+                        </td>
+                        <td className="px-4 py-3.5 text-slate-600">
+                          {VISIBILITY_LABEL[p.price_visibility] ?? p.price_visibility}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <StatusBadge status={p.status} />
+                        </td>
+                        <td className="px-4 py-3.5 text-right">
+                          {p.status !== "archived" && (
+                            <button
+                              type="button"
+                              onClick={() => archive.mutate(p.id)}
+                              disabled={archive.isPending}
+                              className="inline-flex min-h-[36px] items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+                            >
+                              Arsipkan
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
 
-      <h3 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-slate-500">Jasa</h3>
-      {(catalog.data?.services?.length ?? 0) === 0 ? (
-        <EmptyState title="Belum ada jasa" />
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-xs text-slate-500">
-                <th className="px-4 py-3">Nama</th>
-                <th className="px-4 py-3">Harga mulai</th>
-                <th className="px-4 py-3">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {catalog.data!.services.map((s) => (
-                <tr key={s.id} className="border-t border-slate-100">
-                  <td className="px-4 py-3 font-medium text-slate-800">{s.name}</td>
-                  <td className="px-4 py-3">{formatRupiah(s.starting_price)}</td>
-                  <td className="px-4 py-3"><StatusBadge status={s.status} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+          <section className="mt-10">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600">
+              Daftar Jasa ({catalog.data?.services?.length ?? 0})
+            </h2>
+            {(catalog.data?.services?.length ?? 0) === 0 ? (
+              <div className="mt-3">
+                <EmptyState
+                  title="Belum ada layanan jasa"
+                  body="Layanan jasa yang ditambahkan organisasi Anda akan tampil di sini."
+                />
+              </div>
+            ) : (
+              <div className="mt-3 overflow-x-auto rounded-xl border border-[#E5E2DC] bg-white">
+                <table className="w-full min-w-[480px] text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E5E2DC] bg-[#F8F7F4] text-left text-xs font-semibold text-slate-600">
+                      <th className="px-4 py-3">Nama Jasa</th>
+                      <th className="px-4 py-3">Harga Mulai</th>
+                      <th className="px-4 py-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F1EFEA]">
+                    {catalog.data!.services.map((s) => (
+                      <tr key={s.id} className="transition hover:bg-[#F8F7F4]/60">
+                        <td className="px-4 py-3.5 font-semibold text-[#0B1F3A]">
+                          {s.name}
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-slate-800 tabular-nums">
+                          {formatRupiah(s.starting_price)}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <StatusBadge status={s.status} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </>
       )}
     </div>
   );
 }
 
-function handleError(err: unknown, setMessage: (m: { kind: "ok" | "err"; text: string }) => void) {
+function handleError(
+  err: unknown,
+  setMessage: (m: { kind: "ok" | "err"; text: string }) => void
+) {
   if (err instanceof ApiError) setMessage({ kind: "err", text: err.message });
   else setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
 }

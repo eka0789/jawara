@@ -2,8 +2,18 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import {
+  Alert,
+  btnPrimary,
+  btnSecondary,
+  DashboardHeader,
+  ErrorState,
+  inputClass,
+  Loading,
+  StatusBadge,
+  textareaClass,
+} from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
-import { VERIFICATION_LABEL } from "@/lib/types";
 
 interface Profile {
   id: string | null;
@@ -33,9 +43,17 @@ interface LocationOption {
 }
 
 const emptyProfile: Profile = {
-  id: null, display_name: "", description: "", category_id: null,
-  location_id: null, website_url: "", public_email: "", public_phone: "",
-  full_address: "", verification_status: "unverified", status: "draft",
+  id: null,
+  display_name: "",
+  description: "",
+  category_id: null,
+  location_id: null,
+  website_url: "",
+  public_email: "",
+  public_phone: "",
+  full_address: "",
+  verification_status: "unverified",
+  status: "draft",
 };
 
 // Organization business-profile management (S4.3). Role gating is enforced
@@ -49,17 +67,12 @@ export function ProfileManager({ orgId }: { orgId: string }) {
   const profileQuery = useQuery({
     queryKey: ["business-profile", orgId],
     queryFn: async () => {
-      try {
-        const p = await api.get<{ data: Profile | null }>("/businesses/profile", orgId);
-        const [c, l] = await Promise.all([
-          api.get<{ data: CategoryOption[] }>("/directory/categories"),
-          api.get<{ data: LocationOption[] }>("/directory/locations"),
-        ]);
-        return { profile: p.data ?? emptyProfile, categories: c.data, locations: l.data };
-      } catch (err) {
-        if (err instanceof ApiError) setMessage({ kind: "err", text: err.message });
-        throw err;
-      }
+      const p = await api.get<{ data: Profile | null }>("/businesses/profile", orgId);
+      const [c, l] = await Promise.all([
+        api.get<{ data: CategoryOption[] }>("/directory/categories"),
+        api.get<{ data: LocationOption[] }>("/directory/locations"),
+      ]);
+      return { profile: p.data ?? emptyProfile, categories: c.data, locations: l.data };
     },
   });
 
@@ -73,6 +86,7 @@ export function ProfileManager({ orgId }: { orgId: string }) {
     },
     onError: (err) => {
       if (err instanceof ApiError) setMessage({ kind: "err", text: err.message });
+      else setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
     },
   });
 
@@ -89,7 +103,11 @@ export function ProfileManager({ orgId }: { orgId: string }) {
       );
       const payload = await res.json();
       if (!res.ok) {
-        throw new ApiError(res.status, payload?.message ?? "Gagal mengirim dokumen.", payload?.errors);
+        throw new ApiError(
+          res.status,
+          payload?.message ?? "Gagal mengirim dokumen.",
+          payload?.errors
+        );
       }
       return payload as { message?: string };
     },
@@ -99,14 +117,26 @@ export function ProfileManager({ orgId }: { orgId: string }) {
     },
     onError: (err) => {
       if (err instanceof ApiError) setMessage({ kind: "err", text: err.message });
+      else setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
     },
   });
 
   if (profileQuery.isLoading) {
     return (
-      <main className="flex flex-1 items-center justify-center bg-slate-50">
-        <p className="text-sm text-slate-500">Memuat…</p>
-      </main>
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <Loading label="Memuat profil bisnis..." />
+      </div>
+    );
+  }
+
+  if (profileQuery.isError) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <ErrorState
+          title="Gagal memuat profil bisnis"
+          onRetry={() => profileQuery.refetch()}
+        />
+      </div>
     );
   }
 
@@ -115,7 +145,9 @@ export function ProfileManager({ orgId }: { orgId: string }) {
   const locations = profileQuery.data?.locations ?? [];
 
   const verified = profile.verification_status === "verified";
-  const inProcess = profile.verification_status === "pending" || profile.verification_status === "under_review";
+  const inProcess =
+    profile.verification_status === "pending" ||
+    profile.verification_status === "under_review";
 
   function update<K extends keyof Profile>(key: K, value: Profile[K]) {
     if (draft === null) setDraft({ ...profile });
@@ -138,110 +170,169 @@ export function ProfileManager({ orgId }: { orgId: string }) {
   }
 
   return (
-    <main className="flex-1 bg-slate-50">
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        {message && (
-          <div
-            className={`mb-6 rounded-lg px-4 py-3 text-sm ${
-              message.kind === "ok"
-                ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/10"
-                : "bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/10"
-            }`}
-          >
-            {message.text}
-          </div>
-        )}
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <DashboardHeader
+        title="Profil Bisnis"
+        subtitle="Informasi ini ditampilkan di direktori publik JAWARA saat status publikasi diatur ke Tayang."
+        actions={<StatusBadge status={profile.verification_status} />}
+      />
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-8">
-          <div className="flex items-center justify-between">
-            <h1 className="text-xl font-bold text-[#0B1F3A]">Profil Bisnis</h1>
-            <span className="text-xs text-slate-500">
-              {VERIFICATION_LABEL[profile.verification_status]}
-            </span>
-          </div>
+      {message && <Alert kind={message.kind} text={message.text} />}
 
-          <form onSubmit={onSubmit} className="mt-6 space-y-4">
+      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-start">
+        {/* Main profile form */}
+        <section className="rounded-2xl border border-[#E5E2DC] bg-white p-6 sm:p-8">
+          <h2 className="text-base font-bold text-[#0B1F3A]">Identitas & Kontak Publik</h2>
+
+          <form onSubmit={onSubmit} className="mt-5 space-y-4">
             <div>
-              <label className="text-sm font-medium text-slate-700">Nama tampil</label>
+              <label
+                htmlFor="profile-display-name"
+                className="block text-sm font-semibold text-slate-800"
+              >
+                Nama tampil *
+              </label>
               <input
+                id="profile-display-name"
                 required
+                placeholder="Nama perusahaan di direktori"
                 value={profile.display_name ?? ""}
                 onChange={(e) => update("display_name", e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30"
+                className={inputClass}
               />
             </div>
+
             <div>
-              <label className="text-sm font-medium text-slate-700">Deskripsi</label>
+              <label
+                htmlFor="profile-description"
+                className="block text-sm font-semibold text-slate-800"
+              >
+                Deskripsi usaha
+              </label>
               <textarea
+                id="profile-description"
                 rows={4}
+                placeholder="Jelaskan produk utama, kapasitas produksi, dan area layanan..."
                 value={profile.description ?? ""}
                 onChange={(e) => update("description", e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30"
+                className={textareaClass}
               />
             </div>
+
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="text-sm font-medium text-slate-700">Kategori</label>
+                <label
+                  htmlFor="profile-category"
+                  className="block text-sm font-semibold text-slate-800"
+                >
+                  Kategori industri
+                </label>
                 <select
+                  id="profile-category"
                   value={profile.category_id ?? ""}
-                  onChange={(e) => update("category_id", e.target.value ? Number(e.target.value) : null)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none"
+                  onChange={(e) =>
+                    update("category_id", e.target.value ? Number(e.target.value) : null)
+                  }
+                  className={inputClass}
                 >
                   <option value="">Pilih kategori</option>
                   {categories.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="text-sm font-medium text-slate-700">Lokasi</label>
+                <label
+                  htmlFor="profile-location"
+                  className="block text-sm font-semibold text-slate-800"
+                >
+                  Lokasi utama
+                </label>
                 <select
+                  id="profile-location"
                   value={profile.location_id ?? ""}
-                  onChange={(e) => update("location_id", e.target.value ? Number(e.target.value) : null)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none"
+                  onChange={(e) =>
+                    update("location_id", e.target.value ? Number(e.target.value) : null)
+                  }
+                  className={inputClass}
                 >
                   <option value="">Pilih lokasi</option>
-                  {locations.filter((l) => l.city).map((l) => (
-                    <option key={l.id} value={l.id}>{l.city ?? l.name}</option>
-                  ))}
+                  {locations
+                    .filter((l) => l.city)
+                    .map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.city ?? l.name}
+                      </option>
+                    ))}
                 </select>
               </div>
             </div>
+
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="text-sm font-medium text-slate-700">Website</label>
+                <label
+                  htmlFor="profile-website"
+                  className="block text-sm font-semibold text-slate-800"
+                >
+                  Website
+                </label>
                 <input
+                  id="profile-website"
                   type="url"
+                  placeholder="https://perusahaan.co.id"
                   value={profile.website_url ?? ""}
                   onChange={(e) => update("website_url", e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium text-slate-700">Email publik</label>
+                <label
+                  htmlFor="profile-email"
+                  className="block text-sm font-semibold text-slate-800"
+                >
+                  Email publik
+                </label>
                 <input
+                  id="profile-email"
                   type="email"
+                  placeholder="sales@perusahaan.co.id"
                   value={profile.public_email ?? ""}
                   onChange={(e) => update("public_email", e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none"
+                  className={inputClass}
                 />
               </div>
             </div>
+
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="text-sm font-medium text-slate-700">Telepon publik</label>
+                <label
+                  htmlFor="profile-phone"
+                  className="block text-sm font-semibold text-slate-800"
+                >
+                  Telepon publik
+                </label>
                 <input
+                  id="profile-phone"
+                  placeholder="0298-xxxxxx / 08xx-xxxx-xxxx"
                   value={profile.public_phone ?? ""}
                   onChange={(e) => update("public_phone", e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium text-slate-700">Status publikasi</label>
+                <label
+                  htmlFor="profile-status"
+                  className="block text-sm font-semibold text-slate-800"
+                >
+                  Status publikasi
+                </label>
                 <select
+                  id="profile-status"
                   value={profile.status}
                   onChange={(e) => update("status", e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none"
+                  className={inputClass}
                 >
                   <option value="draft">Draft (tidak tayang)</option>
                   <option value="published">Tayang di direktori</option>
@@ -249,77 +340,100 @@ export function ProfileManager({ orgId }: { orgId: string }) {
                 </select>
               </div>
             </div>
+
             <div>
-              <label className="text-sm font-medium text-slate-700">Alamat lengkap</label>
+              <label
+                htmlFor="profile-address"
+                className="block text-sm font-semibold text-slate-800"
+              >
+                Alamat lengkap
+              </label>
               <input
+                id="profile-address"
+                placeholder="Jl. Raya, Kecamatan, Kota, Provinsi"
                 value={profile.full_address ?? ""}
                 onChange={(e) => update("full_address", e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none"
+                className={inputClass}
               />
             </div>
-            <button
-              type="submit"
-              disabled={save.isPending}
-              className="rounded-lg bg-[#0B1F3A] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#132c4f] disabled:opacity-50"
-            >
-              {save.isPending ? "Menyimpan…" : "Simpan Profil"}
-            </button>
-          </form>
-        </div>
 
-        {/* Verification */}
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-8">
-          <h2 className="text-lg font-semibold text-[#0B1F3A]">
-            Verifikasi Bisnis
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Kirim dokumen legal (NIB/SIUP/Akta) untuk mendapatkan badge
-            terverifikasi. Dokumen hanya dapat dilihat oleh moderator platform.
+            <div className="pt-2">
+              <button
+                type="submit"
+                disabled={save.isPending}
+                className={btnPrimary}
+              >
+                {save.isPending ? "Menyimpan..." : "Simpan Perubahan"}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {/* Verification sidebar panel */}
+        <aside className="rounded-2xl border border-[#E5E2DC] bg-white p-6 sm:p-7">
+          <h2 className="text-base font-bold text-[#0B1F3A]">Verifikasi Bisnis</h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+            Unggah dokumen legal (NIB, SIUP, atau Akta) untuk mendapatkan status
+            terverifikasi. Dokumen hanya diakses oleh moderator platform.
           </p>
 
           {verified ? (
-            <div className="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-              Profil Anda telah terverifikasi.
+            <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">
+              Profil organisasi Anda telah terverifikasi oleh tim JAWARA.
             </div>
           ) : inProcess ? (
-            <div className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-700">
-              Verifikasi sedang dalam proses review oleh tim kami.
+            <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-900">
+              Dokumen verifikasi sedang dalam proses peninjauan oleh moderator.
             </div>
           ) : (
-            <form onSubmit={onVerificationSubmit} className="mt-4 space-y-3">
+            <form onSubmit={onVerificationSubmit} className="mt-5 space-y-4">
               <div>
-                <label className="text-sm font-medium text-slate-700">Jenis dokumen</label>
-                <select
-                  name="document_type"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none"
+                <label
+                  htmlFor="verif-doc-type"
+                  className="block text-sm font-semibold text-slate-800"
                 >
-                  <option value="nib">NIB</option>
+                  Jenis dokumen
+                </label>
+                <select
+                  id="verif-doc-type"
+                  name="document_type"
+                  className={inputClass}
+                >
+                  <option value="nib">NIB (Nomor Induk Berusaha)</option>
                   <option value="siup">SIUP</option>
                   <option value="akta">Akta Perusahaan</option>
-                  <option value="other">Lainnya</option>
+                  <option value="other">Dokumen Legal Lainnya</option>
                 </select>
               </div>
               <div>
-                <label className="text-sm font-medium text-slate-700">Dokumen (PDF/gambar, maks 5MB)</label>
+                <label
+                  htmlFor="verif-file"
+                  className="block text-sm font-semibold text-slate-800"
+                >
+                  Berkas dokumen (PDF/PNG/JPG, maks 5MB)
+                </label>
                 <input
+                  id="verif-file"
                   type="file"
                   name="document"
                   required
                   accept=".pdf,.png,.jpg,.jpeg"
-                  className="mt-1 w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:text-sm file:font-medium"
+                  className="mt-1.5 block w-full rounded-lg border border-dashed border-slate-300 bg-[#F8F7F4] p-3 text-sm text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-[#0B1F3A] file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-[#132C4F]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={submitVerification.isPending}
-                className="rounded-lg border border-[#0B1F3A] px-6 py-2.5 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white disabled:opacity-50"
+                className={`${btnSecondary} w-full border-[#0B1F3A] text-[#0B1F3A] hover:bg-[#0B1F3A] hover:text-white`}
               >
-                {submitVerification.isPending ? "Mengirim…" : "Kirim untuk Verifikasi"}
+                {submitVerification.isPending
+                  ? "Mengirim dokumen..."
+                  : "Kirim untuk Verifikasi"}
               </button>
             </form>
           )}
-        </div>
+        </aside>
       </div>
-    </main>
+    </div>
   );
 }

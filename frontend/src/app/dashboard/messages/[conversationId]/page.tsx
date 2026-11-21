@@ -16,7 +16,7 @@ export default async function ConversationThreadPage({
   return (
     <>
       <SiteHeader />
-      <main className="flex-1 bg-slate-50">
+      <main id="main-content" className="flex-1 bg-[#F8F7F4]">
         <MessageCenterWithMe conversationId={conversationId} />
       </main>
       <SiteFooter />

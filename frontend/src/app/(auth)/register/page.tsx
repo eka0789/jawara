@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { Alert, btnPrimary, inputClass } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 
 export default function RegisterPage() {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [success, setSuccess] = useState(false);
@@ -35,108 +38,165 @@ export default function RegisterPage() {
     }
   }
 
-  if (success) {
-    return (
-      <main className="flex flex-1 items-center justify-center bg-slate-50 px-4 py-16">
-        <div className="w-full max-w-md rounded-2xl border border-emerald-200 bg-white p-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-2xl">
-            ✓
-          </div>
-          <h1 className="mt-4 text-xl font-bold text-[#0B1F3A]">
-            Registrasi berhasil
-          </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Kami telah mengirim email verifikasi ke{" "}
-            <strong>{form.email}</strong>. Klik tautan di email untuk
-            mengaktifkan akun Anda.
-          </p>
-          <Link
-            href="/login"
-            className="mt-6 inline-block rounded-lg bg-[#0B1F3A] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#132c4f]"
-          >
-            Ke halaman masuk
-          </Link>
-        </div>
-      </main>
-    );
-  }
-
   return (
-    <main className="flex flex-1 items-center justify-center bg-slate-50 px-4 py-16">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8">
-        <h1 className="text-2xl font-bold text-[#0B1F3A]">Daftar JAWARA</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Sudah punya akun?{" "}
-          <Link href="/login" className="font-medium text-amber-600">
-            Masuk di sini
-          </Link>
-        </p>
+    <>
+      <SiteHeader />
+      <main
+        id="main-content"
+        className="flex flex-1 items-center justify-center bg-[#F8F7F4] px-4 py-10 sm:px-6 sm:py-16"
+      >
+        {success ? (
+          <div className="w-full max-w-md rounded-2xl border border-emerald-200 bg-white p-8 text-center shadow-sm">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-xl font-bold text-emerald-800 ring-1 ring-inset ring-emerald-700/20">
+              ✓
+            </div>
+            <h1 className="mt-4 text-xl font-bold text-[#0B1F3A]">
+              Registrasi berhasil
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Kami telah mengirim email verifikasi ke{" "}
+              <strong className="text-[#0B1F3A]">{form.email}</strong>. Klik
+              tautan di email untuk mengaktifkan akun Anda.
+            </p>
+            <Link href="/login" className={`${btnPrimary} mt-6 w-full`}>
+              Ke Halaman Masuk
+            </Link>
+          </div>
+        ) : (
+          <div className="grid w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E5E2DC] bg-white shadow-sm lg:grid-cols-[0.95fr_1.15fr]">
+            <div className="flex flex-col justify-between bg-[#0B1F3A] p-7 text-white sm:p-9">
+              <div>
+                <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#FBBF24]">
+                  Mulai Bergabung
+                </p>
+                <h1 className="mt-3 text-2xl font-extrabold leading-tight text-white">
+                  Daftarkan akun untuk mulai membangun profil bisnis Anda
+                </h1>
+                <ul className="mt-5 space-y-2.5 text-sm text-slate-300">
+                  <li>• Buat organisasi dan kelola profil direktori publik</li>
+                  <li>• Ajukan verifikasi dokumen legal (NIB, SIUP, Akta)</li>
+                  <li>• Kirim RFQ atau tawarkan katalog produk ke pembeli B2B</li>
+                </ul>
+              </div>
+              <div className="mt-8 border-t border-white/15 pt-5 text-xs text-slate-300">
+                Sudah memiliki akun JAWARA?{" "}
+                <Link
+                  href="/login"
+                  className="font-semibold text-[#FBBF24] underline underline-offset-4 hover:text-amber-300"
+                >
+                  Masuk di sini
+                </Link>
+              </div>
+            </div>
 
-        {error && (
-          <div className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-inset ring-red-600/10">
-            {error}
+            <div className="p-7 sm:p-9">
+              <h2 className="text-xl font-bold text-[#0B1F3A]">Daftar Akun JAWARA</h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Lengkapi data diri Anda sebagai penanggung jawab awal.
+              </p>
+
+              <div className="mt-5">
+                {error && <Alert kind="err" text={error} />}
+              </div>
+
+              <form onSubmit={onSubmit} className="mt-5 space-y-4">
+                <div>
+                  <label
+                    htmlFor="reg-name"
+                    className="block text-sm font-semibold text-slate-800"
+                  >
+                    Nama lengkap
+                  </label>
+                  <input
+                    id="reg-name"
+                    autoComplete="name"
+                    required
+                    placeholder="Nama lengkap Anda"
+                    value={form.name}
+                    onChange={(e) => set("name", e.target.value)}
+                    className={inputClass}
+                  />
+                  {fieldErrors.name && (
+                    <p className="mt-1.5 text-xs font-medium text-red-700">
+                      {fieldErrors.name[0]}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="reg-email"
+                    className="block text-sm font-semibold text-slate-800"
+                  >
+                    Email bisnis atau pribadi
+                  </label>
+                  <input
+                    id="reg-email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    placeholder="nama@perusahaan.co.id"
+                    value={form.email}
+                    onChange={(e) => set("email", e.target.value)}
+                    className={inputClass}
+                  />
+                  {fieldErrors.email && (
+                    <p className="mt-1.5 text-xs font-medium text-red-700">
+                      {fieldErrors.email[0]}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between">
+                    <label
+                      htmlFor="reg-password"
+                      className="block text-sm font-semibold text-slate-800"
+                    >
+                      Password
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="text-xs font-semibold text-[#B45309] hover:text-[#92400E]"
+                    >
+                      {showPassword ? "Sembunyikan" : "Tampilkan"}
+                    </button>
+                  </div>
+                  <input
+                    id="reg-password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    required
+                    minLength={8}
+                    placeholder="Minimal 8 karakter"
+                    value={form.password}
+                    onChange={(e) => set("password", e.target.value)}
+                    className={inputClass}
+                  />
+                  <p className="mt-1.5 text-xs text-slate-600">
+                    Gunakan minimal 8 karakter dengan kombinasi huruf dan angka.
+                  </p>
+                  {fieldErrors.password && (
+                    <p className="mt-1 text-xs font-medium text-red-700">
+                      {fieldErrors.password[0]}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className={`${btnPrimary} mt-2 w-full`}
+                >
+                  {loading ? "Memproses..." : "Buat Akun"}
+                </button>
+              </form>
+            </div>
           </div>
         )}
-
-        <form onSubmit={onSubmit} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="name" className="text-sm font-medium text-slate-700">
-              Nama lengkap
-            </label>
-            <input
-              id="name"
-              required
-              value={form.name}
-              onChange={(e) => set("name", e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30"
-            />
-            {fieldErrors.name && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.name[0]}</p>
-            )}
-          </div>
-          <div>
-            <label htmlFor="email" className="text-sm font-medium text-slate-700">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={form.email}
-              onChange={(e) => set("email", e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30"
-            />
-            {fieldErrors.email && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.email[0]}</p>
-            )}
-          </div>
-          <div>
-            <label htmlFor="password" className="text-sm font-medium text-slate-700">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              minLength={8}
-              value={form.password}
-              onChange={(e) => set("password", e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30"
-            />
-            <p className="mt-1 text-xs text-slate-400">Minimal 8 karakter.</p>
-            {fieldErrors.password && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.password[0]}</p>
-            )}
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-[#0B1F3A] py-2.5 text-sm font-semibold text-white transition hover:bg-[#132c4f] disabled:opacity-50"
-          >
-            {loading ? "Memproses…" : "Daftar"}
-          </button>
-        </form>
-      </div>
-    </main>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

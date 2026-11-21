@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { BillingManager } from "@/components/BillingManager";
-import { OrgNav, Loading } from "@/components/ui";
+import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { Loading, OrgNav } from "@/components/ui";
 
-// Private dashboard route: blocking render, no prerender caching.
 export const instant = false;
 
 export default async function BillingPage({
@@ -13,13 +13,21 @@ export default async function BillingPage({
   const { orgId } = await params;
 
   return (
-    <main className="flex-1 bg-slate-50 pb-16">
-      <div className="mx-auto max-w-5xl px-4 pt-8">
-        <OrgNav orgId={orgId} active="billing" />
-      </div>
-      <Suspense fallback={<Loading />}>
-        <BillingManager orgId={orgId} />
-      </Suspense>
-    </main>
+    <>
+      <SiteHeader />
+      <OrgNav orgId={orgId} active="billing" />
+      <main id="main-content" className="flex-1 bg-[#F8F7F4] pb-16">
+        <Suspense
+          fallback={
+            <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+              <Loading label="Memuat informasi langganan..." />
+            </div>
+          }
+        >
+          <BillingManager orgId={orgId} />
+        </Suspense>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

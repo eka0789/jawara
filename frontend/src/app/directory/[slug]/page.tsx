@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader, VerificationBadge } from "@/components/SiteHeader";
@@ -6,8 +7,6 @@ import { fetchPublic } from "@/lib/api";
 import type { CompanyProfile } from "@/lib/types";
 
 // FR-4 / FR-9: canonical, indexable company profile page with structured data (AD-9).
-// The dynamic fetch streams inside Suspense per cacheComponents requirements.
-
 export const instant = false;
 
 async function getCompany(slug: string): Promise<CompanyProfile | null> {
@@ -32,7 +31,8 @@ export async function generateMetadata({
 
   return {
     title: company.display_name,
-    description: company.description?.slice(0, 160) ?? `Profil ${company.display_name} di JAWARA`,
+    description:
+      company.description?.slice(0, 160) ?? `Profil ${company.display_name} di JAWARA`,
     alternates: { canonical: `/directory/${company.slug}` },
     openGraph: {
       title: company.display_name,
@@ -43,7 +43,6 @@ export async function generateMetadata({
 }
 
 function ProfileBody({ company }: { company: CompanyProfile }) {
-  // Structured data per spec Phase 10 (organization schema).
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -55,69 +54,132 @@ function ProfileBody({ company }: { company: CompanyProfile }) {
     address: company.full_address ?? undefined,
   };
 
-  const contact = [
-    company.website_url ? { label: "Website", value: company.website_url } : null,
-    company.public_email ? { label: "Email", value: company.public_email } : null,
-    company.public_phone ? { label: "Telepon", value: company.public_phone } : null,
-    company.full_address ? { label: "Alamat", value: company.full_address } : null,
-  ].filter(Boolean) as { label: string; value: string }[];
-
   return (
-    <main className="flex-1 bg-slate-50">
+    <main id="main-content" className="flex-1 bg-[#F8F7F4]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="mx-auto max-w-4xl px-4 py-10">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+
+      {/* Breadcrumb & Header Banner */}
+      <section className="border-b border-[#E5E2DC] bg-white">
+        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-slate-600">
+            <Link href="/" className="hover:text-[#0B1F3A]">
+              Beranda
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/directory" className="hover:text-[#0B1F3A]">
+              Direktori Bisnis
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="truncate text-[#0B1F3A]">{company.display_name}</span>
+          </nav>
+
+          <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-[#0B1F3A]">
-                {company.display_name}
-              </h1>
-              <p className="mt-2 text-sm text-slate-500">
-                {[company.category, company.location]
-                  .filter(Boolean)
-                  .join(" · ")}
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-2xl font-extrabold tracking-tight text-[#0B1F3A] sm:text-3xl">
+                  {company.display_name}
+                </h1>
+                <VerificationBadge status={company.verification_status} />
+              </div>
+              <p className="mt-2 text-sm font-medium text-slate-600">
+                {[company.category, company.location].filter(Boolean).join(" · ") ||
+                  "Perusahaan Terdaftar di JAWARA"}
               </p>
             </div>
-            <VerificationBadge status={company.verification_status} />
+            <Link
+              href={`/storefront/${company.slug}`}
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-[#0B1F3A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#132C4F]"
+            >
+              Lihat Katalog Supplier
+            </Link>
           </div>
+        </div>
+      </section>
 
-          {company.description && (
-            <div className="mt-6">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-                Tentang
-              </h2>
-              <p className="mt-2 whitespace-pre-line leading-relaxed text-slate-700">
-                {company.description}
-              </p>
-            </div>
-          )}
-
-          {contact.length > 0 && (
-            <div className="mt-6">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-                Kontak
-              </h2>
-              <dl className="mt-3 grid gap-3 sm:grid-cols-2">
-                {contact.map((item) => (
-                  <div
-                    key={item.label}
-                    className="rounded-lg bg-slate-50 px-4 py-3"
-                  >
-                    <dt className="text-xs font-medium text-slate-500">
-                      {item.label}
-                    </dt>
-                    <dd className="mt-0.5 break-words text-sm text-slate-800">
-                      {item.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+      {/* Main Content + Contact Card */}
+      <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1.5fr_1fr]">
+        <div className="rounded-2xl border border-[#E5E2DC] bg-white p-6 sm:p-8">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600">
+            Tentang Perusahaan
+          </h2>
+          {company.description ? (
+            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700 sm:text-base">
+              {company.description}
+            </p>
+          ) : (
+            <p className="mt-3 text-sm text-slate-600">
+              Perusahaan ini belum menambahkan deskripsi profil.
+            </p>
           )}
         </div>
+
+        <aside className="rounded-2xl border border-[#E5E2DC] bg-white p-6 sm:p-7">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600">
+            Informasi Kontak
+          </h2>
+          <dl className="mt-4 space-y-3.5 text-sm">
+            {company.website_url && (
+              <div className="rounded-lg bg-[#F8F7F4] px-4 py-3">
+                <dt className="text-xs font-semibold text-slate-600">Website</dt>
+                <dd className="mt-1 break-all">
+                  <a
+                    href={company.website_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-[#B45309] underline decoration-[#B45309]/40 underline-offset-2 hover:text-[#92400E]"
+                  >
+                    {company.website_url}
+                  </a>
+                </dd>
+              </div>
+            )}
+            {company.public_email && (
+              <div className="rounded-lg bg-[#F8F7F4] px-4 py-3">
+                <dt className="text-xs font-semibold text-slate-600">Email</dt>
+                <dd className="mt-1 break-all">
+                  <a
+                    href={`mailto:${company.public_email}`}
+                    className="font-semibold text-[#0B1F3A] hover:text-[#B45309]"
+                  >
+                    {company.public_email}
+                  </a>
+                </dd>
+              </div>
+            )}
+            {company.public_phone && (
+              <div className="rounded-lg bg-[#F8F7F4] px-4 py-3">
+                <dt className="text-xs font-semibold text-slate-600">Telepon</dt>
+                <dd className="mt-1">
+                  <a
+                    href={`tel:${company.public_phone}`}
+                    className="font-mono font-semibold text-[#0B1F3A] hover:text-[#B45309]"
+                  >
+                    {company.public_phone}
+                  </a>
+                </dd>
+              </div>
+            )}
+            {company.full_address && (
+              <div className="rounded-lg bg-[#F8F7F4] px-4 py-3">
+                <dt className="text-xs font-semibold text-slate-600">Alamat</dt>
+                <dd className="mt-1 break-words text-slate-800">
+                  {company.full_address}
+                </dd>
+              </div>
+            )}
+            {!company.website_url &&
+              !company.public_email &&
+              !company.public_phone &&
+              !company.full_address && (
+                <p className="text-sm text-slate-600">
+                  Kontak publik belum dicantumkan.
+                </p>
+              )}
+          </dl>
+        </aside>
       </div>
     </main>
   );
@@ -141,9 +203,12 @@ export default async function CompanyProfilePage({
       <SiteHeader />
       <Suspense
         fallback={
-          <main className="flex-1 bg-slate-50">
-            <div className="mx-auto max-w-4xl px-4 py-10">
-              <div className="h-72 animate-pulse rounded-2xl bg-slate-200" />
+          <main id="main-content" className="flex-1 bg-[#F8F7F4]">
+            <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+              <div className="h-72 rounded-2xl border border-[#E5E2DC] bg-white p-8">
+                <div className="h-6 w-1/3 rounded bg-[#F1EFEA]" />
+                <div className="mt-4 h-4 w-2/3 rounded bg-[#F1EFEA]" />
+              </div>
             </div>
           </main>
         }

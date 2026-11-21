@@ -37,6 +37,7 @@ jobs:
 
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
+        working-directory: backend
 
       - name: Prepare environment
         run: |

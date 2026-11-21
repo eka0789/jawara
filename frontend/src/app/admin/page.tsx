@@ -7,7 +7,7 @@ export default function AdminPage() {
   return (
     <>
       <SiteHeader />
-      <main className="flex-1 bg-slate-50">
+      <main id="main-content" className="flex-1 bg-[#F8F7F4]">
         <AdminPortal />
       </main>
       <SiteFooter />

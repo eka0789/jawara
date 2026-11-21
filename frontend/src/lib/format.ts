@@ -1,8 +1,9 @@
 // Formatting helpers (id-ID locale).
 
 export function formatRupiah(value: string | number | null | undefined): string {
-  if (value === null || value === undefined || value === "") return "—";
+  if (value === null || value === undefined || value === "") return "-";
   const num = typeof value === "string" ? parseFloat(value) : value;
+  if (Number.isNaN(num)) return "-";
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",
@@ -11,7 +12,7 @@ export function formatRupiah(value: string | number | null | undefined): string 
 }
 
 export function formatDateTime(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   return new Date(iso).toLocaleString("id-ID", {
     day: "numeric",
     month: "short",
@@ -22,7 +23,7 @@ export function formatDateTime(iso: string | null | undefined): string {
 }
 
 export function formatDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   return new Date(iso).toLocaleDateString("id-ID", {
     day: "numeric",
     month: "short",
@@ -78,28 +79,28 @@ export const STATUS_LABELS: Record<string, string> = {
 };
 
 export const STATUS_COLORS: Record<string, string> = {
-  verified: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  accepted: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  active: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  paid: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  completed: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  published: "bg-sky-50 text-sky-700 ring-sky-600/20",
-  issued: "bg-sky-50 text-sky-700 ring-sky-600/20",
-  submitted: "bg-sky-50 text-sky-700 ring-sky-600/20",
-  awarded: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  pending: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  under_review: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  pending_approval: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  pending_payment: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  acknowledged: "bg-indigo-50 text-indigo-700 ring-indigo-600/20",
-  approved: "bg-indigo-50 text-indigo-700 ring-indigo-600/20",
-  draft: "bg-slate-100 text-slate-600 ring-slate-500/20",
-  closed: "bg-slate-100 text-slate-600 ring-slate-500/20",
-  expired: "bg-slate-100 text-slate-600 ring-slate-500/20",
-  withdrawn: "bg-slate-100 text-slate-600 ring-slate-500/20",
-  cancelled: "bg-red-50 text-red-700 ring-red-600/20",
-  failed: "bg-red-50 text-red-700 ring-red-600/20",
-  suspended: "bg-red-50 text-red-700 ring-red-600/20",
-  resubmission_required: "bg-orange-50 text-orange-700 ring-orange-600/20",
-  unverified: "bg-slate-100 text-slate-600 ring-slate-500/20",
+  verified: "bg-emerald-50 text-emerald-800 ring-emerald-700/20",
+  accepted: "bg-emerald-50 text-emerald-800 ring-emerald-700/20",
+  active: "bg-emerald-50 text-emerald-800 ring-emerald-700/20",
+  paid: "bg-emerald-50 text-emerald-800 ring-emerald-700/20",
+  completed: "bg-emerald-50 text-emerald-800 ring-emerald-700/20",
+  published: "bg-sky-50 text-sky-800 ring-sky-700/20",
+  issued: "bg-sky-50 text-sky-800 ring-sky-700/20",
+  submitted: "bg-sky-50 text-sky-800 ring-sky-700/20",
+  awarded: "bg-amber-50 text-amber-800 ring-amber-700/20",
+  pending: "bg-amber-50 text-amber-800 ring-amber-700/20",
+  under_review: "bg-amber-50 text-amber-800 ring-amber-700/20",
+  pending_approval: "bg-amber-50 text-amber-800 ring-amber-700/20",
+  pending_payment: "bg-amber-50 text-amber-800 ring-amber-700/20",
+  acknowledged: "bg-indigo-50 text-indigo-800 ring-indigo-700/20",
+  approved: "bg-indigo-50 text-indigo-800 ring-indigo-700/20",
+  draft: "bg-slate-100 text-slate-700 ring-slate-600/20",
+  closed: "bg-slate-100 text-slate-700 ring-slate-600/20",
+  expired: "bg-slate-100 text-slate-700 ring-slate-600/20",
+  withdrawn: "bg-slate-100 text-slate-700 ring-slate-600/20",
+  cancelled: "bg-red-50 text-red-800 ring-red-700/20",
+  failed: "bg-red-50 text-red-800 ring-red-700/20",
+  suspended: "bg-red-50 text-red-800 ring-red-700/20",
+  resubmission_required: "bg-orange-50 text-orange-800 ring-orange-700/20",
+  unverified: "bg-slate-100 text-slate-700 ring-slate-600/20",
 };

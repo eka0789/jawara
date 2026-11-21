@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Identity\RoleRank;
 use App\Domain\Procurement\Actions\SubmitQuotationAction;
 use App\Enums\QuotationStatus;
 use App\Enums\RfqStatus;
@@ -69,6 +70,7 @@ class QuotationController extends Controller
 
     public function submit(Request $request, string $rfqId, SubmitQuotationAction $action): JsonResponse
     {
+        $this->authorizeSales($request);
         $organization = $request->attributes->get('organization');
 
         $rfq = Rfq::published()->findOrFail($rfqId);
@@ -113,6 +115,7 @@ class QuotationController extends Controller
 
     public function withdraw(Request $request, string $id): JsonResponse
     {
+        $this->authorizeSales($request);
         $organization = $request->attributes->get('organization');
 
         $quotation = Quotation::forOrganization($organization)->findOrFail($id);
@@ -124,5 +127,15 @@ class QuotationController extends Controller
         $quotation->update(['status' => QuotationStatus::Withdrawn]);
 
         return response()->json(['data' => $quotation, 'message' => 'Penawaran ditarik.']);
+    }
+
+    /** Re-audit: financially binding supplier mutations require rank >= staff. */
+    private function authorizeSales(Request $request): void
+    {
+        $membership = $request->attributes->get('membership');
+
+        if (RoleRank::rankOf($membership) < RoleRank::PROCUREMENT_MIN) {
+            abort(403, 'Peran Anda tidak memiliki akses penjualan.');
+        }
     }
 }

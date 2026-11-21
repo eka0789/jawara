@@ -13,6 +13,8 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [success, setSuccess] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resent, setResent] = useState(false);
   const [loading, setLoading] = useState(false);
 
   function set<K extends keyof typeof form>(key: K, value: string) {
@@ -59,7 +61,29 @@ export default function RegisterPage() {
               <strong className="text-[#0B1F3A]">{form.email}</strong>. Klik
               tautan di email untuk mengaktifkan akun Anda.
             </p>
-            <Link href="/login" className={`${btnPrimary} mt-6 w-full`}>
+            <button
+              type="button"
+              onClick={async () => {
+                setResending(true);
+                try {
+                  await api.post("/auth/email/resend");
+                  setResent(true);
+                } catch {
+                  // non-blocking: user can also just wait for the first email
+                } finally {
+                  setResending(false);
+                }
+              }}
+              disabled={resending || resent}
+              className="mt-5 w-full rounded-lg border border-amber-400 px-6 py-2.5 text-sm font-semibold text-amber-700 transition hover:bg-amber-50 disabled:opacity-50"
+            >
+              {resent
+                ? "Email verifikasi dikirim ulang"
+                : resending
+                  ? "Mengirim..."
+                  : "Kirim ulang email verifikasi"}
+            </button>
+            <Link href="/login" className={`${btnPrimary} mt-3 w-full`}>
               Ke Halaman Masuk
             </Link>
           </div>

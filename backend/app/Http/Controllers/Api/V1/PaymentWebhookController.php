@@ -77,12 +77,13 @@ class PaymentWebhookController extends Controller
         }
 
         // Webhooks have no browser actor: attribute to the first platform admin.
+        // Re-audit fix: a missing admin is a permanent condition — returning
+        // 500 caused provider retry storms. The action tolerates a null actor
+        // (audit_logs.actor_user_id is nullable) and logs loudly instead.
         $systemActor = User::whereHas('memberships.role', fn ($q) => $q->where('slug', 'super-admin')->where('scope', 'platform'))->first();
 
         if (! $systemActor) {
-            Log::error('payment.webhook_no_system_actor');
-
-            return response()->json(['message' => 'System actor missing.'], 500);
+            Log::error('payment.webhook_no_system_actor', ['invoice' => $invoice->number]);
         }
 
         $action->execute($invoice, $systemActor, 'webhook:'.$provider->key());

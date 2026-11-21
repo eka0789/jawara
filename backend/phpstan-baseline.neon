@@ -175,6 +175,12 @@ parameters:
 			path: app/Domain/Identity/Actions/AcceptInvitationAction.php
 
 		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Identity/Actions/AcceptInvitationAction.php
+
+		-
 			message: '#^Call to an undefined static method App\\Models\\User\:\:findOrFail\(\)\.$#'
 			identifier: staticMethod.notFound
 			count: 1

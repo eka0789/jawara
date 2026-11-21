@@ -27,8 +27,13 @@ export default function LoginPage() {
       router.push("/dashboard");
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(err.message);
-        setFieldErrors(err.errors ?? {});
+        // Show EITHER the banner or inline field errors — the audit QA noted
+        // the same message appearing twice for credential failures.
+        if (err.errors && Object.keys(err.errors).length > 0) {
+          setFieldErrors(err.errors);
+        } else {
+          setError(err.message);
+        }
       } else {
         setError("Tidak dapat terhubung ke server.");
       }

@@ -30,13 +30,28 @@ class AcceptInvitationAction
         }
 
         return DB::transaction(function () use ($invitation, $userId) {
-            OrganizationMember::create([
-                'organization_id' => $invitation->organization_id,
-                'user_id' => $userId,
-                'role_id' => $invitation->role_id,
-                'status' => 'active',
-                'joined_at' => now(),
-            ]);
+            // Re-audit fix: a previously REMOVED member has an existing row
+            // (RemoveMemberAction soft-statuses it) — unique(org, user) would
+            // make plain create() throw. Restore/reactivate instead.
+            $member = OrganizationMember::where('organization_id', $invitation->organization_id)
+                ->where('user_id', $userId)
+                ->first();
+
+            if ($member) {
+                $member->update([
+                    'role_id' => $invitation->role_id,
+                    'status' => 'active',
+                    'joined_at' => $member->joined_at ?? now(),
+                ]);
+            } else {
+                OrganizationMember::create([
+                    'organization_id' => $invitation->organization_id,
+                    'user_id' => $userId,
+                    'role_id' => $invitation->role_id,
+                    'status' => 'active',
+                    'joined_at' => now(),
+                ]);
+            }
 
             $invitation->update(['status' => 'accepted', 'accepted_at' => now()]);
 

@@ -39,7 +39,10 @@ function ResetPasswordForm() {
     }
   }
 
-  if (!token) {
+  // QA audit: a garbage link previously rendered the full form (empty email)
+  // and leaked an untranslated backend error on submit. Validate both link
+  // parts up-front.
+  if (!token || !emailFromLink) {
     return (
       <div className="jawara-card w-full max-w-md rounded-2xl p-8 text-center">
         <p className="font-mono text-xs font-semibold uppercase tracking-wider text-red-700">

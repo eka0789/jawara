@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  */
 class InviteMemberAction
 {
-    public function execute(Organization $organization, User $invitedBy, string $email, Role $role, ?OrganizationMember $actor = null): OrganizationInvitation
+    public function execute(Organization $organization, User $invitedBy, string $email, Role $role, OrganizationMember $actor): OrganizationInvitation
     {
         if ($role->scope === 'platform') {
             throw new \InvalidArgumentException('Platform roles are managed by the platform, not organization owners.');
@@ -25,7 +25,7 @@ class InviteMemberAction
 
         // C4 (audit 2026-11-21): same rank ceiling as role-change — an Admin
         // cannot invite an Owner. Blocks the invite-path escalation.
-        if ($actor !== null && RoleRank::rankOfRole($role) > RoleRank::rankOf($actor)) {
+        if (RoleRank::rankOfRole($role) > RoleRank::rankOf($actor)) {
             throw new \DomainException('Tidak dapat mengundang anggota dengan peran di atas peran Anda sendiri.');
         }
 

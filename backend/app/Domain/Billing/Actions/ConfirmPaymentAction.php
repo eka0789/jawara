@@ -18,7 +18,7 @@ class ConfirmPaymentAction
 {
     public function __construct(private SubscribeOrganizationAction $subscribe) {}
 
-    public function execute(SubscriptionInvoice $invoice, User $actor, string $source): SubscriptionInvoice
+    public function execute(SubscriptionInvoice $invoice, ?User $actor, string $source): SubscriptionInvoice
     {
         return DB::transaction(function () use ($invoice, $actor, $source) {
             // H2 (audit): lock the invoice row so concurrent webhook retries
@@ -46,7 +46,7 @@ class ConfirmPaymentAction
             $subscription->update(['status' => 'active']);
 
             AuditLog::create([
-                'actor_user_id' => $actor->id,
+                'actor_user_id' => $actor?->id,
                 'organization_id' => $subscription->organization_id,
                 'action' => 'billing.invoice_paid',
                 'subject_type' => SubscriptionInvoice::class,

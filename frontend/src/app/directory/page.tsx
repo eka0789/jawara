@@ -241,10 +241,14 @@ export default async function DirectoryPage({
                 />
               </div>
               <p className="text-base font-bold text-[#0B1F3A]">
-                Tidak ada perusahaan yang cocok
+                {hasFilters
+                  ? "Tidak ada perusahaan yang cocok"
+                  : "Direktori masih kosong"}
               </p>
               <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
-                Coba ubah kata kunci pencarian atau hapus filter yang sedang aktif.
+                {hasFilters
+                  ? "Coba ubah kata kunci pencarian atau hapus filter yang sedang aktif."
+                  : "Jadilah perusahaan pertama yang tampil di JAWARA — daftar sekarang untuk mulai ditemukan pembeli."}
               </p>
               {hasFilters && (
                 <Link

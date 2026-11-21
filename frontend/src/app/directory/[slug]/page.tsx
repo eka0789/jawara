@@ -59,9 +59,11 @@ function ProfileBody({ company }: { company: CompanyProfile }) {
       <script
         type="application/ld+json"
         // C3 (audit): escape '<' so </script> in user content cannot break
-        // out of the ld+json block (stored XSS on a public page).
+        // out of the ld+json block (stored XSS on a public page). NOTE: the
+        // TS string must contain a literal backslash + "u003c" — a single
+        // backslash evaluates to '<' and makes this replaceAll a no-op.
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replaceAll("<", "\u003c"),
+          __html: JSON.stringify(jsonLd).replaceAll("<", "\\u003c"),
         }}
       />
 

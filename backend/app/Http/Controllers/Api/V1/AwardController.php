@@ -120,6 +120,11 @@ class AwardController extends Controller
             if ($validated['status'] !== PurchaseOrderStatus::Acknowledged->value || $po->status !== PurchaseOrderStatus::Issued) {
                 throw ValidationException::withMessages(['status' => 'Supplier hanya dapat mengonfirmasi penerimaan PO yang sudah diterbitkan.']);
             }
+
+            // Re-audit H1 completion: acknowledge is financially significant.
+            if (RoleRank::rankOf($membership) < RoleRank::PROCUREMENT_MIN) {
+                abort(403, 'Peran Anda tidak memiliki akses pengadaan.');
+            }
         } else {
             $this->authorizeProcurement($request);
 

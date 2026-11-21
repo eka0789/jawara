@@ -53,6 +53,12 @@ class PurchaseOrder extends Model
         return $this->belongsTo(Organization::class, 'supplier_organization_id');
     }
 
+    /** Buyer side (re-audit fix: purchaseOrders eager-load 500'd without this). */
+    public function buyer(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class, 'buyer_organization_id');
+    }
+
     /** @return BelongsTo<Rfq, $this> */
     public function rfq(): BelongsTo
     {

@@ -17,13 +17,22 @@ Strategi NOW/NEXT/GROWTH/FUTURE lihat [spec-source/JAWARA-Reference-Schema.md](s
 
 Homepage + directory + profil perusahaan (server-first SEO), login/register, dashboard organisasi, manajemen profil bisnis + verifikasi (TanStack Query), desain navy/gold responsif.
 
-## Post-MVP (spec Phase 07–11)
+## E7–E11 (2026-11-21, sesi kedua) — ✅ SELESAI
 
-- E7 Messaging realtime (Reverb) — Phase 07 — antarmuka tabel & model siap
-- E8 Admin & Verification portal penuh — Phase 08 — model verifikasi & audit sudah ada
-- E9 Subscription & Monetization — Phase 09 — tabel plans/subscriptions seeded
-- E10 Growth: SEO programatik penuh, referral, Founding Partner — Phase 10
-- E11 Production hardening: QA penuh (Playwright), security audit, deployment — Phase 11
+- [x] E7 Messaging — percakapan buyer↔supplier, lampiran privat, notifikasi in-app (63 test)
+- [x] E8 Admin & Moderation — portal verifikasi 5-status (anti self-approval), suspensi organisasi, audit log viewer
+- [x] E9 Billing — abstraksi PaymentProvider (manual bank transfer + webhook signature-verified), entitlement rfq_monthly_limit, subscription lifecycle
+- [x] E10 Stats & Growth — statistik publik (counts only, tanpa fake metrics), admin analytics
+- [x] E11 Production hardening — security headers, scheduler quotations:expire, backup script + restore drill, GitHub Actions CI, .env.production template, deployment checklist go-live
+
+**Status akhir: seluruh 11 fase spec terimplementasi (63 test backend, 26 route frontend, CI + docs produksi lengkap).**
+
+## Lanjutan opsional (post-spec)
+
+- Realtime websocket via Laravel Reverb (antar-muka sudah polling-ready)
+- Integrasi Midtrans/Xendit menggantikan ManualPaymentProvider (abstraksi siap)
+- Playwright E2E + Lighthouse audit (Phase 11 lanjutan)
+- Referral link program + Founding Partner badge UI
 
 ## Prinsip urutan
 

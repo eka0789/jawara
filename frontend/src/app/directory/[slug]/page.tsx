@@ -123,18 +123,18 @@ function ProfileBody({ company }: { company: CompanyProfile }) {
   );
 }
 
+async function Content({ slug }: { slug: string }) {
+  const company = await getCompany(slug);
+  if (!company) notFound();
+  return <ProfileBody company={company} />;
+}
+
 export default async function CompanyProfilePage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-
-  async function Content() {
-    const company = await getCompany(slug);
-    if (!company) notFound();
-    return <ProfileBody company={company} />;
-  }
 
   return (
     <>
@@ -148,7 +148,7 @@ export default async function CompanyProfilePage({
           </main>
         }
       >
-        <Content />
+        <Content slug={slug} />
       </Suspense>
       <SiteFooter />
     </>

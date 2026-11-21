@@ -62,12 +62,25 @@ export default function DashboardPage() {
             </h1>
             <p className="mt-1 text-sm text-slate-500">{me?.user.email}</p>
           </div>
-          <button
-            onClick={() => logout.mutate()}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-white"
-          >
-            Keluar
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/dashboard/messages" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-white">
+              Pesan
+            </Link>
+            <Link href="/dashboard/notifications" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-white">
+              Notifikasi
+            </Link>
+            {me?.organizations.some((o) => o.role === "super-admin" || o.role === "moderator") && (
+              <Link href="/admin" className="rounded-lg border border-amber-400 px-4 py-2 text-sm font-medium text-amber-700 transition hover:bg-amber-50">
+                Portal Admin
+              </Link>
+            )}
+            <button
+              onClick={() => logout.mutate()}
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-white"
+            >
+              Keluar
+            </button>
+          </div>
         </div>
 
         <h2 className="mt-10 text-lg font-semibold text-[#0B1F3A]">

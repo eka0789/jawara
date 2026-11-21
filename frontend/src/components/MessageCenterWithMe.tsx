@@ -1,10 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { api } from "@/lib/api";
 import type { MeResponse } from "@/lib/types";
 import { MessageCenter } from "@/components/MessageCenter";
-import { Loading } from "@/components/ui";
+import { btnPrimary, EmptyState, ErrorState, Loading } from "@/components/ui";
 
 /**
  * Messaging needs an organization context (org-scoped conversations).
@@ -24,15 +25,40 @@ export function MessageCenterWithMe({
     retry: false,
   });
 
-  if (me.isLoading) return <Loading />;
+  if (me.isLoading) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <Loading label="Memuat akun..." />
+      </div>
+    );
+  }
+
+  if (me.isError) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <ErrorState
+          title="Gagal memuat akun"
+          body="Silakan masuk kembali untuk mengakses pesan."
+          onRetry={() => me.refetch()}
+        />
+      </div>
+    );
+  }
 
   const orgId = orgIdOverride ?? me.data?.organizations[0]?.id;
 
   if (!orgId) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p className="font-medium text-slate-700">Belum tergabung di organisasi</p>
-        <p className="mt-1 text-sm text-slate-500">Buat atau bergabung dengan organisasi untuk menggunakan pesan.</p>
+      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+        <EmptyState
+          title="Belum tergabung di organisasi"
+          body="Buat atau bergabung dengan organisasi bisnis terlebih dahulu untuk menggunakan fitur pesan."
+          action={
+            <Link href="/dashboard/organization/new" className={btnPrimary}>
+              Buat Organisasi
+            </Link>
+          }
+        />
       </div>
     );
   }

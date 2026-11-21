@@ -1,9 +1,16 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { api } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
-import { DashboardHeader, EmptyState, Loading } from "@/components/ui";
+import {
+  btnSecondary,
+  DashboardHeader,
+  EmptyState,
+  ErrorState,
+  Loading,
+} from "@/components/ui";
 
 interface Notification {
   id: string;
@@ -21,7 +28,8 @@ export function NotificationCenter() {
 
   const notifications = useQuery({
     queryKey: ["notifications"],
-    queryFn: async () => (await api.get<{ data: Notification[] }>("/notifications")).data,
+    queryFn: async () =>
+      (await api.get<{ data: Notification[] }>("/notifications")).data,
   });
 
   const markRead = useMutation({
@@ -41,34 +49,73 @@ export function NotificationCenter() {
   });
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
       <DashboardHeader
         title="Notifikasi"
+        subtitle="Pembaruan aktivitas RFQ, penawaran, Purchase Order, dan status verifikasi."
         actions={
-          <button onClick={() => markAll.mutate()} disabled={markAll.isPending} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-white disabled:opacity-50">
-            Tandai semua terbaca
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/dashboard" className={btnSecondary}>
+              Dashboard
+            </Link>
+            <button
+              type="button"
+              onClick={() => markAll.mutate()}
+              disabled={markAll.isPending || (notifications.data?.length ?? 0) === 0}
+              className={btnSecondary}
+            >
+              {markAll.isPending ? "Memproses..." : "Tandai Semua Terbaca"}
+            </button>
+          </div>
         }
       />
+
       {notifications.isLoading ? (
-        <Loading />
+        <Loading label="Memuat notifikasi..." />
+      ) : notifications.isError ? (
+        <ErrorState
+          title="Gagal memuat notifikasi"
+          onRetry={() => notifications.refetch()}
+        />
       ) : (notifications.data?.length ?? 0) === 0 ? (
-        <EmptyState title="Tidak ada notifikasi" />
+        <EmptyState
+          title="Tidak ada notifikasi"
+          body="Semua pembaruan transaksi dan status verifikasi akan tampil di sini."
+        />
       ) : (
-        <div className="space-y-2">
-          {notifications.data!.map((n) => (
-            <button
-              key={n.id}
-              onClick={() => !n.read_at && markRead.mutate(n.id)}
-              className={`w-full rounded-xl border p-4 text-left transition ${
-                n.read_at ? "border-slate-200 bg-white" : "border-amber-300 bg-amber-50"
-              }`}
-            >
-              <p className="font-medium text-[#0B1F3A]">{n.title}</p>
-              {n.body && <p className="mt-1 text-sm text-slate-600">{n.body}</p>}
-              <p className="mt-1 text-xs text-slate-400">{formatDateTime(n.created_at)}</p>
-            </button>
-          ))}
+        <div className="space-y-2.5">
+          {notifications.data!.map((n) => {
+            const unread = !n.read_at;
+            return (
+              <button
+                key={n.id}
+                type="button"
+                onClick={() => unread && markRead.mutate(n.id)}
+                className={`w-full rounded-xl border p-4 text-left transition sm:p-5 ${
+                  unread
+                    ? "border-amber-300 bg-amber-50/70 hover:bg-amber-50"
+                    : "border-[#E5E2DC] bg-white hover:bg-[#F8F7F4]"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <p className="font-bold text-[#0B1F3A]">{n.title}</p>
+                  {unread && (
+                    <span className="shrink-0 rounded-md bg-[#0B1F3A] px-2 py-0.5 text-[11px] font-semibold text-white">
+                      Belum dibaca
+                    </span>
+                  )}
+                </div>
+                {n.body && (
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
+                    {n.body}
+                  </p>
+                )}
+                <p className="mt-2 text-xs font-medium text-slate-600">
+                  {formatDateTime(n.created_at)}
+                </p>
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

@@ -27,6 +27,7 @@ return new class extends Migration
             $table->string('feature_key', 80);          // e.g. rfq_monthly_limit
             $table->string('limit_value', 60)->nullable(); // value|unlimited
             $table->unique(['plan_id', 'feature_key']);
+            $table->timestamps();
         });
 
         Schema::create('subscriptions', function (Blueprint $table) {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureOrganizationMember;
+use App\Http\Middleware\EnsurePlatformRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'org.member' => EnsureOrganizationMember::class,
+            'platform.role' => EnsurePlatformRole::class,
         ]);
 
         // AD-7: SPA authentication — stateful requests from the frontend origin.

@@ -3,6 +3,180 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
 			identifier: property.notFound
+			count: 2
+			path: app/Domain/Billing/Actions/CancelSubscriptionAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/CancelSubscriptionAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AuditLog\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/CancelSubscriptionAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Subscription\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/CancelSubscriptionAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SubscriptionInvoice\:\:\$amount\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Billing/Actions/ConfirmPaymentAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SubscriptionInvoice\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/ConfirmPaymentAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SubscriptionInvoice\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Billing/Actions/ConfirmPaymentAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SubscriptionInvoice\:\:\$provider\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/ConfirmPaymentAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SubscriptionInvoice\:\:\$provider_ref\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/ConfirmPaymentAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SubscriptionInvoice\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/ConfirmPaymentAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SubscriptionInvoice\:\:\$subscription_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/ConfirmPaymentAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/ConfirmPaymentAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AuditLog\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/ConfirmPaymentAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Payment\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/ConfirmPaymentAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Subscription\:\:findOrFail\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/ConfirmPaymentAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/SubscribeOrganizationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Plan\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/SubscribeOrganizationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Plan\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Billing/Actions/SubscribeOrganizationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Plan\:\:\$monthly_price\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Billing/Actions/SubscribeOrganizationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Subscription\:\:\$current_period_ends_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/SubscribeOrganizationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Subscription\:\:firstOrNew\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/SubscribeOrganizationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\SubscriptionInvoice\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/SubscribeOrganizationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SubscriptionInvoice\:\:\$amount\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Billing/Providers/ManualPaymentProvider.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SubscriptionInvoice\:\:\$number\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Billing/Providers/ManualPaymentProvider.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Domain/Billing/Services/EntitlementService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Subscription\:\:\$plan\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Billing/Services/EntitlementService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Subscription\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Billing/Services/EntitlementService.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Rfq\:\:forOrganization\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Billing/Services/EntitlementService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>limit_value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Billing/Services/EntitlementService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Domain/Directory/Actions/UpsertBusinessProfileAction.php
 
@@ -167,6 +341,78 @@ parameters:
 			identifier: staticMethod.notFound
 			count: 1
 			path: app/Domain/Identity/Actions/RemoveMemberAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Conversation\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Domain/Messaging/Actions/SendMessageAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Domain/Messaging/Actions/SendMessageAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Messaging/Actions/SendMessageAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\ConversationParticipant\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: app/Domain/Messaging/Actions/SendMessageAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Message\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Messaging/Actions/SendMessageAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\MessageAttachment\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Messaging/Actions/SendMessageAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Notification\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Messaging/Actions/SendMessageAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 8
+			path: app/Domain/Messaging/Actions/StartConversationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Conversation\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Messaging/Actions/StartConversationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Conversation\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Messaging/Actions/StartConversationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\ConversationParticipant\:\:firstOrCreate\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Messaging/Actions/StartConversationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Messaging/Actions/StartConversationAction.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
@@ -487,6 +733,126 @@ parameters:
 			path: app/Domain/Procurement/Actions/TransitionPurchaseOrderAction.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\OrganizationMember\:\:\$organization_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:response\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AuditLog\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 3
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\BusinessProfile\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\BusinessVerification\:\:findOrFail\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\BusinessVerification\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\ModerationAction\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 3
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Notification\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Organization\:\:count\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Organization\:\:findOrFail\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\PurchaseOrder\:\:count\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Quotation\:\:count\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Rfq\:\:count\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Rfq\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\User\:\:count\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to static method findOrFail\(\) on an unknown class App\\Models\\Report\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to static method orderBy\(\) on an unknown class App\\Models\\Report\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Call to static method where\(\) on an unknown class App\\Models\\Report\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Class App\\Models\\Report not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$email\.$#'
 			identifier: property.notFound
 			count: 1
@@ -533,6 +899,30 @@ parameters:
 			identifier: staticMethod.notFound
 			count: 3
 			path: app/Http/Controllers/Api/V1/AwardController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Subscription\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/BillingController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Plan\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: app/Http/Controllers/Api/V1/BillingController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\SubscriptionInvoice\:\:findOrFail\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/BillingController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\SubscriptionInvoice\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/BillingController.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:download\(\)\.$#'
@@ -589,6 +979,72 @@ parameters:
 			path: app/Http/Controllers/Api/V1/CatalogController.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\Conversation\:\:\$buyer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/ConversationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Conversation\:\:\$buyer_organization_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/ConversationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Conversation\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Api/V1/ConversationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Conversation\:\:\$last_message_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/ConversationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Conversation\:\:\$supplier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/ConversationController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Conversation\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/ConversationController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\ConversationParticipant\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 3
+			path: app/Http/Controllers/Api/V1/ConversationController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Message\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/ConversationController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Notification\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/ConversationController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Organization\:\:findOrFail\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/ConversationController.php
+
+		-
+			message: '#^Parameter \#1 \$c of method App\\Http\\Controllers\\Api\\V1\\ConversationController\:\:present\(\) expects App\\Models\\Conversation, stdClass given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/V1/ConversationController.php
+
+		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\BusinessProfile\>\:\:published\(\)\.$#'
 			identifier: method.notFound
 			count: 3
@@ -619,6 +1075,12 @@ parameters:
 			path: app/Http/Controllers/Api/V1/DirectoryController.php
 
 		-
+			message: '#^Call to an undefined static method App\\Models\\Notification\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 4
+			path: app/Http/Controllers/Api/V1/NotificationController.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\OrganizationInvitation\:\:\$token\.$#'
 			identifier: property.notFound
 			count: 1
@@ -641,6 +1103,24 @@ parameters:
 			identifier: staticMethod.notFound
 			count: 2
 			path: app/Http/Controllers/Api/V1/OrganizationController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\InputBag\:\:input\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: app/Http/Controllers/Api/V1/PaymentWebhookController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\SubscriptionInvoice\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PaymentWebhookController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\User\:\:whereHas\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/PaymentWebhookController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Product\:\:\$category\.$#'
@@ -839,6 +1319,54 @@ parameters:
 			identifier: staticMethod.notFound
 			count: 1
 			path: app/Http/Controllers/Api/V1/RfqController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\BusinessProfile\:\:published\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/StatsController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\BusinessProfile\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/StatsController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Organization\:\:count\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: app/Http/Controllers/Api/V1/StatsController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Organization\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/StatsController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Product\:\:published\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/StatsController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Rfq\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 5
+			path: app/Http/Controllers/Api/V1/StatsController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Rfq\:\:whereIn\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: app/Http/Controllers/Api/V1/StatsController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\User\:\:count\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/StatsController.php
 
 		-
 			message: '#^Call to an undefined static method App\\Models\\Organization\:\:find\(\)\.$#'
@@ -1151,6 +1679,60 @@ parameters:
 			identifier: staticMethod.notFound
 			count: 7
 			path: tests/Feature/Api/V1/OrganizationApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 13
+			path: tests/Feature/Api/V1/PlatformFeaturesTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: tests/Feature/Api/V1/PlatformFeaturesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: tests/Feature/Api/V1/PlatformFeaturesTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:assertExists\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Feature/Api/V1/PlatformFeaturesTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AuditLog\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/PlatformFeaturesTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\BusinessVerification\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: tests/Feature/Api/V1/PlatformFeaturesTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Organization\:\:firstOrCreate\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/PlatformFeaturesTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/PlatformFeaturesTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Role\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/PlatformFeaturesTest.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'

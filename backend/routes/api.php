@@ -1,15 +1,21 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AdminController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AwardController;
+use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\BusinessProfileController;
 use App\Http\Controllers\Api\V1\CatalogController;
+use App\Http\Controllers\Api\V1\ConversationController;
 use App\Http\Controllers\Api\V1\DirectoryController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
+use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\PublicCatalogController;
 use App\Http\Controllers\Api\V1\QuotationController;
 use App\Http\Controllers\Api\V1\RfqController;
+use App\Http\Controllers\Api\V1\StatsController;
 use App\Models\ProductCategory;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +32,12 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::middleware('auth:sanctum')->group(function () {
+        // Notifications are user-scoped, not organization-scoped (FR-7).
+        Route::get('/notifications', [NotificationController::class, 'index']);
+        Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+        Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
+        Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead']);
+
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/email/resend', [AuthController::class, 'resendVerification']);
@@ -84,6 +96,35 @@ Route::prefix('v1')->group(function () {
             Route::post('/catalog/products/{id}/archive', [CatalogController::class, 'archiveProduct']);
             Route::post('/catalog/services', [CatalogController::class, 'storeService']);
             Route::patch('/catalog/services/{id}', [CatalogController::class, 'updateService']);
+
+            // Messaging (FR-7).
+            Route::get('/conversations', [ConversationController::class, 'index']);
+            Route::post('/conversations', [ConversationController::class, 'store']);
+            Route::get('/conversations/{id}', [ConversationController::class, 'show']);
+            Route::get('/conversations/{id}/messages', [ConversationController::class, 'messages']);
+            Route::post('/conversations/{id}/messages', [ConversationController::class, 'send']);
+            Route::post('/conversations/{id}/read', [ConversationController::class, 'markRead']);
+
+            // Billing (Phase 09).
+            Route::get('/billing', [BillingController::class, 'current']);
+            Route::post('/billing/subscribe', [BillingController::class, 'subscribe']);
+            Route::post('/billing/cancel', [BillingController::class, 'cancel']);
+            Route::post('/billing/invoices/{invoiceId}/confirm', [BillingController::class, 'confirmInvoice'])
+                ->middleware('platform.role');
+        });
+
+        // Platform administration (FR-8, spec Phase 08).
+        Route::middleware(['org.member', 'platform.role'])->prefix('admin')->group(function () {
+            Route::get('/overview', [AdminController::class, 'overview']);
+            Route::get('/verifications', [AdminController::class, 'verifications']);
+            Route::post('/verifications/{id}/review', [AdminController::class, 'reviewVerification']);
+            Route::get('/verifications/{id}/document', [AdminController::class, 'downloadVerificationDocument']);
+            Route::get('/organizations', [AdminController::class, 'organizations']);
+            Route::post('/organizations/{id}/status', [AdminController::class, 'setOrganizationStatus']);
+            Route::get('/reports', [AdminController::class, 'reports']);
+            Route::post('/reports/{id}/resolve', [AdminController::class, 'resolveReport']);
+            Route::get('/audit-logs', [AdminController::class, 'auditLogs']);
+            Route::get('/analytics', [StatsController::class, 'admin']);
         });
     });
 
@@ -102,4 +143,12 @@ Route::prefix('v1')->group(function () {
     Route::get('/directory/categories', [DirectoryController::class, 'categories']);
     Route::get('/directory/locations', [DirectoryController::class, 'locations']);
     Route::get('/directory/{slug}', [DirectoryController::class, 'show'])->where('slug', '.*');
+
+    // Public stats (FR-9) + plans listing.
+    Route::get('/stats', [StatsController::class, 'public']);
+    Route::get('/plans', [BillingController::class, 'plans']);
+
+    // Payment webhook (Phase 09) — signature verified inside; throttled.
+    Route::post('/webhooks/payments', PaymentWebhookController::class)
+        ->middleware('throttle:webhook');
 });

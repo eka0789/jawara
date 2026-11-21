@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Billing\Services\EntitlementService;
 use App\Domain\Procurement\Actions\CloseRfqAction;
 use App\Domain\Procurement\Actions\PublishRfqAction;
 use App\Enums\RfqStatus;
@@ -51,6 +52,9 @@ class RfqController extends Controller
     public function store(Request $request): JsonResponse
     {
         $organization = $request->attributes->get('organization');
+
+        // Phase 09 entitlement: plan monthly RFQ limit (free fallback).
+        app(EntitlementService::class)->assertCanCreateRfq($organization);
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],

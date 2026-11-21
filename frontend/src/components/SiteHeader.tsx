@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { HeaderShell, SiteNav } from "@/components/SiteNav";
 
@@ -5,16 +6,16 @@ export function BrandMark({ tone = "light" }: { tone?: "light" | "dark" }) {
   const isDark = tone === "dark";
   return (
     <span className="inline-flex items-center gap-2.5">
-      <span
-        aria-hidden="true"
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold tracking-tight shadow-sm ${
-          isDark
-            ? "bg-[#FBBF24] text-[#0B1F3A]"
-            : "bg-[#0B1F3A] text-[#FBBF24]"
+      <Image
+        src="/assets/brand/jawara-mark.jpg"
+        alt=""
+        width={36}
+        height={36}
+        priority
+        className={`h-9 w-9 shrink-0 rounded-lg object-cover ${
+          isDark ? "ring-1 ring-white/20" : "ring-1 ring-[#0B1F3A]/10"
         }`}
-      >
-        J
-      </span>
+      />
       <span className="flex flex-col leading-none">
         <span
           className={`text-base font-extrabold tracking-tight ${

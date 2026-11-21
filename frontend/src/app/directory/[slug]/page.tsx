@@ -58,7 +58,11 @@ function ProfileBody({ company }: { company: CompanyProfile }) {
     <main id="main-content" className="flex-1 bg-[#F8F7F4]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        // C3 (audit): escape '<' so </script> in user content cannot break
+        // out of the ld+json block (stored XSS on a public page).
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replaceAll("<", "\u003c"),
+        }}
       />
 
       {/* Breadcrumb & Header Banner */}

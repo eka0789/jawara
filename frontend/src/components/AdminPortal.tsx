@@ -269,6 +269,9 @@ export function AdminPortal() {
                   <button
                     type="button"
                     onClick={() =>
+                      window.confirm(
+                        "Setujui verifikasi bisnis ini? Aksi tercatat dalam audit log."
+                      ) &&
                       review.mutate({
                         id: v.id,
                         action: "approve",
@@ -282,6 +285,7 @@ export function AdminPortal() {
                   <button
                     type="button"
                     onClick={() =>
+                      window.confirm("Tolak verifikasi bisnis ini?") &&
                       review.mutate({
                         id: v.id,
                         action: "reject",

@@ -29,6 +29,12 @@ class EnsureOrganizationMember
             return response()->json(['message' => 'Organisasi tidak ditemukan.'], 404);
         }
 
+        // C5 (spec Phase 08): suspended organizations cannot operate. The
+        // platform system organization is always active.
+        if ($organization->status !== 'active') {
+            return response()->json(['message' => 'Organisasi ini sedang ditangguhkan.'], 403);
+        }
+
         $membership = $request->user()->memberships()
             ->where('organization_id', $organization->id)
             ->where('status', 'active')

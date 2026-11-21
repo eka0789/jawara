@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Shared\Contracts\SearchService;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductInquiry;
@@ -31,10 +32,9 @@ class PublicCatalogController extends Controller
             ->select(['id', 'organization_id', 'category_id', 'name', 'slug', 'description', 'unit_of_measure', 'min_order_quantity', 'price', 'price_visibility', 'currency']);
 
         if (! empty($validated['q'])) {
-            $term = '%'.$validated['q'].'%';
-            $query->where(function ($q) use ($term) {
-                $q->where('name', 'like', $term)->orWhere('description', 'like', $term);
-            });
+            // AD-10 (H7 audit fix): search behind SearchService interface.
+            app(SearchService::class)
+                ->apply($query, ['name', 'description'], $validated['q']);
         }
 
         if (! empty($validated['category'])) {

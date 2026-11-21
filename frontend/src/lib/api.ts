@@ -14,19 +14,47 @@ export class ApiError extends Error {
   }
 }
 
+// H13/C1: the stateful API enforces CSRF on cookie-session mutations. Fetch
+// the CSRF cookie once per session, then echo it via X-XSRF-TOKEN on writes.
+function readXsrfCookie(): string | null {
+  if (typeof document === "undefined") return null;
+  const raw = document.cookie
+    .split("; ")
+    .find((row) => row.startsWith("XSRF-TOKEN="))
+    ?.split("=")[1];
+  return raw ? decodeURIComponent(raw) : null;
+}
+
+async function ensureCsrfCookie(): Promise<void> {
+  if (typeof document === "undefined" || readXsrfCookie()) return;
+  await fetch(`${API_URL}/sanctum/csrf-cookie`, { credentials: "include" });
+}
+
 async function request<T>(
   path: string,
   options: RequestInit & { orgId?: string } = {}
 ): Promise<T> {
-  const { orgId, headers, ...rest } = options;
+  const { orgId, headers, method = "GET", ...rest } = options;
+
+  const isWrite = ["POST", "PUT", "PATCH", "DELETE"].includes(
+    method.toUpperCase()
+  );
+
+  if (isWrite) {
+    await ensureCsrfCookie().catch(() => undefined);
+  }
 
   const res = await fetch(`${API_URL}/api/v1${path}`, {
     credentials: "include",
     ...rest,
+    method,
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",
       ...(orgId ? { "X-Organization-Id": orgId } : {}),
+      ...(isWrite && readXsrfCookie()
+        ? { "X-XSRF-TOKEN": readXsrfCookie()! }
+        : {}),
       ...headers,
     },
   });

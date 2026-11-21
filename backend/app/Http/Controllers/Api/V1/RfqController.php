@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Billing\Services\EntitlementService;
+use App\Domain\Identity\RoleRank;
 use App\Domain\Procurement\Actions\CloseRfqAction;
 use App\Domain\Procurement\Actions\PublishRfqAction;
 use App\Enums\RfqStatus;
@@ -43,7 +44,17 @@ class RfqController extends Controller
         $organization = $request->attributes->get('organization');
 
         $rfq = Rfq::forOrganization($organization)
-            ->with('items', 'quotations.supplier:id,name')
+            ->with([
+                'items',
+                // M10 (audit): exclude the immutable snapshot column — it embeds
+                // every line item and bloats the detail payload.
+                'quotations' => fn ($q) => $q->select([
+                    'id', 'rfq_id', 'supplier_organization_id', 'status',
+                    'total_amount', 'delivery_cost', 'currency',
+                    'lead_time_days', 'valid_until', 'submitted_at', 'created_by',
+                ]),
+                'quotations.supplier:id,name',
+            ])
             ->findOrFail($id);
 
         return response()->json(['data' => $rfq]);
@@ -51,6 +62,7 @@ class RfqController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        $this->authorizeProcurement($request);
         $organization = $request->attributes->get('organization');
 
         // Phase 09 entitlement: plan monthly RFQ limit (free fallback).
@@ -101,6 +113,7 @@ class RfqController extends Controller
 
     public function update(Request $request, string $id): JsonResponse
     {
+        $this->authorizeProcurement($request);
         $organization = $request->attributes->get('organization');
 
         $rfq = Rfq::forOrganization($organization)->findOrFail($id);
@@ -124,6 +137,7 @@ class RfqController extends Controller
 
     public function publish(Request $request, string $id, PublishRfqAction $action): JsonResponse
     {
+        $this->authorizeProcurement($request);
         $organization = $request->attributes->get('organization');
 
         $rfq = Rfq::forOrganization($organization)->findOrFail($id);
@@ -134,6 +148,7 @@ class RfqController extends Controller
 
     public function close(Request $request, string $id, CloseRfqAction $action): JsonResponse
     {
+        $this->authorizeProcurement($request);
         $organization = $request->attributes->get('organization');
 
         $rfq = Rfq::forOrganization($organization)->findOrFail($id);
@@ -144,6 +159,7 @@ class RfqController extends Controller
 
     public function invite(Request $request, string $id): JsonResponse
     {
+        $this->authorizeProcurement($request);
         $organization = $request->attributes->get('organization');
 
         $rfq = Rfq::forOrganization($organization)->findOrFail($id);
@@ -172,5 +188,15 @@ class RfqController extends Controller
         }
 
         return response()->json(['message' => "{$created} undangan dikirim."], 201);
+    }
+
+    /** H1 (audit): procurement mutations require rank >= purchasing-staff. */
+    private function authorizeProcurement(Request $request): void
+    {
+        $membership = $request->attributes->get('membership');
+
+        if (RoleRank::rankOf($membership) < RoleRank::PROCUREMENT_MIN) {
+            abort(403, 'Peran Anda tidak memiliki akses pengadaan.');
+        }
     }
 }

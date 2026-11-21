@@ -16,7 +16,12 @@ class EntitlementService
 {
     public function limitFor(Organization $organization, string $featureKey): ?int
     {
-        $subscription = Subscription::with('plan.features')->where('organization_id', $organization->id)->first();
+        // H10 (audit): only an ACTIVE subscription grants plan entitlements.
+        // pending_payment/cancelled fall back to Free limits.
+        $subscription = Subscription::with('plan.features')
+            ->where('organization_id', $organization->id)
+            ->where('status', 'active')
+            ->first();
 
         $limit = $subscription?->plan->features->firstWhere('feature_key', $featureKey)?->limit_value
             ?? PlanFeature::query()->where('feature_key', $featureKey)->whereHas('plan', fn ($q) => $q->where('slug', 'free'))->value('limit_value')

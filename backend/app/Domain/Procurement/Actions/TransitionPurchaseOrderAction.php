@@ -18,15 +18,22 @@ class TransitionPurchaseOrderAction
 {
     public function execute(PurchaseOrder $po, PurchaseOrderStatus $target, User $actor, ?string $reason = null): PurchaseOrder
     {
-        if (! $po->status->canTransitionTo($target)) {
-            throw ValidationException::withMessages(['status' => "PO tidak dapat berpindah dari {$po->status->value} ke {$target->value}."]);
-        }
-
         if ($target === PurchaseOrderStatus::Cancelled && ! $reason) {
             throw ValidationException::withMessages(['reason' => 'Alasan pembatalan wajib diisi.']);
         }
 
         return DB::transaction(function () use ($po, $target, $actor, $reason) {
+            // H8 (audit): lock the row and capture the OLD status INSIDE the
+            // transaction — the previous code read the status after update,
+            // making every po.status_changed audit row record before == after.
+            $po = PurchaseOrder::where('id', $po->id)->lockForUpdate()->firstOrFail();
+
+            $before = $po->status;
+
+            if (! $before->canTransitionTo($target)) {
+                throw ValidationException::withMessages(['status' => "PO tidak dapat berpindah dari {$before->value} ke {$target->value}."]);
+            }
+
             $updates = ['status' => $target];
 
             $updates = match ($target) {
@@ -45,7 +52,7 @@ class TransitionPurchaseOrderAction
                 'action' => 'po.status_changed',
                 'subject_type' => PurchaseOrder::class,
                 'subject_id' => $po->id,
-                'before' => ['status' => $po->status->value],
+                'before' => ['status' => $before->value],
                 'after' => ['status' => $target->value, 'reason' => $reason],
             ]);
 

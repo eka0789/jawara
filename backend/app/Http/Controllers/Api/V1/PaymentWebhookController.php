@@ -53,8 +53,25 @@ class PaymentWebhookController extends Controller
             return response()->json(['message' => 'Already processed.']);
         }
 
-        if ($payload->input('status') !== 'PAID') {
-            $invoice->update(['status' => $payload->input('status', 'failed')]);
+        // H2 (audit): NEVER write provider-controlled status strings directly.
+        // Whitelist + normalize; anything unknown is rejected for inspection.
+        $mapped = match ((string) $payload->input('status')) {
+            'PAID' => 'paid',
+            'FAILED' => 'failed',
+            'EXPIRED' => 'expired',
+            default => null,
+        };
+
+        if ($mapped === null) {
+            Log::warning('payment.webhook_unknown_status', ['status' => $payload->input('status')]);
+
+            return response()->json(['message' => 'Unknown status.'], 422);
+        }
+
+        if ($mapped !== 'paid') {
+            if ($invoice->status === 'pending') {
+                $invoice->update(['status' => $mapped]);
+            }
 
             return response()->json(['message' => 'Status updated.']);
         }

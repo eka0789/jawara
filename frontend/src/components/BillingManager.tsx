@@ -136,7 +136,7 @@ export function BillingManager({ orgId }: { orgId: string }) {
                   (billing.data.subscription.plan?.monthly_price ?? "0") !== "0" && (
                     <button
                       type="button"
-                      onClick={() => cancel.mutate()}
+                      onClick={() => window.confirm("Batalkan langganan berbayar? Manfaat berlaku sampai akhir periode.") && cancel.mutate()}
                       disabled={cancel.isPending}
                       className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
                     >

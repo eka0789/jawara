@@ -126,7 +126,7 @@ export function OpportunityManager({ orgId }: { orgId: string }) {
         lead_time_days: form.lead_time_days,
         valid_until: form.valid_until || undefined,
         terms: form.terms || undefined,
-        idempotency_key: `resp-${responding.id}-${orgId}`,
+        idempotency_key: crypto.randomUUID(), // C6: unique per attempt so revisions actually apply
       },
     });
   }

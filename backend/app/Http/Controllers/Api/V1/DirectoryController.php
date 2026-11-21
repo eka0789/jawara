@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Shared\Contracts\SearchService;
 use App\Http\Controllers\Controller;
 use App\Models\BusinessCategory;
 use App\Models\BusinessLocation;
@@ -42,12 +43,9 @@ class DirectoryController extends Controller
             ->with(['category:id,name,slug', 'location:id,name,slug,city']);
 
         if (! empty($validated['q'])) {
-            $term = '%'.$validated['q'].'%';
-            // SearchService abstraction point (AD-10) — DB search for MVP.
-            $query->where(function ($q) use ($term) {
-                $q->where('display_name', 'like', $term)
-                    ->orWhere('description', 'like', $term);
-            });
+            // AD-10 (H7 audit fix): search behind SearchService interface.
+            app(SearchService::class)
+                ->apply($query, ['display_name', 'description'], $validated['q']);
         }
 
         if (! empty($validated['category'])) {
@@ -116,12 +114,10 @@ class DirectoryController extends Controller
     public function autocomplete(Request $request): JsonResponse
     {
         $term = $request->validate(['q' => ['required', 'string', 'max:120']])['q'];
-        $term = '%'.$term.'%';
 
         return response()->json([
-            'data' => BusinessProfile::query()
-                ->published()
-                ->where('display_name', 'like', $term)
+            'data' => app(SearchService::class)
+                ->apply(BusinessProfile::query()->published(), ['display_name'], $term)
                 ->limit(8)
                 ->get(['id', 'slug', 'display_name']),
         ]);

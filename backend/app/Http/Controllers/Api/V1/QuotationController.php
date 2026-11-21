@@ -86,7 +86,7 @@ class QuotationController extends Controller
 
         $validated = $request->validate([
             'items' => ['required', 'array', 'min:1'],
-            'items.*.rfq_item_id' => ['required', 'uuid'],
+            'items.*.rfq_item_id' => ['required', 'uuid', 'distinct'],
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],
             'items.*.description' => ['nullable', 'string', 'max:255'],
             'delivery_cost' => ['nullable', 'numeric', 'min:0'],

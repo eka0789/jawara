@@ -97,6 +97,42 @@ export function CatalogManager({ orgId }: { orgId: string }) {
     onError: (err) => handleError(err, setMessage),
   });
 
+  // C8 (audit): services could not be created from the UI at all.
+  const [creatingService, setCreatingService] = useState(false);
+  const [serviceForm, setServiceForm] = useState({
+    name: "",
+    description: "",
+    service_area: "",
+    status: "draft",
+  });
+
+  const createService = useMutation({
+    mutationFn: (payload: {
+      name: string;
+      description?: string;
+      service_area?: string;
+      status: string;
+    }) => api.post<{ data: Service; message: string }>("/catalog/services", payload, orgId),
+    onSuccess: (res) => {
+      setMessage({ kind: "ok", text: res.message });
+      setCreatingService(false);
+      setServiceForm({ name: "", description: "", service_area: "", status: "draft" });
+      queryClient.invalidateQueries({ queryKey: ["catalog", orgId] });
+    },
+    onError: (err) => handleError(err, setMessage),
+  });
+
+  // C8 (audit): publish/draft toggle — products were previously stuck as draft.
+  const setStatus = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: string }) =>
+      api.patch<{ message: string }>(`/catalog/products/${id}`, { status }, orgId),
+    onSuccess: (res) => {
+      setMessage({ kind: "ok", text: res.message });
+      queryClient.invalidateQueries({ queryKey: ["catalog", orgId] });
+    },
+    onError: (err) => handleError(err, setMessage),
+  });
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <DashboardHeader
@@ -176,6 +212,20 @@ export function CatalogManager({ orgId }: { orgId: string }) {
                 <option value="public">Publik</option>
                 <option value="on_request">Harga minta</option>
                 <option value="members_only">Anggota saja</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="cat-status" className="block text-sm font-semibold text-slate-800">
+                Status publikasi
+              </label>
+              <select
+                id="cat-status"
+                value={form.status}
+                onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
+                className={inputClass}
+              >
+                <option value="draft">Draft (tidak tayang)</option>
+                <option value="published">Tayang di katalog</option>
               </select>
             </div>
             <div>
@@ -312,14 +362,35 @@ export function CatalogManager({ orgId }: { orgId: string }) {
                         </td>
                         <td className="px-4 py-3.5 text-right">
                           {p.status !== "archived" && (
-                            <button
-                              type="button"
-                              onClick={() => archive.mutate(p.id)}
-                              disabled={archive.isPending}
-                              className="inline-flex min-h-[36px] items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
-                            >
-                              Arsipkan
-                            </button>
+                            <div className="flex justify-end gap-2">
+                              {/* C8 (audit): suppliers can publish/unpublish
+                                  listings — previously impossible from the UI. */}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setStatus.mutate({
+                                    id: p.id,
+                                    status: p.status === "published" ? "draft" : "published",
+                                  })
+                                }
+                                disabled={setStatus.isPending}
+                                className={`inline-flex min-h-[36px] items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
+                                  p.status === "published"
+                                    ? "border border-amber-400 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                                    : "bg-emerald-700 text-white hover:bg-emerald-800"
+                                }`}
+                              >
+                                {p.status === "published" ? "Jadikan Draft" : "Publikasikan"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => archive.mutate(p.id)}
+                                disabled={archive.isPending}
+                                className="inline-flex min-h-[36px] items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+                              >
+                                Arsipkan
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>
@@ -331,9 +402,89 @@ export function CatalogManager({ orgId }: { orgId: string }) {
           </section>
 
           <section className="mt-10">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600">
-              Daftar Jasa ({catalog.data?.services?.length ?? 0})
-            </h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600">
+                Daftar Jasa ({catalog.data?.services?.length ?? 0})
+              </h2>
+              <button
+                type="button"
+                onClick={() => setCreatingService((v) => !v)}
+                className="inline-flex min-h-[36px] items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1F3A] transition hover:border-[#0B1F3A]"
+              >
+                {creatingService ? "Tutup" : "+ Tambah Jasa"}
+              </button>
+            </div>
+
+            {creatingService && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  createService.mutate({ ...serviceForm, description: serviceForm.description || undefined });
+                }}
+                className="mt-3 grid gap-3 rounded-2xl border border-[#E5E2DC] bg-white p-5 sm:grid-cols-2"
+              >
+                <div>
+                  <label htmlFor="svc-name" className="block text-sm font-semibold text-slate-800">
+                    Nama jasa *
+                  </label>
+                  <input
+                    id="svc-name"
+                    required
+                    value={serviceForm.name}
+                    onChange={(e) => setServiceForm((f) => ({ ...f, name: e.target.value }))}
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="svc-area" className="block text-sm font-semibold text-slate-800">
+                    Area layanan
+                  </label>
+                  <input
+                    id="svc-area"
+                    placeholder="Salatiga, Semarang, Solo"
+                    value={serviceForm.service_area}
+                    onChange={(e) => setServiceForm((f) => ({ ...f, service_area: e.target.value }))}
+                    className={inputClass}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="svc-desc" className="block text-sm font-semibold text-slate-800">
+                    Deskripsi
+                  </label>
+                  <textarea
+                    id="svc-desc"
+                    rows={2}
+                    value={serviceForm.description}
+                    onChange={(e) => setServiceForm((f) => ({ ...f, description: e.target.value }))}
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="svc-status" className="block text-sm font-semibold text-slate-800">
+                    Status publikasi
+                  </label>
+                  <select
+                    id="svc-status"
+                    value={serviceForm.status}
+                    onChange={(e) => setServiceForm((f) => ({ ...f, status: e.target.value }))}
+                    className={inputClass}
+                  >
+                    <option value="draft">Draft</option>
+                    <option value="published">Tayang</option>
+                  </select>
+                </div>
+                <div className="flex items-end">
+                  <button
+                    type="submit"
+                    disabled={createService.isPending}
+                    className={btnPrimary}
+                  >
+                    {createService.isPending ? "Menyimpan…" : "Simpan Jasa"}
+                  </button>
+                </div>
+              </form>
+            )}
+
             {(catalog.data?.services?.length ?? 0) === 0 ? (
               <div className="mt-3">
                 <EmptyState

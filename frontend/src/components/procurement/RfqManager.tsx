@@ -50,6 +50,7 @@ interface Quotation {
   lead_time_days: number | null;
   valid_until: string | null;
   supplier_organization_id: string;
+  supplier?: { id: string; name: string } | null;
   items?: {
     id: string;
     description: string | null;
@@ -474,9 +475,10 @@ export function RfqManager({ orgId }: { orgId: string }) {
             </p>
           ) : (
             <div className="mt-4 overflow-x-auto rounded-xl border border-[#E5E2DC]">
-              <table className="w-full min-w-[600px] text-sm">
+              <table className="w-full min-w-[700px] text-sm">
                 <thead>
                   <tr className="border-b border-[#E5E2DC] bg-[#F8F7F4] text-left text-xs font-semibold text-slate-600">
+                    <th className="px-4 py-3">Supplier</th>
                     <th className="px-4 py-3">Total Penawaran</th>
                     <th className="px-4 py-3">Biaya Kirim</th>
                     <th className="px-4 py-3">Lead Time</th>
@@ -487,6 +489,9 @@ export function RfqManager({ orgId }: { orgId: string }) {
                 <tbody className="divide-y divide-[#F1EFEA]">
                   {quotations.map((q) => (
                     <tr key={q.id}>
+                      <td className="px-4 py-3.5 font-medium text-[#0B1F3A]">
+                        {q.supplier?.name ?? "—"}
+                      </td>
                       <td className="px-4 py-3.5 font-mono font-bold text-[#0B1F3A] tabular-nums">
                         {formatRupiah(q.total_amount)}
                       </td>
@@ -505,7 +510,19 @@ export function RfqManager({ orgId }: { orgId: string }) {
                             <div className="flex justify-end gap-2">
                               <button
                                 type="button"
-                                onClick={() => accept.mutate(q.id)}
+                                onClick={() => {
+                                  // H14 (audit): accepting is final in the
+                                  // state machine — require confirmation.
+                                  if (
+                                    window.confirm(
+                                      `Terima penawaran dari ${
+                                        q.supplier?.name ?? "supplier ini"
+                                      } sebesar ${formatRupiah(q.total_amount)}? RFQ akan di-award.`
+                                    )
+                                  ) {
+                                    accept.mutate(q.id);
+                                  }
+                                }}
                                 disabled={accept.isPending}
                                 className="inline-flex min-h-[36px] items-center rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
                               >

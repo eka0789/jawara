@@ -2,27 +2,48 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Identity\RoleRank;
 use App\Domain\Procurement\Actions\AcceptQuotationAction;
 use App\Domain\Procurement\Actions\CreatePurchaseOrderAction;
+use App\Domain\Procurement\Actions\RejectQuotationAction;
 use App\Domain\Procurement\Actions\TransitionPurchaseOrderAction;
 use App\Enums\PurchaseOrderStatus;
-use App\Enums\QuotationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\PurchaseOrder;
 use App\Models\Quotation;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 /**
  * Buyer award + PO lifecycle endpoints (FR-6, S6.3).
- * Buyer authorization: organization must own the RFQ/quotation being acted on.
+ * C7 (audit): PO endpoints are accessible from BOTH sides — the buyer
+ * manages the lifecycle, the supplier can only acknowledge an issued PO.
+ * H1 (audit): mutations require procurement rank >= RoleRank::PROCUREMENT_MIN.
  */
 class AwardController extends Controller
 {
     public function acceptQuotation(Request $request, string $quotationId, AcceptQuotationAction $action): JsonResponse
     {
         $organization = $request->attributes->get('organization');
+        $this->authorizeProcurement($request);
+
+        $quotation = Quotation::with('rfq')->findOrFail($quotationId);
+
+        if ($quotation->rfq->buyer_organization_id !== $organization->id) {
+            throw ValidationException::withMessages(['rfq' => 'RFQ ini bukan milik organisasi Anda.']);
+        }
+
+        $quotation = $action->execute($quotation, $request->user(), $organization->id);
+
+        return response()->json(['data' => $quotation, 'message' => 'Penawaran diterima. RFQ di-award.']);
+    }
+
+    public function rejectQuotation(Request $request, string $quotationId, RejectQuotationAction $action): JsonResponse
+    {
+        $organization = $request->attributes->get('organization');
+        $this->authorizeProcurement($request);
 
         $quotation = Quotation::with('rfq')->findOrFail($quotationId);
 
@@ -32,31 +53,13 @@ class AwardController extends Controller
 
         $quotation = $action->execute($quotation, $request->user());
 
-        return response()->json(['data' => $quotation, 'message' => 'Penawaran diterima. RFQ di-award.']);
-    }
-
-    public function rejectQuotation(Request $request, string $quotationId): JsonResponse
-    {
-        $organization = $request->attributes->get('organization');
-
-        $quotation = Quotation::with('rfq')->findOrFail($quotationId);
-
-        if ($quotation->rfq->buyer_organization_id !== $organization->id) {
-            throw ValidationException::withMessages(['rfq' => 'RFQ ini bukan milik organisasi Anda.']);
-        }
-
-        if (! $quotation->status->canTransitionTo(QuotationStatus::Rejected)) {
-            throw ValidationException::withMessages(['status' => "Penawaran tidak dapat ditolak dari status {$quotation->status->value}."]);
-        }
-
-        $quotation->update(['status' => QuotationStatus::Rejected]);
-
         return response()->json(['data' => $quotation, 'message' => 'Penawaran ditolak.']);
     }
 
     public function createPurchaseOrder(Request $request, string $quotationId, CreatePurchaseOrderAction $action): JsonResponse
     {
         $organization = $request->attributes->get('organization');
+        $this->authorizeProcurement($request);
 
         $quotation = Quotation::with('rfq')->findOrFail($quotationId);
 
@@ -73,8 +76,9 @@ class AwardController extends Controller
     {
         $organization = $request->attributes->get('organization');
 
-        $pos = PurchaseOrder::forOrganization($organization)
-            ->with('supplier:id,name')
+        // C7 (audit): both buyer and supplier sides can list their POs.
+        $pos = $this->scopePoFor($organization->id)
+            ->with('supplier:id,name', 'buyer:id,name')
             ->latest()
             ->paginate(15);
 
@@ -89,7 +93,9 @@ class AwardController extends Controller
     {
         $organization = $request->attributes->get('organization');
 
-        $po = PurchaseOrder::forOrganization($organization)->with('items', 'rfq:id,title', 'quotation:id,total_amount')->findOrFail($id);
+        $po = $this->scopePoFor($organization->id)
+            ->with('items', 'rfq:id,title', 'quotation:id,total_amount')
+            ->findOrFail($id);
 
         return response()->json(['data' => $po]);
     }
@@ -98,7 +104,8 @@ class AwardController extends Controller
     {
         $organization = $request->attributes->get('organization');
 
-        $po = PurchaseOrder::forOrganization($organization)->findOrFail($id);
+        // C7 (audit): load dual-side instead of buyer-only scoping.
+        $po = $this->scopePoFor($organization->id)->findOrFail($id);
 
         $validated = $request->validate([
             'status' => ['required', 'in:'.implode(',', array_column(PurchaseOrderStatus::cases(), 'value'))],
@@ -106,15 +113,44 @@ class AwardController extends Controller
         ]);
 
         $membership = $request->attributes->get('membership');
+        $isSupplierSide = $po->supplier_organization_id === $organization->id;
 
-        // Approval steps require finance-staff or owner/admin rank (AD-6).
-        if (in_array($validated['status'], [PurchaseOrderStatus::Approved->value, PurchaseOrderStatus::Cancelled->value], true)
-            && ! in_array($membership->role->slug, ['finance-staff', 'organization-owner', 'organization-admin', 'procurement-manager'], true)) {
-            throw ValidationException::withMessages(['status' => 'Peran Anda tidak dapat melakukan approval pembatalan/approval PO.']);
+        if ($isSupplierSide) {
+            // Supplier may ONLY acknowledge an issued PO (spec Phase 06).
+            if ($validated['status'] !== PurchaseOrderStatus::Acknowledged->value || $po->status !== PurchaseOrderStatus::Issued) {
+                throw ValidationException::withMessages(['status' => 'Supplier hanya dapat mengonfirmasi penerimaan PO yang sudah diterbitkan.']);
+            }
+        } else {
+            $this->authorizeProcurement($request);
+
+            // Approval/cancellation requires finance or management rank (AD-6).
+            if (in_array($validated['status'], [PurchaseOrderStatus::Approved->value, PurchaseOrderStatus::Cancelled->value], true)
+                && RoleRank::rankOf($membership) < RoleRank::MANAGEMENT_MIN
+                && $membership->role->slug !== 'finance-staff') {
+                throw ValidationException::withMessages(['status' => 'Peran Anda tidak dapat melakukan approval/pembatalan PO.']);
+            }
         }
 
         $po = $action->execute($po, PurchaseOrderStatus::from($validated['status']), $request->user(), $validated['reason'] ?? null);
 
         return response()->json(['data' => $po, 'message' => 'Status PO diperbarui.']);
+    }
+
+    /** POs where the context organization is the buyer OR the supplier. */
+    private function scopePoFor(string $organizationId): Builder
+    {
+        return PurchaseOrder::query()
+            ->where(fn (Builder $q) => $q
+                ->where('buyer_organization_id', $organizationId)
+                ->orWhere('supplier_organization_id', $organizationId));
+    }
+
+    private function authorizeProcurement(Request $request): void
+    {
+        $membership = $request->attributes->get('membership');
+
+        if (RoleRank::rankOf($membership) < RoleRank::PROCUREMENT_MIN) {
+            abort(403, 'Peran Anda tidak memiliki akses pengadaan.');
+        }
     }
 }

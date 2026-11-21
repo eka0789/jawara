@@ -6,6 +6,7 @@ use App\Domain\Identity\Actions\AcceptInvitationAction;
 use App\Domain\Identity\Actions\ChangeMemberRoleAction;
 use App\Domain\Identity\Actions\InviteMemberAction;
 use App\Domain\Identity\Actions\RemoveMemberAction;
+use App\Domain\Identity\RoleRank;
 use App\Domain\Organization\Actions\CreateOrganizationAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Organization\CreateOrganizationRequest;
@@ -30,6 +31,11 @@ class OrganizationController extends Controller
 
     public function store(CreateOrganizationRequest $request, CreateOrganizationAction $action): JsonResponse
     {
+        // M11: email verification gates organization creation (FR-1/FR-2).
+        if (! $request->user()->hasVerifiedEmail()) {
+            abort(403, 'Verifikasi email Anda terlebih dahulu sebelum membuat organisasi.');
+        }
+
         $organization = $action->execute(
             $request->user(),
             $request->validated('name'),
@@ -73,14 +79,37 @@ class OrganizationController extends Controller
     {
         $membership = $this->authorizeOrganization($request, $id, minRank: 4);
 
-        $invitation = $action->execute(
-            Organization::findOrFail($id),
-            $request->user(),
-            $request->validated('email'),
-            Role::findOrFail($request->validated('role_id')),
-        );
+        try {
+            $invitation = $action->execute(
+                Organization::findOrFail($id),
+                $request->user(),
+                $request->validated('email'),
+                Role::findOrFail($request->validated('role_id')),
+                $membership,
+            );
+        } catch (\DomainException $e) {
+            throw ValidationException::withMessages(['role_id' => $e->getMessage()]);
+        }
 
-        return response()->json(['data' => ['token' => $invitation->token], 'message' => 'Undangan terkirim.'], 201);
+        // H5 (audit): token is delivered by email only — never echoed in the
+        // API response.
+        return response()->json([
+            'data' => ['id' => $invitation->id, 'email' => $invitation->email],
+            'message' => 'Undangan terkirim.',
+        ], 201);
+    }
+
+    public function revokeInvitation(Request $request, string $id, string $invitationId): JsonResponse
+    {
+        $this->authorizeOrganization($request, $id, minRank: 4);
+
+        $invitation = OrganizationInvitation::where('organization_id', $id)
+            ->where('status', 'pending')
+            ->findOrFail($invitationId);
+
+        $invitation->update(['status' => 'revoked']);
+
+        return response()->json(['message' => 'Undangan dibatalkan.']);
     }
 
     public function acceptInvitation(Request $request, AcceptInvitationAction $action): JsonResponse
@@ -147,7 +176,7 @@ class OrganizationController extends Controller
         }
 
         if ($minRank > 0) {
-            $rank = ChangeMemberRoleAction::rankOf($membership);
+            $rank = RoleRank::rankOf($membership);
 
             if ($rank < $minRank) {
                 abort(403, 'Peran Anda tidak cukup untuk aksi ini.');

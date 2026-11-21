@@ -49,6 +49,12 @@ class Quotation extends Model
         return $this->belongsTo(Rfq::class);
     }
 
+    /** Supplier side of the quotation (C9: buyer needs the supplier name to compare). */
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class, 'supplier_organization_id');
+    }
+
     /** @return HasMany<QuotationItem, $this> */
     public function items(): HasMany
     {

@@ -17,6 +17,7 @@ class Notification extends Model
         'body',
         'link',
         'data',
+        'conversation_id',
         'read_at',
     ];
 

@@ -90,7 +90,11 @@ export function NotificationCenter() {
               <button
                 key={n.id}
                 type="button"
-                onClick={() => unread && markRead.mutate(n.id)}
+                onClick={() => {
+                  if (unread) markRead.mutate(n.id);
+                  // H14 (audit): deep-link users to the related resource.
+                  if (n.link) window.location.href = n.link;
+                }}
                 className={`w-full rounded-xl border p-4 text-left transition sm:p-5 ${
                   unread
                     ? "border-amber-300 bg-amber-50/70 hover:bg-amber-50"

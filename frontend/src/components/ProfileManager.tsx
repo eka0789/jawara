@@ -67,12 +67,20 @@ export function ProfileManager({ orgId }: { orgId: string }) {
   const profileQuery = useQuery({
     queryKey: ["business-profile", orgId],
     queryFn: async () => {
-      const p = await api.get<{ data: Profile | null }>("/businesses/profile", orgId);
+      const p = await api.get<{
+        data: Profile | null;
+        latestVerification?: { status: string; notes: string | null; reviewed_at: string | null } | null;
+      }>("/businesses/profile", orgId);
       const [c, l] = await Promise.all([
         api.get<{ data: CategoryOption[] }>("/directory/categories"),
         api.get<{ data: LocationOption[] }>("/directory/locations"),
       ]);
-      return { profile: p.data ?? emptyProfile, categories: c.data, locations: l.data };
+      return {
+        profile: p.data ?? emptyProfile,
+        latestVerification: p.latestVerification ?? null,
+        categories: c.data,
+        locations: l.data,
+      };
     },
   });
 
@@ -380,6 +388,30 @@ export function ProfileManager({ orgId }: { orgId: string }) {
           {verified ? (
             <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">
               Profil organisasi Anda telah terverifikasi oleh tim JAWARA.
+            </div>
+          ) : profile.verification_status === "rejected" ||
+            profile.verification_status === "resubmission_required" ? (
+            <div
+              className={`mt-5 rounded-xl border p-4 text-sm ${
+                profile.verification_status === "rejected"
+                  ? "border-red-200 bg-red-50 text-red-900"
+                  : "border-orange-200 bg-orange-50 text-orange-900"
+              }`}
+            >
+              <p className="font-semibold">
+                {profile.verification_status === "rejected"
+                  ? "Verifikasi ditolak."
+                  : "Perlu pengajuan ulang."}
+              </p>
+              {/* H14 (audit): surface the moderator's reason so orgs can fix it. */}
+              {profileQuery.data?.latestVerification?.notes && (
+                <p className="mt-1.5 font-normal">
+                  Catatan moderator: {profileQuery.data.latestVerification.notes}
+                </p>
+              )}
+              <p className="mt-1.5 font-normal">
+                Perbaiki dokumen dan ajukan kembali melalui formulir di bawah.
+              </p>
             </div>
           ) : inProcess ? (
             <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-900">

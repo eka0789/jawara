@@ -2,8 +2,10 @@
 
 namespace App\Domain\Identity\Actions;
 
+use App\Domain\Identity\RoleRank;
 use App\Models\Organization;
 use App\Models\OrganizationInvitation;
+use App\Models\OrganizationMember;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
@@ -15,10 +17,16 @@ use Illuminate\Support\Str;
  */
 class InviteMemberAction
 {
-    public function execute(Organization $organization, User $invitedBy, string $email, Role $role): OrganizationInvitation
+    public function execute(Organization $organization, User $invitedBy, string $email, Role $role, ?OrganizationMember $actor = null): OrganizationInvitation
     {
         if ($role->scope === 'platform') {
             throw new \InvalidArgumentException('Platform roles are managed by the platform, not organization owners.');
+        }
+
+        // C4 (audit 2026-11-21): same rank ceiling as role-change — an Admin
+        // cannot invite an Owner. Blocks the invite-path escalation.
+        if ($actor !== null && RoleRank::rankOfRole($role) > RoleRank::rankOf($actor)) {
+            throw new \DomainException('Tidak dapat mengundang anggota dengan peran di atas peran Anda sendiri.');
         }
 
         $invitation = OrganizationInvitation::updateOrCreate(

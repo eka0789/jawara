@@ -98,7 +98,8 @@ class OrganizationApiTest extends TestCase
         ], ['X-Organization-Id' => $organization->id]);
 
         $invite->assertCreated();
-        $token = $invite->json('data.token');
+        $this->assertNull($invite->json('data.token')); // H5: token never leaks via API
+        $token = OrganizationInvitation::where('email', $invitee->email)->latest()->firstOrFail()->token;
 
         $this->actingAs($invitee, 'sanctum')
             ->postJson('/api/v1/organizations/invitations/accept', ['token' => $token])

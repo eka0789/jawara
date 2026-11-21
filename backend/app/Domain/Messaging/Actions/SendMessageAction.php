@@ -48,20 +48,33 @@ class SendMessageAction
             $conversation->update(['last_message_at' => now()]);
             $participant->update(['last_read_at' => now()]);
 
-            // Notify counterpart participants (both org sides except sender).
+            // Notify counterpart participants (H6 audit fix: single bulk
+            // insert with explicit UUIDs instead of one model save per row).
             $counterparts = ConversationParticipant::where('conversation_id', $conversation->id)
                 ->where('user_id', '!=', $sender->id)
                 ->get();
 
-            foreach ($counterparts as $counterpart) {
-                Notification::create([
+            if ($counterparts->isNotEmpty()) {
+                $now = now();
+
+                $rows = $counterparts->map(fn ($counterpart) => [
+                    'id' => (string) Str::uuid(),
                     'user_id' => $counterpart->user_id,
                     'type' => 'message.received',
                     'title' => 'Pesan baru dari '.$sender->name,
                     'body' => Str::limit($body, 80),
                     'link' => '/dashboard/messages/'.$conversation->id,
-                    'data' => ['conversation_id' => $conversation->id, 'message_id' => $message->id],
-                ]);
+                    'conversation_id' => $conversation->id,
+                    'data' => json_encode([
+                        'conversation_id' => $conversation->id,
+                        'message_id' => $message->id,
+                    ]),
+                    'read_at' => null,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ])->all();
+
+                Notification::insert($rows);
             }
 
             return $message->load('attachments');

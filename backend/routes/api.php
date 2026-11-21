@@ -26,7 +26,6 @@ Route::prefix('v1')->group(function () {
     Route::middleware('throttle:auth')->group(function () {
         Route::post('/auth/register', [AuthController::class, 'register']);
         Route::post('/auth/login', [AuthController::class, 'login']);
-        Route::post('/auth/email/verify', [AuthController::class, 'verifyEmail']);
         Route::post('/auth/password/forgot', [AuthController::class, 'sendResetLink']);
         Route::post('/auth/password/reset', [AuthController::class, 'resetPassword']);
     });
@@ -53,6 +52,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/organizations/{id}/members/invite', [OrganizationController::class, 'inviteMember'])
             ->middleware('org.member');
         Route::patch('/organizations/{id}/members/{memberId}/role', [OrganizationController::class, 'updateMemberRole'])
+            ->middleware('org.member');
+        Route::delete('/organizations/{id}/invitations/{invitationId}', [OrganizationController::class, 'revokeInvitation'])
             ->middleware('org.member');
         Route::delete('/organizations/{id}/members/{memberId}', [OrganizationController::class, 'removeMember'])
             ->middleware('org.member');
@@ -128,25 +129,32 @@ Route::prefix('v1')->group(function () {
         });
     });
 
-    // Public catalog (FR-5) — no auth, published listings only.
-    Route::get('/products', [PublicCatalogController::class, 'index']);
-    Route::get('/products/{slug}', [PublicCatalogController::class, 'show']);
-    Route::get('/storefront/{orgSlug}', [PublicCatalogController::class, 'storefront']);
-    Route::post('/inquiries', [PublicCatalogController::class, 'submitInquiry']);
+    // Public catalog (FR-5) — no auth, published listings only (H7: throttled).
+    Route::middleware('throttle:public')->group(function () {
+        Route::get('/products', [PublicCatalogController::class, 'index']);
+        Route::get('/products/{slug}', [PublicCatalogController::class, 'show']);
+        Route::get('/storefront/{orgSlug}', [PublicCatalogController::class, 'storefront']);
+    });
+    Route::post('/inquiries', [PublicCatalogController::class, 'submitInquiry'])
+        ->middleware('throttle:inquiry');
     Route::get('/product-categories', function () {
         return response()->json(['data' => ProductCategory::orderBy('name')->get(['id', 'name', 'slug'])]);
     });
 
-    // Public directory (FR-4) — no auth, published profiles only.
-    Route::get('/directory', [DirectoryController::class, 'index']);
-    Route::get('/directory/autocomplete', [DirectoryController::class, 'autocomplete']);
-    Route::get('/directory/categories', [DirectoryController::class, 'categories']);
-    Route::get('/directory/locations', [DirectoryController::class, 'locations']);
-    Route::get('/directory/{slug}', [DirectoryController::class, 'show'])->where('slug', '.*');
+    // Public directory (FR-4) — no auth, published profiles only (H7: throttled).
+    Route::middleware('throttle:public')->group(function () {
+        Route::get('/directory', [DirectoryController::class, 'index']);
+        Route::get('/directory/autocomplete', [DirectoryController::class, 'autocomplete']);
+        Route::get('/directory/categories', [DirectoryController::class, 'categories']);
+        Route::get('/directory/locations', [DirectoryController::class, 'locations']);
+        Route::get('/directory/{slug}', [DirectoryController::class, 'show'])->where('slug', '.*');
+    });
 
-    // Public stats (FR-9) + plans listing.
-    Route::get('/stats', [StatsController::class, 'public']);
-    Route::get('/plans', [BillingController::class, 'plans']);
+    // Public stats (FR-9) + plans listing (H7: throttled).
+    Route::middleware('throttle:public')->group(function () {
+        Route::get('/stats', [StatsController::class, 'public']);
+        Route::get('/plans', [BillingController::class, 'plans']);
+    });
 
     // Payment webhook (Phase 09) — signature verified inside; throttled.
     Route::post('/webhooks/payments', PaymentWebhookController::class)

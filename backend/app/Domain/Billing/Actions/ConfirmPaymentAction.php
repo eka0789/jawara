@@ -21,8 +21,12 @@ class ConfirmPaymentAction
     public function execute(SubscriptionInvoice $invoice, User $actor, string $source): SubscriptionInvoice
     {
         return DB::transaction(function () use ($invoice, $actor, $source) {
+            // H2 (audit): lock the invoice row so concurrent webhook retries
+            // cannot both pass the pending check (at-least-once delivery).
+            $invoice = SubscriptionInvoice::where('id', $invoice->id)->lockForUpdate()->firstOrFail();
+
             if ($invoice->status !== 'pending') {
-                throw new \DomainException('Invoice sudah tidak berstatus pending.');
+                return $invoice; // idempotent replay — no duplicate Payment rows
             }
 
             $invoice->update(['status' => 'paid', 'paid_at' => now()]);

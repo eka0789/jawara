@@ -25,9 +25,14 @@ use Illuminate\Validation\ValidationException;
  */
 class AcceptQuotationAction
 {
-    public function execute(Quotation $quotation, User $actor): Quotation
+    /**
+     * H9 (audit): the buyer check compares against the RESOLVED organization
+     * context (X-Organization-Id validated by the controller), not the
+     * actor's first membership which is arbitrary for multi-org users.
+     */
+    public function execute(Quotation $quotation, User $actor, string $buyerOrganizationId): Quotation
     {
-        return DB::transaction(function () use ($quotation, $actor) {
+        return DB::transaction(function () use ($quotation, $actor, $buyerOrganizationId) {
             $rfq = Rfq::where('id', $quotation->rfq_id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -36,7 +41,7 @@ class AcceptQuotationAction
                 throw ValidationException::withMessages(['rfq' => 'RFQ sudah di-award ke penawaran lain.']);
             }
 
-            if ($rfq->buyer_organization_id !== $actor->memberships()->where('status', 'active')->first()?->organization_id) {
+            if ($rfq->buyer_organization_id !== $buyerOrganizationId) {
                 throw ValidationException::withMessages(['rfq' => 'Anda bukan pembeli pada RFQ ini.']);
             }
 

@@ -31,10 +31,23 @@ class ConversationController extends Controller
             ->orWhere('supplier_organization_id', $organization->id)
             ->with(['buyer:id,name,slug', 'supplier:id,name,slug'])
             ->orderByDesc('last_message_at')
-            ->get()
-            ->map(fn ($c) => $this->present($c, $organization->id, $request->user()->id));
+            ->paginate(20);
 
-        return response()->json(['data' => $conversations]);
+        // H6 (audit fix): aggregate unread counts in ONE grouped join instead
+        // of 2 queries per conversation (was N+1, ~401 queries @ 200 convs).
+        $unreadCounts = Message::query()
+            ->join('conversation_participants as cp', 'cp.conversation_id', '=', 'messages.conversation_id')
+            ->where('cp.user_id', $request->user()->id)
+            ->where('messages.sender_id', '!=', $request->user()->id)
+            ->whereRaw('messages.created_at > COALESCE(cp.last_read_at, ?)', ['1970-01-01 00:00:00'])
+            ->groupBy('messages.conversation_id')
+            ->selectRaw('messages.conversation_id, COUNT(*) as unread')
+            ->pluck('unread', 'conversation_id');
+
+        return response()->json([
+            'data' => collect($conversations->items())->map(fn ($c) => $this->present($c, $organization->id, $request->user()->id, (int) ($unreadCounts[$c->id] ?? 0))),
+            'meta' => ['current_page' => $conversations->currentPage(), 'last_page' => $conversations->lastPage(), 'total' => $conversations->total()],
+        ]);
     }
 
     public function show(Request $request, string $id): JsonResponse
@@ -120,7 +133,7 @@ class ConversationController extends Controller
         // Clear message notifications for this conversation.
         Notification::where('user_id', $request->user()->id)
             ->where('type', 'message.received')
-            ->whereJsonContains('data', ['conversation_id' => $id])
+            ->where('conversation_id', $id) // M12 (audit): indexed column, not JSON predicate
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
 
@@ -150,26 +163,17 @@ class ConversationController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function present(Conversation $c, string $orgId, string $userId): array
+    private function present(Conversation $c, string $orgId, string $userId, ?int $unreadCount = null): array
     {
         $isBuyerSide = $c->buyer_organization_id === $orgId;
         $counterpart = $isBuyerSide ? $c->supplier : $c->buyer;
-
-        $lastRead = ConversationParticipant::where('conversation_id', $c->id)
-            ->where('user_id', $userId)
-            ->value('last_read_at');
-
-        $unread = Message::where('conversation_id', $c->id)
-            ->where('sender_id', '!=', $userId)
-            ->when($lastRead, fn ($q) => $q->where('created_at', '>', $lastRead))
-            ->count();
 
         return [
             'id' => $c->id,
             'counterpart' => $counterpart ? ['id' => $counterpart->id, 'name' => $counterpart->name, 'slug' => $counterpart->slug] : null,
             'side' => $isBuyerSide ? 'buyer' : 'supplier',
             'last_message_at' => $c->last_message_at?->toIso8601String(),
-            'unread_count' => $unread,
+            'unread_count' => $unreadCount ?? 0,
         ];
     }
 }

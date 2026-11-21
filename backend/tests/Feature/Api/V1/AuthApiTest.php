@@ -51,14 +51,43 @@ class AuthApiTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors(['password']);
     }
 
-    public function test_user_can_login(): void
+    public function test_login_establishes_session_for_subsequent_requests(): void
     {
+        // C1 contract: real users log in and access protected routes via the
+        // SPA cookie session (stateful Origin header required).
         $user = User::factory()->create(['password' => 'Rahasia123!']);
+        $stateful = ['Origin' => 'http://localhost:3000', 'Referer' => 'http://localhost:3000/login'];
 
         $this->postJson('/api/v1/auth/login', [
             'email' => $user->email,
             'password' => 'Rahasia123!',
-        ])->assertOk()->assertJsonPath('data.user.email', $user->email);
+        ], $stateful)->assertOk()->assertJsonPath('data.user.email', $user->email);
+
+        $this->getJson('/api/v1/auth/me', $stateful)
+            ->assertOk()
+            ->assertJsonPath('data.user.email', $user->email);
+
+        // Logout terminates the session (Security #7).
+        $this->postJson('/api/v1/auth/logout', [], $stateful)->assertOk();
+
+        // Test-artifact guard: the auth manager singleton caches the resolved
+        // user across requests inside one test; a real HTTP request starts a
+        // fresh container. Reset guards so the next request reads the
+        // invalidated session like production does.
+        $this->app['auth']->forgetGuards();
+
+        $this->getJson('/api/v1/auth/me', $stateful)->assertUnauthorized();
+    }
+
+    public function test_unverified_user_cannot_create_organization(): void
+    {
+        // M11: email verification gates organization creation.
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user, 'sanctum')->postJson('/api/v1/organizations', [
+            'name' => 'PT Belum Verifikasi',
+            'organization_type' => 'company',
+        ])->assertForbidden();
     }
 
     public function test_authenticated_user_can_logout(): void

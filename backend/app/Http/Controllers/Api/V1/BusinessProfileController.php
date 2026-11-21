@@ -29,7 +29,14 @@ class BusinessProfileController extends Controller
             ->forOrganization($organization)
             ->first();
 
-        return response()->json(['data' => $profile]);
+        $latestVerification = $profile
+            ? BusinessVerification::where('business_profile_id', $profile->id)
+                ->latest()
+                ->first(['status', 'notes', 'reviewed_at'])
+            : null;
+
+        // H14 (audit): surface the moderator's notes so rejected orgs know why.
+        return response()->json(['data' => $profile, 'latest_verification' => $latestVerification]);
     }
 
     public function update(UpdateBusinessProfileRequest $request, UpsertBusinessProfileAction $action): JsonResponse

@@ -212,6 +212,7 @@ class AdminController extends Controller
         ]);
 
         $report = Report::findOrFail($id);
+        $before = $report->status;
         $report->update(['status' => $validated['status']]);
 
         ModerationAction::create([
@@ -219,6 +220,17 @@ class AdminController extends Controller
             'action' => 'report.'.$validated['status'],
             'subject_type' => Report::class,
             'subject_id' => $report->id,
+        ]);
+
+        // M1 (audit 2026-11-21): every moderation action pairs ModerationAction
+        // with an audit_logs entry — this path previously skipped audit.
+        AuditLog::create([
+            'actor_user_id' => $request->user()->id,
+            'action' => 'report.'.$validated['status'],
+            'subject_type' => Report::class,
+            'subject_id' => $report->id,
+            'before' => ['status' => $before],
+            'after' => ['status' => $validated['status']],
         ]);
 
         return response()->json(['data' => $report, 'message' => 'Laporan diperbarui.']);

@@ -8,13 +8,14 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Http\Requests\Auth\SendResetLinkRequest;
-use App\Http\Requests\Auth\VerifyEmailRequest;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -34,23 +35,6 @@ class AuthController extends Controller
         ], 201);
     }
 
-    public function verifyEmail(VerifyEmailRequest $request): JsonResponse
-    {
-        $user = User::findOrFail($request->validated('id'));
-
-        if ($user->hasVerifiedEmail()) {
-            return response()->json(['message' => 'Email sudah terverifikasi.']);
-        }
-
-        if (! hash_equals((string) $request->validated('hash'), sha1($user->getEmailForVerification()))) {
-            throw ValidationException::withMessages(['hash' => 'Token verifikasi tidak valid.']);
-        }
-
-        $user->markEmailAsVerified();
-
-        return response()->json(['message' => 'Email berhasil diverifikasi.']);
-    }
-
     public function resendVerification(): JsonResponse
     {
         $user = request()->user();
@@ -66,13 +50,21 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request): JsonResponse
     {
-        $user = User::where('email', $request->validated('email'))->first();
-
-        if (! $user || ! Hash::check($request->validated('password'), $user->password)) {
+        // AD-7: SPA cookie session. Auth::attempt authenticates the web guard
+        // and the stateful API pipeline resolves Sanctum from the session.
+        if (! Auth::attempt(
+            ['email' => $request->validated('email'), 'password' => $request->validated('password')],
+            $request->boolean('remember'),
+        )) {
             throw ValidationException::withMessages(['email' => 'Email atau password salah.']);
         }
 
-        $user->load('memberships.role');
+        // SPA mode runs the session pipeline; token-based clients don't.
+        if ($request->hasSession()) {
+            $request->session()->regenerate(); // session fixation protection
+        }
+
+        $user = $request->user();
 
         return response()->json([
             'data' => ['user' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email]],
@@ -82,8 +74,16 @@ class AuthController extends Controller
 
     public function logout(): JsonResponse
     {
-        if ($token = request()->user()->currentAccessToken()) {
+        $token = request()->user()->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) {
             $token->delete();
+        }
+
+        // C1/Security #7: terminate the SPA cookie session too, not only PATs.
+        if (request()->hasSession()) {
+            Auth::guard('web')->logout();
+            request()->session()->invalidate();
+            request()->session()->regenerateToken();
         }
 
         return response()->json(['message' => 'Logout berhasil.']);

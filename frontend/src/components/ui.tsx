@@ -254,7 +254,8 @@ export function ErrorState({
 export function Alert({ kind, text }: { kind: "ok" | "err"; text: string }) {
   return (
     <div
-      role="alert"
+      // Audit a11y: sukses bersifat polite (status), error assertive (alert).
+      role={kind === "ok" ? "status" : "alert"}
       className={`jawara-slide-down mb-5 flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm font-medium ring-1 ring-inset ${
         kind === "ok"
           ? "bg-emerald-50 text-emerald-900 ring-emerald-700/20"

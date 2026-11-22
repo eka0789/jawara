@@ -1,8 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
-import { api } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import { api, ApiError } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import {
   btnSecondary,
@@ -11,6 +11,7 @@ import {
   ErrorState,
   Loading,
 } from "@/components/ui";
+import { useState } from "react";
 
 interface Notification {
   id: string;
@@ -25,6 +26,8 @@ interface Notification {
 // Notification center (FR-7).
 export function NotificationCenter() {
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const notifications = useQuery({
     queryKey: ["notifications"],
@@ -32,20 +35,28 @@ export function NotificationCenter() {
       (await api.get<{ data: Notification[] }>("/notifications")).data,
   });
 
+  function onMutationError(err: unknown) {
+    setActionError(
+      err instanceof ApiError ? err.message : "Tidak dapat terhubung ke server.",
+    );
+  }
+
   const markRead = useMutation({
     mutationFn: (id: string) => api.post(`/notifications/${id}/read`),
     onSuccess: () => {
+      setActionError(null);
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
-      queryClient.invalidateQueries({ queryKey: ["notification-count"] });
     },
+    onError: onMutationError,
   });
 
   const markAll = useMutation({
     mutationFn: () => api.post("/notifications/read-all"),
     onSuccess: () => {
+      setActionError(null);
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
-      queryClient.invalidateQueries({ queryKey: ["notification-count"] });
     },
+    onError: onMutationError,
   });
 
   return (
@@ -55,9 +66,13 @@ export function NotificationCenter() {
         subtitle="Pembaruan aktivitas RFQ, penawaran, Purchase Order, dan status verifikasi."
         actions={
           <div className="flex flex-wrap gap-2">
-            <Link href="/dashboard" className={btnSecondary}>
+            <button
+              type="button"
+              onClick={() => router.push("/dashboard")}
+              className={btnSecondary}
+            >
               Dashboard
-            </Link>
+            </button>
             <button
               type="button"
               onClick={() => markAll.mutate()}
@@ -69,6 +84,12 @@ export function NotificationCenter() {
           </div>
         }
       />
+
+      {actionError && (
+        <p role="alert" className="mb-3 rounded-lg bg-red-50 px-3.5 py-2 text-sm font-medium text-red-700">
+          {actionError}
+        </p>
+      )}
 
       {notifications.isLoading ? (
         <Loading label="Memuat notifikasi..." />
@@ -87,15 +108,25 @@ export function NotificationCenter() {
           {notifications.data!.map((n) => {
             const unread = !n.read_at;
             return (
-              <button
+              // Audit a11y: <p> di dalam <button> tidak valid — pakai div
+              // berperan tombol dengan span. Navigasi internal pakai router
+              // (sebelumnya full page reload via window.location).
+              <div
                 key={n.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => {
                   if (unread) markRead.mutate(n.id);
-                  // H14 (audit): deep-link users to the related resource.
-                  if (n.link) window.location.href = n.link;
+                  if (n.link) router.push(n.link);
                 }}
-                className={`w-full rounded-xl border p-4 text-left transition sm:p-5 ${
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    if (unread) markRead.mutate(n.id);
+                    if (n.link) router.push(n.link);
+                  }
+                }}
+                className={`w-full cursor-pointer rounded-xl border p-4 text-left transition sm:p-5 ${
                   unread
                     ? "border-amber-300 bg-amber-50/70 hover:bg-amber-50"
                     : "border-[#E5E2DC] bg-white hover:bg-[#F8F7F4]"
@@ -117,7 +148,7 @@ export function NotificationCenter() {
                 <p className="mt-2 text-xs font-medium text-slate-600">
                   {formatDateTime(n.created_at)}
                 </p>
-              </button>
+              </div>
             );
           })}
         </div>

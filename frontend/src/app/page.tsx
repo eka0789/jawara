@@ -7,13 +7,15 @@ import { fetchPublic } from "@/lib/api";
 import type { DirectoryItem, Paginated } from "@/lib/types";
 
 // AD-9: public homepage is server-rendered and SEO-indexable.
-async function getFeatured(): Promise<DirectoryItem[]> {
+async function getFeatured(): Promise<{ items: DirectoryItem[]; failed: boolean }> {
   "use cache";
   try {
     const res = await fetchPublic<Paginated<DirectoryItem>>("/directory?per_page=6");
-    return res.data;
+    return { items: res.data, failed: false };
   } catch {
-    return [];
+    // Audit: sembunyikan section "Perusahaan Terdaftar" saat backend down —
+    // jangan tampilkan "belum ada perusahaan" yang menyesatkan.
+    return { items: [], failed: true };
   }
 }
 
@@ -42,7 +44,6 @@ const WORKFLOW_STEPS = [
 
 export default async function HomePage() {
   const featured = await getFeatured();
-
   return (
     <>
       <SiteHeader />
@@ -289,7 +290,7 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            {featured.length === 0 ? (
+            {featured.failed ? null : featured.items.length === 0 ? (
               <div className="mt-8">
                 <EmptyState
                   showIllustration
@@ -304,7 +305,7 @@ export default async function HomePage() {
               </div>
             ) : (
               <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {featured.map((company) => (
+                {featured.items.map((company) => (
                   <Link
                     key={company.id}
                     href={`/directory/${company.slug}`}

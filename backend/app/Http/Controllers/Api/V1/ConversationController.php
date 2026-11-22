@@ -8,11 +8,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Conversation;
 use App\Models\ConversationParticipant;
 use App\Models\Message;
+use App\Models\MessageAttachment;
 use App\Models\Notification;
 use App\Models\Organization;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Messaging endpoints (FR-7, MVP: in-app + notifications; websocket via
@@ -90,6 +93,27 @@ class ConversationController extends Controller
             'last_page' => $messages->lastPage(),
             'total' => $messages->total(),
         ]]);
+    }
+
+    /**
+     * Audit UI/UX 2026-11-22: lampiran chat tersimpan di disk private tanpa
+     * endpoint unduh — penerima tidak bisa membuka berkasnya. Hanya peserta
+     * percakapan yang dapat mengunduh (AD-1), stream via Storage::download.
+     */
+    public function downloadAttachment(Request $request, string $id, string $attachmentId): Response
+    {
+        $conversation = $this->authorizeConversation($request, $id);
+
+        $attachment = MessageAttachment::query()
+            ->whereHas('message', fn ($q) => $q->where('conversation_id', $conversation->id))
+            ->where('id', $attachmentId)
+            ->firstOrFail();
+
+        if (! Storage::disk('private')->exists($attachment->path)) {
+            abort(404, 'Berkas lampiran tidak ditemukan.');
+        }
+
+        return Storage::disk('private')->download($attachment->path, $attachment->original_name);
     }
 
     public function send(Request $request, string $id, SendMessageAction $action): JsonResponse

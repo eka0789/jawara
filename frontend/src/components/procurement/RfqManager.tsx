@@ -167,6 +167,16 @@ export function RfqManager({ orgId }: { orgId: string }) {
     onError: (err) => handleError(err, setMessage),
   });
 
+  const reject = useMutation({
+    mutationFn: (quotationId: string) =>
+      api.post<{ message: string }>(`/quotations/${quotationId}/reject`, {}, orgId),
+    onSuccess: (res) => {
+      setMessage({ kind: "ok", text: res.message });
+      queryClient.invalidateQueries({ queryKey: ["rfq", selected?.id, orgId] });
+    },
+    onError: (err) => handleError(err, setMessage),
+  });
+
   const analyze = useMutation({
     mutationFn: (rfqId: string) => analyzeQuotationsWithAi(orgId, rfqId),
     onSuccess: (res) => {
@@ -409,6 +419,33 @@ export function RfqManager({ orgId }: { orgId: string }) {
   }
 
   if (mode === "detail" && selected) {
+    // Audit: kegagalan detail query sebelumnya diam-diam memakai data list
+    // basi tanpa retry — tampilkan error state.
+    if (detailQuery.isError) {
+      return (
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <DashboardHeader
+            title={`RFQ ${selected.number ?? ""}`}
+            subtitle={selected.title}
+            actions={
+              <button
+                type="button"
+                onClick={() => setMode("list")}
+                className={btnSecondary}
+              >
+                Kembali ke Daftar
+              </button>
+            }
+          />
+          <ErrorState
+            title="Gagal memuat detail RFQ"
+            body="Pastikan server backend aktif, lalu coba lagi."
+            onRetry={() => detailQuery.refetch()}
+          />
+        </div>
+      );
+    }
+
     const rfq = detailQuery.data ?? selected;
     const quotations = rfq.quotations ?? [];
 
@@ -585,19 +622,23 @@ export function RfqManager({ orgId }: { orgId: string }) {
                               </button>
                               <button
                                 type="button"
-                                onClick={() =>
-                                  api
-                                    .post(`/quotations/${q.id}/reject`, {}, orgId)
-                                    .then(() => {
-                                      queryClient.invalidateQueries({
-                                        queryKey: ["rfq", selected.id, orgId],
-                                      });
-                                    })
-                                    .catch((err) => handleError(err, setMessage))
-                                }
-                                className="inline-flex min-h-[36px] items-center rounded-lg border border-red-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50"
+                                onClick={() => {
+                                  // Audit: reject juga final di state machine —
+                                  // konfirmasi + pending gating seperti Terima.
+                                  if (
+                                    window.confirm(
+                                      `Tolak penawaran dari ${
+                                        q.supplier?.name ?? "supplier ini"
+                                      }? Penawaran tidak dapat diajukan ulang.`
+                                    )
+                                  ) {
+                                    reject.mutate(q.id);
+                                  }
+                                }}
+                                disabled={reject.isPending}
+                                className="inline-flex min-h-[36px] items-center rounded-lg border border-red-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
                               >
-                                Tolak
+                                {reject.isPending ? "Memproses..." : "Tolak"}
                               </button>
                             </div>
                           )}
@@ -730,9 +771,11 @@ export function RfqManager({ orgId }: { orgId: string }) {
                   <p className="font-mono text-xs font-semibold text-slate-600">
                     {rfq.number ?? rfq.id}
                   </p>
-                  <h2 className="mt-1 text-base font-bold text-[#0B1F3A] transition group-hover:text-[#B45309]">
+                  {/* Audit a11y: heading (h2) tidak valid di dalam <button> —
+                      pakai span dengan gaya sama. */}
+                  <span className="mt-1 block text-base font-bold text-[#0B1F3A] transition group-hover:text-[#B45309]">
                     {rfq.title}
-                  </h2>
+                  </span>
                 </div>
                 <StatusBadge status={rfq.status} />
               </div>
@@ -756,7 +799,15 @@ function handleError(
   setMessage: (m: { kind: "ok" | "err"; text: string }) => void
 ) {
   if (err instanceof ApiError) {
-    setMessage({ kind: "err", text: err.message });
+    // 422 validation: field errors berisi detail per field yang hilang bila
+    // hanya message banner ditampilkan.
+    const fieldMessages = err.errors
+      ? Object.values(err.errors).flat().join(" ")
+      : "";
+    setMessage({
+      kind: "err",
+      text: fieldMessages ? err.message + " " + fieldMessages : err.message,
+    });
   } else {
     setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
   }

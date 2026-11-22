@@ -2,12 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { Alert, btnPrimary, inputClass } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 
 export default function RegisterPage() {
+  const searchParams = useSearchParams();
+  // Tier 3: referral attribution — /join/[code] lands here with ?ref=CODE.
+  const referralCode = searchParams.get("ref");
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -15,6 +19,7 @@ export default function RegisterPage() {
   const [success, setSuccess] = useState(false);
   const [resending, setResending] = useState(false);
   const [resent, setResent] = useState(false);
+  const [resentError, setResentError] = useState(false);
   const [loading, setLoading] = useState(false);
 
   function set<K extends keyof typeof form>(key: K, value: string) {
@@ -27,12 +32,20 @@ export default function RegisterPage() {
     setFieldErrors({});
     setLoading(true);
     try {
-      await api.post("/auth/register", form);
+      await api.post("/auth/register", {
+        ...form,
+        referral_code: referralCode ?? undefined,
+      });
       setSuccess(true);
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(err.message);
-        setFieldErrors(err.errors ?? {});
+        // Satu sumber kebenaran: field errors ATAU banner (pola login) —
+        // bukan keduanya, yang membuat pesan ganda.
+        if (err.errors && Object.keys(err.errors).length > 0) {
+          setFieldErrors(err.errors);
+        } else {
+          setError(err.message);
+        }
       } else {
         setError("Tidak dapat terhubung ke server.");
       }
@@ -65,11 +78,12 @@ export default function RegisterPage() {
               type="button"
               onClick={async () => {
                 setResending(true);
+                setResentError(false);
                 try {
                   await api.post("/auth/email/resend");
                   setResent(true);
                 } catch {
-                  // non-blocking: user can also just wait for the first email
+                  setResentError(true);
                 } finally {
                   setResending(false);
                 }
@@ -81,7 +95,9 @@ export default function RegisterPage() {
                 ? "Email verifikasi dikirim ulang"
                 : resending
                   ? "Mengirim..."
-                  : "Kirim ulang email verifikasi"}
+                  : resentError
+                    ? "Gagal mengirim — coba lagi"
+                    : "Kirim ulang email verifikasi"}
             </button>
             <Link href="/login" className={`${btnPrimary} mt-3 w-full`}>
               Ke Halaman Masuk

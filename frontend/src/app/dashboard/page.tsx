@@ -14,6 +14,21 @@ import {
 import { api, ApiError } from "@/lib/api";
 import type { MeResponse } from "@/lib/types";
 
+// Audit: label peran dalam Bahasa Indonesia (sebelumnya enum mentah).
+const ROLE_LABELS: Record<string, string> = {
+  "organization-owner": "Owner",
+  "organization-admin": "Admin",
+  "business-manager": "Manajer Bisnis",
+  "procurement-manager": "Manajer Pengadaan",
+  "sales-manager": "Manajer Penjualan",
+  "purchasing-staff": "Staf Pengadaan",
+  "sales-staff": "Staf Penjualan",
+  "finance-staff": "Staf Keuangan",
+  member: "Anggota",
+  "super-admin": "Super Admin",
+  moderator: "Moderator",
+};
+
 // Dashboard shell (S3.4). Private area behind Sanctum session (AD-7).
 
 export default function DashboardPage() {
@@ -180,7 +195,7 @@ export default function DashboardPage() {
                             {org.name}
                           </Link>
                           <span className="shrink-0 rounded-md bg-[#F1EFEA] px-2.5 py-1 text-xs font-semibold text-[#0B1F3A]">
-                            {org.role ?? "Anggota"}
+                            {ROLE_LABELS[org.role ?? ""] ?? org.role ?? "Anggota"}
                           </span>
                         </div>
                         <p className="mt-1.5 text-sm text-slate-600">

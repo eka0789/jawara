@@ -7,7 +7,9 @@ export default function ConnectionsPage() {
   return (
     <>
       <SiteHeader />
-      <main className="flex-1 bg-slate-50">
+      {/* Audit: skip link menarget #main-content — halaman ini satu-satunya
+          yang tidak memakai id tersebut + bg menyimpang dari token lain. */}
+      <main id="main-content" className="flex-1 bg-[#F8F7F4]">
         <ConnectionsOrgGate />
       </main>
       <SiteFooter />

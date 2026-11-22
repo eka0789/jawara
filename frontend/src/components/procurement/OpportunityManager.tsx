@@ -126,7 +126,12 @@ export function OpportunityManager({ orgId }: { orgId: string }) {
         lead_time_days: form.lead_time_days,
         valid_until: form.valid_until || undefined,
         terms: form.terms || undefined,
-        idempotency_key: crypto.randomUUID(), // C6: unique per attempt so revisions actually apply
+        // C6: unique per attempt so revisions actually apply. crypto.randomUUID
+        // hanya ada di secure context — fallback untuk HTTP non-localhost.
+        idempotency_key:
+          typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+            ? crypto.randomUUID()
+            : `idem-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`,
       },
     });
   }
@@ -424,7 +429,12 @@ export function OpportunityManager({ orgId }: { orgId: string }) {
                         {["submitted", "revised"].includes(q.status) && (
                           <button
                             type="button"
-                            onClick={() => withdraw.mutate(q.id)}
+                            onClick={() => {
+                              // Audit: withdraw final di state machine — konfirmasi dulu.
+                              if (window.confirm("Tarik penawaran ini? Penawaran tidak dapat diajukan ulang untuk RFQ yang sama.")) {
+                                withdraw.mutate(q.id);
+                              }
+                            }}
                             disabled={withdraw.isPending}
                             className="inline-flex min-h-[36px] items-center rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
                           >
@@ -448,6 +458,17 @@ function handleError(
   err: unknown,
   setMessage: (m: { kind: "ok" | "err"; text: string }) => void
 ) {
-  if (err instanceof ApiError) setMessage({ kind: "err", text: err.message });
-  else setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
+  if (err instanceof ApiError) {
+    // 422 validation: field errors berisi detail per field yang hilang bila
+    // hanya message banner ditampilkan.
+    const fieldMessages = err.errors
+      ? Object.values(err.errors).flat().join(" ")
+      : "";
+    setMessage({
+      kind: "err",
+      text: fieldMessages ? err.message + " " + fieldMessages : err.message,
+    });
+  } else {
+    setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
+  }
 }

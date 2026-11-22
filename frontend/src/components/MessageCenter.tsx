@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { api, ApiError } from "@/lib/api";
+import { API_URL, api, ApiError } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import {
   Alert,
@@ -80,6 +80,7 @@ export function MessageCenter({
     mutationFn: () => api.post(`/conversations/${conversationId}/read`, {}, orgId),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["conversations", orgId] }),
+    onError: (err) => handleError(err, setMessage),
   });
 
   return (
@@ -130,9 +131,14 @@ export function MessageCenter({
                   <div className="mt-1.5 max-w-xl rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] px-4 py-3 text-sm leading-relaxed text-slate-800">
                     <p className="whitespace-pre-line">{m.body}</p>
                     {m.attachments?.map((a) => (
-                      <p
+                      // Audit: lampiran sebelumnya hanya nama + ikon tanpa
+                      // tautan — penerima tidak bisa mengunduh berkas.
+                      <a
                         key={a.id}
-                        className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1F3A]"
+                        href={`${API_URL}/api/v1/conversations/${conversationId}/attachments/${a.id}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1F3A] underline-offset-2 hover:underline"
                       >
                         <svg
                           aria-hidden="true"
@@ -149,7 +155,7 @@ export function MessageCenter({
                           />
                         </svg>
                         <span>{a.original_name}</span>
-                      </p>
+                      </a>
                     ))}
                   </div>
                 </div>
@@ -235,6 +241,17 @@ function handleError(
   err: unknown,
   setMessage: (m: { kind: "ok" | "err"; text: string }) => void
 ) {
-  if (err instanceof ApiError) setMessage({ kind: "err", text: err.message });
-  else setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
+  if (err instanceof ApiError) {
+    // 422 validation: field errors berisi detail per field yang hilang bila
+    // hanya message banner ditampilkan.
+    const fieldMessages = err.errors
+      ? Object.values(err.errors).flat().join(" ")
+      : "";
+    setMessage({
+      kind: "err",
+      text: fieldMessages ? err.message + " " + fieldMessages : err.message,
+    });
+  } else {
+    setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
+  }
 }

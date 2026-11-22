@@ -1,14 +1,104 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { api } from "@/lib/api";
+import type { MeResponse } from "@/lib/types";
 
 const PUBLIC_LINKS = [
   { href: "/directory", label: "Direktori Bisnis" },
   { href: "/products", label: "Katalog Produk" },
   { href: "/dashboard", label: "Dashboard" },
 ];
+
+// Audit UI/UX: header sebelumnya selalu menampilkan "Masuk/Daftar Bisnis"
+// bahkan saat sesi aktif. Query /auth/me ringan (60s stale, guest-safe).
+// SSR awal merender versi guest agar tidak hydration mismatch.
+function useAuthState() {
+  return useQuery({
+    queryKey: ["me"],
+    queryFn: async () => {
+      try {
+        return (await api.get<MeResponse>("/auth/me")).data;
+      } catch {
+        return null; // guest atau backend tidak terjangkau — header tetap fungsional
+      }
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
+}
+
+function AuthLinks() {
+  const me = useAuthState();
+  const firstName = me.data?.user.name.split(" ")[0];
+
+  if (firstName) {
+    return (
+      <Link
+        href="/dashboard"
+        className="rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#132C4F] active:scale-[0.98]"
+      >
+        Ruang Kerja · {firstName}
+      </Link>
+    );
+  }
+
+  return (
+    <>
+      <Link
+        href="/login"
+        className="rounded-lg px-3.5 py-2 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#F8F7F4] active:scale-[0.98]"
+      >
+        Masuk
+      </Link>
+      <Link
+        href="/register"
+        className="rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#132C4F] active:scale-[0.98]"
+      >
+        Daftar Bisnis
+      </Link>
+    </>
+  );
+}
+
+function MobileAuthLinks({ onNavigate }: { onNavigate: () => void }) {
+  const me = useAuthState();
+  const firstName = me.data?.user.name.split(" ")[0];
+
+  if (firstName) {
+    return (
+      <Link
+        href="/dashboard"
+        onClick={onNavigate}
+        className="col-span-2 flex min-h-[44px] items-center justify-center rounded-lg bg-[#0B1F3A] px-4 text-sm font-semibold text-white transition hover:bg-[#132C4F]"
+      >
+        Ruang Kerja · {firstName}
+      </Link>
+    );
+  }
+
+  return (
+    <>
+      <Link
+        href="/login"
+        onClick={onNavigate}
+        className="flex min-h-[44px] items-center justify-center rounded-lg border border-[#E5E2DC] bg-white px-4 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#F8F7F4]"
+      >
+        Masuk
+      </Link>
+      <Link
+        href="/register"
+        onClick={onNavigate}
+        className="flex min-h-[44px] items-center justify-center rounded-lg bg-[#0B1F3A] px-4 text-sm font-semibold text-white transition hover:bg-[#132C4F]"
+      >
+        Daftar Bisnis
+      </Link>
+    </>
+  );
+}
 
 export function HeaderShell({ children }: { children: React.ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
@@ -86,18 +176,7 @@ export function SiteNav() {
         })}
 
         <div className="ml-3 flex items-center gap-2 border-l border-[#E5E2DC] pl-4">
-          <Link
-            href="/login"
-            className="rounded-lg px-3.5 py-2 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#F8F7F4] active:scale-[0.98]"
-          >
-            Masuk
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#132C4F] active:scale-[0.98]"
-          >
-            Daftar Bisnis
-          </Link>
+          <AuthLinks />
         </div>
       </nav>
 
@@ -165,20 +244,7 @@ export function SiteNav() {
                 );
               })}
               <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-[#E5E2DC] pt-3">
-                <Link
-                  href="/login"
-                  onClick={() => setOpen(false)}
-                  className="flex min-h-[44px] items-center justify-center rounded-lg border border-[#E5E2DC] bg-white px-4 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#F8F7F4]"
-                >
-                  Masuk
-                </Link>
-                <Link
-                  href="/register"
-                  onClick={() => setOpen(false)}
-                  className="flex min-h-[44px] items-center justify-center rounded-lg bg-[#0B1F3A] px-4 text-sm font-semibold text-white transition hover:bg-[#132C4F]"
-                >
-                  Daftar Bisnis
-                </Link>
+                <MobileAuthLinks onNavigate={() => setOpen(false)} />
               </div>
             </nav>
           </div>

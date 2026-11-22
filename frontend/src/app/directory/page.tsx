@@ -37,8 +37,10 @@ async function getData(params: SearchParams) {
       fetchPublic<{ data: FilterOption[] }>("/directory/categories"),
       fetchPublic<{ data: FilterOption[] }>("/directory/locations"),
     ]);
-    return { list, categories: categories.data, locations: locations.data };
+    return { list, categories: categories.data, locations: locations.data, failed: false };
   } catch {
+    // Audit: kegagalan backend sebelumnya tampil sebagai "direktori kosong"
+    // yang menyesatkan — tandai gagal agar halaman menampilkan error state.
     return {
       list: {
         data: [] as DirectoryItem[],
@@ -46,6 +48,7 @@ async function getData(params: SearchParams) {
       },
       categories: [] as FilterOption[],
       locations: [] as FilterOption[],
+      failed: true,
     };
   }
 }
@@ -101,7 +104,7 @@ export default async function DirectoryPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const { list, categories, locations } = await getData(params);
+  const { list, categories, locations, failed } = await getData(params);
   const hasFilters = Boolean(
     params.q || params.category || params.location || params.verified
   );
@@ -110,6 +113,14 @@ export default async function DirectoryPage({
     <>
       <SiteHeader />
       <main id="main-content" className="flex-1 bg-[#F8F7F4]">
+        {failed && (
+          <div className="border-b border-red-200 bg-red-50">
+            <div className="mx-auto max-w-6xl px-4 py-3 text-sm font-medium text-red-800 sm:px-6">
+              Gagal memuat data direktori — server backend tidak terjangkau.
+              Silakan coba beberapa saat lagi.
+            </div>
+          </div>
+        )}
         {/* Header & Search Band */}
         <section className="border-b border-[#E5E2DC] bg-white">
           <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">

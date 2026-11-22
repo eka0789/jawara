@@ -30,8 +30,12 @@ export default function NewOrganizationPage() {
       router.push(`/dashboard/org/${res.data.id}`);
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(err.message);
-        setFieldErrors(err.errors ?? {});
+        // Satu sumber kebenaran: field errors ATAU banner (pola login).
+        if (err.errors && Object.keys(err.errors).length > 0) {
+          setFieldErrors(err.errors);
+        } else {
+          setError(err.message);
+        }
       } else {
         setError("Tidak dapat terhubung ke server.");
       }

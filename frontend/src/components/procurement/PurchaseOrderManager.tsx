@@ -104,12 +104,47 @@ export function PurchaseOrderManager({ orgId }: { orgId: string }) {
       queryClient.invalidateQueries({ queryKey: ["pos", orgId] });
     },
     onError: (err) => {
-      if (err instanceof ApiError) setMessage({ kind: "err", text: err.message });
-      else setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
+      if (err instanceof ApiError) {
+        // 422: field errors berisi detail per field.
+        const fieldMessages = err.errors
+          ? Object.values(err.errors).flat().join(" ")
+          : "";
+        setMessage({
+          kind: "err",
+          text: fieldMessages ? err.message + " " + fieldMessages : err.message,
+        });
+      } else setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
     },
   });
 
   if (selected) {
+    // Audit: kegagalan detail query sebelumnya diam-diam memakai data list
+    // basi — tampilkan error state dengan retry.
+    if (detail.isError) {
+      return (
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <DashboardHeader
+            title={`Purchase Order ${selected.number}`}
+            subtitle={`Supplier: ${selected.supplier?.name ?? "-"}`}
+            actions={
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                className={btnSecondary}
+              >
+                Kembali ke Daftar
+              </button>
+            }
+          />
+          <ErrorState
+            title="Gagal memuat detail Purchase Order"
+            body="Pastikan server backend aktif, lalu coba lagi."
+            onRetry={() => detail.refetch()}
+          />
+        </div>
+      );
+    }
+
     const po = detail.data ?? selected;
     const actions = NEXT_ACTIONS[po.status] ?? [];
 

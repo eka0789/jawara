@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api";
-import { formatDate, formatRupiah } from "@/lib/format";
+import { formatDate, formatRupiah, STATUS_LABELS } from "@/lib/format";
 
 interface Invoice {
   id: string;
@@ -58,7 +58,10 @@ export function InvoicePrint({ invoiceId, orgId }: { invoiceId: string; orgId: s
         </div>
         <div className="text-right">
           <p className="font-mono font-bold text-[#0B1F3A]">{invoice.number}</p>
-          <p className="text-xs text-slate-500">Status: {invoice.status}</p>
+          {/* Audit: enum mentah (mis. "pending_payment") — pakai label Indonesia. */}
+          <p className="text-xs text-slate-500">
+            Status: {STATUS_LABELS[invoice.status] ?? invoice.status}
+          </p>
         </div>
       </div>
 

@@ -140,6 +140,21 @@ class PlatformFeaturesTest extends TestCase
         $attachment = $response->json('data.attachments.0');
         $this->assertNotNull($attachment);
         Storage::disk('private')->assertExists($attachment['path']); // AD-11
+
+        // Audit UI/UX 2026-11-22: peserta dapat mengunduh lampiran via
+        // endpoint berotorisasi; pihak ketiga tidak (AD-1).
+        $attachmentId = $attachment['id'];
+        $this->actingAs($this->supplier, 'sanctum')
+            ->get("/api/v1/conversations/{$conversationId}/attachments/{$attachmentId}", $this->headers($this->supplierOrg))
+            ->assertOk();
+
+        $third = User::factory()->create();
+        $thirdOrg = Organization::factory()->create();
+        $this->member($third, $thirdOrg, 'sales-manager');
+
+        $this->actingAs($third, 'sanctum')
+            ->get("/api/v1/conversations/{$conversationId}/attachments/{$attachmentId}", $this->headers($thirdOrg))
+            ->assertNotFound();
     }
 
     // ─────────────────────── E8 Admin & Verification ────────────────────

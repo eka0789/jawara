@@ -21,9 +21,17 @@ interface ReviewsResponse {
 function Stars({ value }: { value: number }) {
   const full = Math.round(value);
   return (
-    <span aria-label={`Rating ${value.toFixed(1)} dari 5`} className="text-amber-500">
-      {"★".repeat(full)}
-      <span className="text-slate-300">{"★".repeat(5 - full)}</span>
+    // Audit a11y: span tanpa role tidak diekspos ke screen reader —
+    // role="img" + glyph disembunyikan agar label terbaca bersih.
+    <span
+      role="img"
+      aria-label={`Rating ${value.toFixed(1)} dari 5`}
+      className="text-amber-500"
+    >
+      <span aria-hidden="true">{"★".repeat(full)}</span>
+      <span aria-hidden="true" className="text-slate-300">
+        {"★".repeat(5 - full)}
+      </span>
     </span>
   );
 }

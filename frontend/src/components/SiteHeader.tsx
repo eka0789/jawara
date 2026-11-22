@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { HeaderShell, SiteNav } from "@/components/SiteNav";
+import { VERIFICATION_LABEL } from "@/lib/types";
 
 export function BrandMark({ tone = "light" }: { tone?: "light" | "dark" }) {
   const isDark = tone === "dark";
@@ -139,6 +140,10 @@ export function SiteFooter() {
 }
 
 export function VerificationBadge({ status }: { status: string }) {
+  // Audit: status rejected/resubmission_required sebelumnya salah tampil
+  // sebagai "Belum terverifikasi" — gunakan peta label lengkap.
+  const label = VERIFICATION_LABEL[status] ?? "Belum terverifikasi";
+
   if (status === "verified") {
     return (
       <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-700/20">
@@ -163,9 +168,16 @@ export function VerificationBadge({ status }: { status: string }) {
       </span>
     );
   }
+  if (status === "rejected") {
+    return (
+      <span className="inline-flex shrink-0 items-center rounded-md bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-800 ring-1 ring-inset ring-red-700/20">
+        {label}
+      </span>
+    );
+  }
   return (
     <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-600/20">
-      Belum terverifikasi
+      {label}
     </span>
   );
 }

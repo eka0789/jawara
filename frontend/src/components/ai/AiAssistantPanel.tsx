@@ -159,6 +159,7 @@ export function AiAssistantPanel({ orgId }: { orgId: string }) {
 
       <div
         aria-label="Percakapan dengan asisten"
+        aria-live="polite"
         className="mt-4 flex min-h-[320px] flex-col gap-3"
       >
         {messages.length === 0 && (

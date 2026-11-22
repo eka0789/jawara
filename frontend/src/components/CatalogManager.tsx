@@ -465,7 +465,7 @@ export function CatalogManager({ orgId }: { orgId: string }) {
                     rows={2}
                     value={serviceForm.description}
                     onChange={(e) => setServiceForm((f) => ({ ...f, description: e.target.value }))}
-                    className={inputClass}
+                    className={textareaClass}
                   />
                 </div>
                 <div>
@@ -540,6 +540,17 @@ function handleError(
   err: unknown,
   setMessage: (m: { kind: "ok" | "err"; text: string }) => void
 ) {
-  if (err instanceof ApiError) setMessage({ kind: "err", text: err.message });
-  else setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
+  if (err instanceof ApiError) {
+    // 422 validation: field errors berisi detail per field yang hilang bila
+    // hanya message banner ditampilkan.
+    const fieldMessages = err.errors
+      ? Object.values(err.errors).flat().join(" ")
+      : "";
+    setMessage({
+      kind: "err",
+      text: fieldMessages ? err.message + " " + fieldMessages : err.message,
+    });
+  } else {
+    setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
+  }
 }

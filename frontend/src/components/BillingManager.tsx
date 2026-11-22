@@ -252,7 +252,7 @@ export function BillingManager({ orgId }: { orgId: string }) {
                         </td>
                         <td className="px-4 py-3.5">
                           <a
-                            href={`/dashboard/org/billing/invoice/${inv.id}?org=${orgId}`}
+                            href={`/dashboard/org/${orgId}/billing/invoice/${inv.id}`}
                             target="_blank"
                             rel="noreferrer"
                             className="inline-flex min-h-[36px] items-center rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-[#0B1F3A] hover:bg-slate-50"
@@ -277,6 +277,17 @@ function handleError(
   err: unknown,
   setMessage: (m: { kind: "ok" | "err"; text: string }) => void
 ) {
-  if (err instanceof ApiError) setMessage({ kind: "err", text: err.message });
-  else setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
+  if (err instanceof ApiError) {
+    // 422 validation: field errors berisi detail per field yang hilang bila
+    // hanya message banner ditampilkan.
+    const fieldMessages = err.errors
+      ? Object.values(err.errors).flat().join(" ")
+      : "";
+    setMessage({
+      kind: "err",
+      text: fieldMessages ? err.message + " " + fieldMessages : err.message,
+    });
+  } else {
+    setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
+  }
 }

@@ -55,6 +55,7 @@ export default async function ProductsPage({
     meta: { total: 0, current_page: 1, last_page: 1 },
   };
   let categories: { id: number; name: string; slug: string }[] = [];
+  let failed = false;
 
   try {
     const [res, cats] = await Promise.all([
@@ -64,7 +65,8 @@ export default async function ProductsPage({
     list = res;
     categories = cats.data;
   } catch {
-    // graceful empty state
+    // Audit: tandai gagal — jangan tampilkan "katalog kosong" saat backend down.
+    failed = true;
   }
 
   const hasFilters = Boolean(params.q || params.category);
@@ -73,6 +75,14 @@ export default async function ProductsPage({
     <>
       <SiteHeader />
       <main id="main-content" className="flex-1 bg-[#F8F7F4]">
+        {failed && (
+          <div className="border-b border-red-200 bg-red-50">
+            <div className="mx-auto max-w-6xl px-4 py-3 text-sm font-medium text-red-800 sm:px-6">
+              Gagal memuat katalog — server backend tidak terjangkau. Silakan
+              coba beberapa saat lagi.
+            </div>
+          </div>
+        )}
         <section className="border-b border-[#E5E2DC] bg-white">
           <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">

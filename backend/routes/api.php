@@ -133,6 +133,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/conversations/{id}/messages', [ConversationController::class, 'messages']);
             Route::post('/conversations/{id}/messages', [ConversationController::class, 'send']);
             Route::post('/conversations/{id}/read', [ConversationController::class, 'markRead']);
+            Route::get('/conversations/{id}/attachments/{attachmentId}', [ConversationController::class, 'downloadAttachment']);
 
             // Billing (Phase 09).
             Route::get('/billing', [BillingController::class, 'current']);

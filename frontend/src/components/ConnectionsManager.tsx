@@ -5,7 +5,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { formatDate } from "@/lib/format";
-import { Alert, DashboardHeader, EmptyState, Loading, StatusBadge } from "@/components/ui";
+import {
+  Alert,
+  DashboardHeader,
+  EmptyState,
+  ErrorState,
+  Loading,
+  StatusBadge,
+} from "@/components/ui";
 
 interface Connection {
   id: string;
@@ -37,7 +44,7 @@ export function ConnectionsManager({ orgId }: { orgId: string }) {
   });
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <DashboardHeader
         title="Koneksi Bisnis"
         subtitle="Jaringan bisnis terhubung Anda — permintaan masuk, keluar, dan koneksi yang terjalin."
@@ -46,6 +53,14 @@ export function ConnectionsManager({ orgId }: { orgId: string }) {
 
       {connections.isLoading ? (
         <Loading />
+      ) : connections.isError ? (
+        // Audit: kegagalan fetch sebelumnya merender empty state menyesatkan
+        // "Belum ada koneksi" — tampilkan error + retry.
+        <ErrorState
+          title="Gagal memuat koneksi"
+          body="Pastikan server backend aktif, lalu coba lagi."
+          onRetry={() => connections.refetch()}
+        />
       ) : (connections.data?.length ?? 0) === 0 ? (
         <EmptyState
           title="Belum ada koneksi"
@@ -84,7 +99,12 @@ export function ConnectionsManager({ orgId }: { orgId: string }) {
                       </button>
                       <button
                         type="button"
-                        onClick={() => respond.mutate({ id: c.id, action: "decline" })}
+                        onClick={() => {
+                          // Audit: aksi menolak bersifat destruktif — konfirmasi dulu.
+                          if (window.confirm(`Tolak permintaan koneksi dari ${c.organization?.name ?? "bisnis ini"}?`)) {
+                            respond.mutate({ id: c.id, action: "decline" });
+                          }
+                        }}
                         disabled={respond.isPending}
                         className="inline-flex min-h-[36px] items-center rounded-lg border border-red-200 px-3.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
                       >

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { api, ApiError } from "@/lib/api";
+import { api, API_URL, ApiError } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import {
   Alert,
@@ -185,7 +185,9 @@ export function AdminPortal() {
             key={t.id}
             type="button"
             role="tab"
+            id={`admin-tab-${t.id}`}
             aria-selected={tab === t.id}
+            aria-controls={`admin-panel-${t.id}`}
             onClick={() => setTab(t.id)}
             className={`min-h-[44px] rounded-lg px-4 py-2 text-sm font-semibold transition ${
               tab === t.id
@@ -199,8 +201,12 @@ export function AdminPortal() {
       </div>
 
       {tab === "verifications" && (
-        <div className="mt-5 space-y-3">
-          {verifications.isLoading ? (
+        <div
+          id={`admin-panel-verifications`}
+          role="tabpanel"
+          aria-labelledby={`admin-tab-verifications`}
+          className="mt-5 space-y-3"
+        >          {verifications.isLoading ? (
             <Loading label="Memuat antrean verifikasi..." />
           ) : verifications.isError ? (
             <ErrorState
@@ -234,7 +240,7 @@ export function AdminPortal() {
 
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#F1EFEA] pt-4">
                   <a
-                    href={`${process.env.NEXT_PUBLIC_API_URL}/api/v1/admin/verifications/${v.id}/document`}
+                    href={`${API_URL}/api/v1/admin/verifications/${v.id}/document`}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex min-h-[40px] items-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#0B1F3A] transition hover:bg-[#F8F7F4]"
@@ -255,6 +261,7 @@ export function AdminPortal() {
                   />
                   <button
                     type="button"
+                    disabled={review.isPending}
                     onClick={() =>
                       review.mutate({
                         id: v.id,
@@ -262,12 +269,13 @@ export function AdminPortal() {
                         notes: notes[v.id],
                       })
                     }
-                    className="inline-flex min-h-[40px] items-center rounded-lg bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-sky-800"
+                    className="inline-flex min-h-[40px] items-center rounded-lg bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-sky-800 disabled:opacity-50"
                   >
-                    Mulai Review
+                    {review.isPending ? "Memproses..." : "Mulai Review"}
                   </button>
                   <button
                     type="button"
+                    disabled={review.isPending}
                     onClick={() =>
                       window.confirm(
                         "Setujui verifikasi bisnis ini? Aksi tercatat dalam audit log."
@@ -278,12 +286,13 @@ export function AdminPortal() {
                         notes: notes[v.id],
                       })
                     }
-                    className="inline-flex min-h-[40px] items-center rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800"
+                    className="inline-flex min-h-[40px] items-center rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
                   >
                     Setujui
                   </button>
                   <button
                     type="button"
+                    disabled={review.isPending}
                     onClick={() =>
                       window.confirm("Tolak verifikasi bisnis ini?") &&
                       review.mutate({
@@ -292,12 +301,13 @@ export function AdminPortal() {
                         notes: notes[v.id],
                       })
                     }
-                    className="inline-flex min-h-[40px] items-center rounded-lg bg-red-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-red-800"
+                    className="inline-flex min-h-[40px] items-center rounded-lg bg-red-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-red-800 disabled:opacity-50"
                   >
                     Tolak
                   </button>
                   <button
                     type="button"
+                    disabled={review.isPending}
                     onClick={() =>
                       review.mutate({
                         id: v.id,
@@ -305,7 +315,7 @@ export function AdminPortal() {
                         notes: notes[v.id],
                       })
                     }
-                    className="inline-flex min-h-[40px] items-center rounded-lg border border-amber-500 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                    className="inline-flex min-h-[40px] items-center rounded-lg border border-amber-500 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 disabled:opacity-50"
                   >
                     Minta Ulang
                   </button>
@@ -496,6 +506,17 @@ function handleError(
   err: unknown,
   setMessage: (m: { kind: "ok" | "err"; text: string }) => void
 ) {
-  if (err instanceof ApiError) setMessage({ kind: "err", text: err.message });
-  else setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
+  if (err instanceof ApiError) {
+    // 422 validation: field errors berisi detail per field yang hilang bila
+    // hanya message banner ditampilkan.
+    const fieldMessages = err.errors
+      ? Object.values(err.errors).flat().join(" ")
+      : "";
+    setMessage({
+      kind: "err",
+      text: fieldMessages ? err.message + " " + fieldMessages : err.message,
+    });
+  } else {
+    setMessage({ kind: "err", text: "Tidak dapat terhubung ke server." });
+  }
 }

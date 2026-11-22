@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { Alert, btnPrimary, inputClass } from "@/components/ui";
@@ -10,6 +10,10 @@ import { api, ApiError } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  // Reset password sukses diarahkan ke sini dengan ?reset=ok — tampilkan
+  // konfirmasinya (audit: param sebelumnya tidak pernah dibaca).
+  const resetOk = searchParams.get("reset") === "ok";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -94,7 +98,13 @@ export default function LoginPage() {
               Gunakan email dan password akun yang telah terdaftar.
             </p>
 
-            <div className="mt-5">
+            <div className="mt-5 space-y-2.5">
+              {resetOk && (
+                <Alert
+                  kind="ok"
+                  text="Password berhasil diubah. Silakan masuk dengan password baru Anda."
+                />
+              )}
               {error && <Alert kind="err" text={error} />}
             </div>
 

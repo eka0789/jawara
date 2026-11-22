@@ -38,6 +38,10 @@ return [
         'secret_key' => env('XENDIT_SECRET_KEY'),
         'callback_token' => env('PAYMENT_WEBHOOK_SECRET'),
     ],
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
+    ],
     'meilisearch' => [
         'host' => env('MEILISEARCH_HOST'),
         'key' => env('MEILISEARCH_KEY'),

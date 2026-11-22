@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Mail\GenericNotificationMail;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
@@ -48,9 +49,13 @@ class SendOnboardingEmailsCommand extends Command
                 ->get();
 
             foreach ($users as $user) {
-                Mail::raw(
-                    sprintf($config['body'], $user->name),
-                    fn ($message) => $message->to($user->email)->subject($config['subject']),
+                // Audit infra: queued Mailable (sebelumnya sync Mail::raw —
+                // SMTP latency menahan loop command).
+                Mail::to($user->email)->send(
+                    new GenericNotificationMail(
+                        $config['subject'],
+                        sprintf($config['body'], $user->name),
+                    ),
                 );
 
                 $user->update(['onboarding_stage' => $stage]);

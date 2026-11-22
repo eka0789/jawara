@@ -6,6 +6,7 @@ import { SiteFooter, SiteHeader, VerificationBadge } from "@/components/SiteHead
 import { fetchPublic } from "@/lib/api";
 import type { CompanyProfile } from "@/lib/types";
 import { ProfileTrustWidgets } from "@/components/ProfileTrustWidgets";
+import { ReportDialog } from "@/components/public/ReportDialog";
 
 // FR-4 / FR-9: canonical, indexable company profile page with structured data (AD-9).
 export const instant = false;
@@ -197,6 +198,15 @@ function ProfileBody({ company }: { company: CompanyProfile }) {
       {/* Tier 1 trust widgets: rating, reviews, follow */}
       <div className="mx-auto max-w-5xl px-4 pb-10 sm:px-6">
         <ProfileTrustWidgets slug={company.slug} organizationName={company.display_name} />
+      </div>
+
+      {/* FR-8 gap closure: laporan profil ke moderator (sisi admin resolve sudah ada). */}
+      <div className="mx-auto max-w-5xl px-4 pb-12 sm:px-6">
+        <ReportDialog
+          subjectType="business_profile"
+          subjectId={company.id}
+          subjectLabel={company.display_name}
+        />
       </div>
     </main>
   );

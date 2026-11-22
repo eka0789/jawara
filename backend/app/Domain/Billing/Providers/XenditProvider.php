@@ -35,7 +35,8 @@ class XenditProvider implements PaymentProvider
             ];
         }
 
-        $response = Http::withBasicAuth($secretKey.':')
+        // Xendit Invoice API: Basic auth username = secret_key, password kosong.
+        $response = Http::withBasicAuth($secretKey, '')
             ->acceptJson()
             ->post('https://api.xendit.co/v2/invoices', [
                 'external_id' => $invoice->number,

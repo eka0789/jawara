@@ -5,6 +5,7 @@ import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
 import { AiDescriptionButton } from "@/components/ai/AiDescriptionButton";
+import { CatalogProductAssets } from "@/components/CatalogProductAssets";
 import {
   Alert,
   btnPrimary,
@@ -18,6 +19,20 @@ import {
   textareaClass,
 } from "@/components/ui";
 
+interface ProductImage {
+  id: string;
+  path: string;
+  is_primary: boolean;
+}
+
+interface ProductVariant {
+  id: string;
+  name: string;
+  sku: string | null;
+  price_delta: string;
+  stock_quantity: number | null;
+}
+
 interface Product {
   id: string;
   name: string;
@@ -29,6 +44,8 @@ interface Product {
   stock_quantity: number | null;
   status: string;
   category?: { name: string } | null;
+  images?: ProductImage[];
+  variants?: ProductVariant[];
 }
 
 interface Service {
@@ -61,6 +78,8 @@ export function CatalogManager({ orgId }: { orgId: string }) {
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState(emptyProduct);
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  // FR-5 gap closure: panel kelola gambar & varian per produk.
+  const [managingId, setManagingId] = useState<string | null>(null);
 
   const catalog = useQuery({
     queryKey: ["catalog", orgId],
@@ -393,6 +412,18 @@ export function CatalogManager({ orgId }: { orgId: string }) {
                               </button>
                               <button
                                 type="button"
+                                onClick={() => setManagingId((v) => (v === p.id ? null : p.id))}
+                                aria-expanded={managingId === p.id}
+                                className={`inline-flex min-h-[36px] items-center rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                                  managingId === p.id
+                                    ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
+                                    : "border-[#E5E2DC] bg-white text-[#0B1F3A] hover:border-[#0B1F3A]"
+                                }`}
+                              >
+                                Gambar & Varian
+                              </button>
+                              <button
+                                type="button"
                                 onClick={() => archive.mutate(p.id)}
                                 disabled={archive.isPending}
                                 className="inline-flex min-h-[36px] items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
@@ -408,6 +439,14 @@ export function CatalogManager({ orgId }: { orgId: string }) {
                 </table>
               </div>
             )}
+
+            {/* FR-5 gap closure: panel kelola gambar & varian untuk produk terpilih. */}
+            {managingId &&
+              catalog.data?.products
+                .filter((p) => p.id === managingId)
+                .map((p) => (
+                  <CatalogProductAssets key={p.id} orgId={orgId} product={p} />
+                ))}
           </section>
 
           <section className="mt-10">

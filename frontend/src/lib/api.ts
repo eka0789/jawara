@@ -83,8 +83,13 @@ export const api = {
     request<T>(path, { method: "PUT", body: JSON.stringify(body), orgId }),
   patch: <T>(path: string, body?: unknown, orgId?: string) =>
     request<T>(path, { method: "PATCH", body: JSON.stringify(body), orgId }),
-  delete: <T>(path: string, orgId?: string) =>
-    request<T>(path, { method: "DELETE", orgId }),
+  delete: <T>(path: string, orgId?: string, body?: unknown) =>
+    request<T>(path, {
+      method: "DELETE",
+      orgId,
+      // GDPR: DELETE dengan body (mis. konfirmasi password).
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    }),
 };
 
 /** Fetch wrapper for public server-side calls without cookie handling. */

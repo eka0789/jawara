@@ -12,7 +12,15 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#F8F7F4",
     theme_color: "#0B1F3A",
     lang: "id",
+    // Audit infra: Chrome menuntut icon ≥144px untuk installability —
+    // SVG "any" memenuhi syarat Chromium; sebelumnya hanya favicon 48px.
     icons: [
+      {
+        src: "/icon.svg",
+        sizes: "any",
+        type: "image/svg+xml",
+        purpose: "any",
+      },
       {
         src: "/favicon.ico",
         sizes: "48x48",

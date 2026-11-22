@@ -72,11 +72,23 @@ Monetisasi tidak mendahului proof-of-value. Fitur premium harus memberi manfaat 
 
 **Total: 125 test backend hijau (392 assertions, termasuk 42 test AI/semantic: kuota plan-aware, cross-tenant, rank gate, fail-closed, embeddings), 34 route frontend.**
 
+## Kelengkapan Fitur & Infrastruktur (2026-11-22, audit-FR round) — ✅ SELESAI
+
+- [x] **FR-5 inquiry publik**: form "Tanya Supplier" tanpa akun di detail produk (endpoint lama tak pernah dipanggil frontend)
+- [x] **FR-5 gambar & varian produk**: write API (max 6 gambar, whitelist AD-11, primary auto) + panel kelola di katalog + galeri di halaman publik
+- [x] **FR-7 lampiran chat**: tombol 📎 di composer (multipart) melengkapi endpoint unduh
+- [x] **FR-8 laporan**: `POST /reports` (guest boleh) + tombol 🚩 di detail produk & profil + tab "Laporan" di portal admin
+- [x] **Admin portal fix + featured UI**: query admin kini mengirim header organisasi (sebelumnya 400 pasti) + tab "Produk" dengan ⭐ Fiturkan 7 Hari
+- [x] **Bug latent ditemukan**: `withBasicAuth(key.':')` = ArgumentCountError saat runtime — XenditProvider diperbaiki + regresi test; MidtransProvider (Snap, sha512 webhook) ditambahkan di balik abstraksi yang sama
+- [x] **Infrastruktur**: mail onboarding/undangan → queued Mailable; CSP + headers di next.config; branded error pages 404/500/503; throttle per-credential login (5/menit/email); backup off-box otomatis via `BACKUP_REMOTE`; PWA icon SVG (installable Chromium); GDPR (ekspor JSON + hapus akun anonymize)
+- [x] **Search & realtime**: pipeline `jawara:search-index` (Meilisearch, scheduled 02:45, no-op aman) — ROADMAP item lama; realtime chat via laravel-echo + Reverb (`Broadcast::routes` + otorisasi channel peserta)
+- [x] **CI**: job Playwright E2E baru (backend serve + frontend start + chromium)
+- [x] **Kontrak API disinkronkan**: 13+ endpoint shipped didokumentasikan (reviews, follow, connections, referral, analytics, attachment, GDPR, dsb.) + deviasi signed verification dijelaskan
+
+**Total: 148 test backend hijau, lint 0 error, build produksi exit 0.** Item tersisa (butuh keputusan produk): Blog/CMS SEO, qualified-lead packaging, i18n multi-bahasa (deferred by design sejak brief).
+
 ## Roadmap lanjutan
 
-- Meilisearch indexing pipeline (sync job katalog → index)
-- Integrasi MidtransProvider + UI pembayaran hosted page
-- Qualified-lead packaging (RFQ match → lead terkualifikasi)
-- Blog/CMS SEO (Phase 10)
-- Playwright E2E di CI (butuh service container)
-- Semantic search via embeddings (upgrade Asisten JAWARA + pencarian katalog)
+- Blog/CMS SEO (Phase 10) — butuh keputusan strategi konten
+- Qualified-lead packaging (RFQ match → lead terkualifikasi) — butuh keputusan pricing
+- i18n multi-bahasa — deferred by design (brief "Out v1")

@@ -3,6 +3,7 @@
 namespace App\Domain\Identity\Actions;
 
 use App\Domain\Identity\RoleRank;
+use App\Mail\GenericNotificationMail;
 use App\Models\Organization;
 use App\Models\OrganizationInvitation;
 use App\Models\OrganizationMember;
@@ -41,9 +42,12 @@ class InviteMemberAction
             ],
         );
 
-        Mail::raw(
-            "Anda diundang bergabung ke {$organization->name} sebagai {$role->name}. Gunakan token: {$invitation->token}",
-            fn ($message) => $message->to($invitation->email)->subject('Undangan JAWARA'),
+        // Audit infra: queued Mailable (sebelumnya sync Mail::raw).
+        Mail::to($invitation->email)->send(
+            new GenericNotificationMail(
+                'Undangan JAWARA',
+                "Anda diundang bergabung ke {$organization->name} sebagai {$role->name}. Gunakan token: {$invitation->token}",
+            ),
         );
 
         return $invitation;

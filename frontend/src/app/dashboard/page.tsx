@@ -3,6 +3,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import {
   btnPrimary,
@@ -11,7 +12,7 @@ import {
   ErrorState,
   Loading,
 } from "@/components/ui";
-import { api, ApiError } from "@/lib/api";
+import { api, API_URL, ApiError } from "@/lib/api";
 import type { MeResponse } from "@/lib/types";
 
 // Audit: label peran dalam Bahasa Indonesia (sebelumnya enum mentah).
@@ -53,6 +54,20 @@ export default function DashboardPage() {
   const logout = useMutation({
     mutationFn: () => api.post("/auth/logout"),
     onSuccess: () => router.push("/"),
+  });
+
+  // GDPR: penghapusan akun (anonymize server-side) — irreversibel.
+  const [accountNotice, setAccountNotice] = useState<string | null>(null);
+  const deleteAccount = useMutation({
+    mutationFn: (password: string) => api.delete<{ message: string }>("/auth/me", undefined, { password }),
+    onSuccess: (res) => {
+      setAccountNotice(res.message);
+      setTimeout(() => router.push("/"), 1200);
+    },
+    onError: (err) =>
+      setAccountNotice(
+        err instanceof ApiError ? err.message : "Tidak dapat terhubung ke server.",
+      ),
   });
 
   const me = meQuery.data;
@@ -113,6 +128,45 @@ export default function DashboardPage() {
                     </button>
                   </div>
                 </div>
+              </div>
+
+              {/* GDPR: portabilitas + penghapusan data pribadi. */}
+              <div className="mt-4 rounded-xl border border-[#E5E2DC] bg-white p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold text-[#0B1F3A]">Data &amp; Akun Anda</p>
+                    <p className="mt-0.5 text-xs text-slate-600">
+                      Unduh salinan data pribadi, atau hapus akun secara permanen.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <a
+                      href={`${API_URL}/api/v1/auth/me/export`}
+                      className={btnSecondary}
+                      download
+                    >
+                      Unduh Data Saya
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!window.confirm("Hapus akun secara PERMANEN? Seluruh data pribadi Anda akan dianonimkan dan Anda keluar dari semua organisasi.")) return;
+                        const password = window.prompt("Konfirmasi password Anda untuk menghapus akun:");
+                        if (!password) return;
+                        deleteAccount.mutate(password);
+                      }}
+                      disabled={deleteAccount.isPending}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+                    >
+                      {deleteAccount.isPending ? "Memproses..." : "Hapus Akun"}
+                    </button>
+                  </div>
+                </div>
+                {accountNotice && (
+                  <p role="status" className="mt-3 rounded-lg bg-[#F1EFEA] px-3.5 py-2 text-sm font-medium text-[#0B1F3A]">
+                    {accountNotice}
+                  </p>
+                )}
               </div>
 
               {/* Tier 3: referral share card */}

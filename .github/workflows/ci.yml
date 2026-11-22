@@ -94,3 +94,102 @@ jobs:
         working-directory: frontend
         env:
           NEXT_PUBLIC_API_URL: https://api.jawara.biz.id
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: jawara_e2e
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: mbstring, pdo_mysql, zip, intl, bcmath
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install backend dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+        working-directory: backend
+
+      - name: Prepare backend environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          {
+            echo "DB_CONNECTION=mariadb"
+            echo "DB_HOST=127.0.0.1"
+            echo "DB_PORT=3306"
+            echo "DB_DATABASE=jawara_e2e"
+            echo "DB_USERNAME=root"
+            echo "DB_PASSWORD=root"
+            echo "MAIL_MAILER=log"
+            echo "QUEUE_CONNECTION=database"
+            echo "FRONTEND_URL=http://127.0.0.1:3000"
+            echo "SESSION_DRIVER=database"
+          } >> .env
+        working-directory: backend
+
+      - name: Migrate + seed
+        run: php artisan migrate --force --seed
+        working-directory: backend
+
+      - name: Start backend
+        run: |
+          php artisan serve --host=127.0.0.1 --port=8000 > backend-serve.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/api/v1/health > /dev/null && break
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:8000/api/v1/health > /dev/null || { cat backend-serve.log; exit 1; }
+        working-directory: backend
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Build frontend
+        run: npm run build
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:8000
+
+      - name: Start frontend
+        run: |
+          npm run start > frontend-start.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:3000 > /dev/null && break
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:3000 > /dev/null || { cat frontend-start.log; exit 1; }
+        working-directory: frontend
+
+      - name: Install Playwright chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: frontend
+
+      - name: Run E2E tests
+        run: npx playwright test
+        working-directory: frontend
+        env:
+          E2E_BASE_URL: http://127.0.0.1:3000

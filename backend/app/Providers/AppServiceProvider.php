@@ -7,6 +7,7 @@ use App\Domain\AI\Providers\GeminiProvider;
 use App\Domain\AI\Providers\NullAiProvider;
 use App\Domain\Billing\Contracts\PaymentProvider;
 use App\Domain\Billing\Providers\ManualPaymentProvider;
+use App\Domain\Billing\Providers\MidtransProvider;
 use App\Domain\Billing\Providers\XenditProvider;
 use App\Domain\Shared\Contracts\SearchService;
 use App\Domain\Shared\Search\DatabaseSearchService;
@@ -25,11 +26,14 @@ class AppServiceProvider extends ServiceProvider
     {
         // Payment provider abstraction (spec Phase 09). Swap to Midtrans/Xendit
         // implementation via config — no domain refactor (D-004).
-        // Tier 2: XenditProvider activates when PAYMENT_PROVIDER=xendit.
+        // Tier 2: XenditProvider activates when PAYMENT_PROVIDER=xendit;
+        // ROADMAP: MidtransProvider (Snap) activates when PAYMENT_PROVIDER=midtrans.
         $this->app->bind(PaymentProvider::class, function ($app) {
-            return env('PAYMENT_PROVIDER', 'manual') === 'xendit'
-                ? new XenditProvider
-                : new ManualPaymentProvider;
+            return match (env('PAYMENT_PROVIDER', 'manual')) {
+                'xendit' => new XenditProvider,
+                'midtrans' => new MidtransProvider,
+                default => new ManualPaymentProvider,
+            };
         });
 
         // AD-10 (H7 audit fix): search behind interface — swap to Meilisearch
@@ -58,7 +62,12 @@ class AppServiceProvider extends ServiceProvider
     {
         // NFR-9: rate limiting for authentication and public submission endpoints.
         RateLimiter::for('auth', function (Request $request) {
-            return Limit::perMinute(10)->by($request->ip());
+            return [
+                Limit::perMinute(10)->by($request->ip()),
+                // Audit infra: per-credential cap — credential stuffing dari
+                // banyak IP terhadap satu akun tetap terbatas.
+                Limit::perMinute(5)->by('auth-cred|'.mb_strtolower((string) $request->input('email', $request->ip()))),
+            ];
         });
 
         RateLimiter::for('webhook', function (Request $request) {

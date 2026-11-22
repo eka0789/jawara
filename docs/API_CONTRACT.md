@@ -17,12 +17,14 @@ Semua endpoint di bawah prefix `/api/v1`. Auth: Sanctum SPA cookie (CSRF via `/s
 
 | Method | Path | Auth | Keterangan |
 |---|---|---|---|
-| GET | /health | — | Health check (app, database, cache) |
-| POST | /auth/register | — | Daftar + kirim email verifikasi (throttle 10/menit) |
+| GET | /health | — | Health check (app, database, cache + queue counters) |
+| POST | /auth/register | — | Daftar + kirim email verifikasi (throttle 10/menit + 5/menit per email) |
 | POST | /auth/login | — | Login (throttle) |
 | POST | /auth/logout | ✓ | Hapus token sesi |
 | GET | /auth/me | ✓ | Profil + daftar organisasi aktif + peran |
-| POST | /auth/email/verify | — | Verifikasi { id, hash } |
+| GET | /email/verify/{id}/{hash} | — (signed web) | Verifikasi via tautan bertanda tangan → redirect SPA (bukan POST API) |
+| GET | /auth/me/export | ✓ | GDPR: ekspor JSON data pribadi |
+| DELETE | /auth/me | ✓ | GDPR: hapus akun — PII dianonimkan, `{ password }` wajib (irreversibel) |
 | POST | /auth/email/resend | ✓ | Kirim ulang verifikasi |
 | POST | /auth/password/forgot · /reset | — | Reset password |
 | GET/POST | /organizations | ✓ | Daftar organisasi saya / buat (creator = Owner) |
@@ -56,12 +58,15 @@ Semua endpoint di bawah prefix `/api/v1`. Auth: Sanctum SPA cookie (CSRF via `/s
 | GET/POST | /catalog/products | ✓+org | Kelola produk (draft/published/archived) |
 | PATCH | /catalog/products/{id} | ✓+org | Update produk |
 | POST | /catalog/products/{id}/archive | ✓+org | Arsipkan |
+| POST/DELETE | /catalog/products/{id}/images[/{imageId}] | ✓+org | Unggah (max 6, whitelist gambar AD-11) / hapus gambar |
+| POST/DELETE | /catalog/products/{id}/variants[/{variantId}] | ✓+org | Tambah / hapus varian |
 | POST/PATCH | /catalog/services[/{id}] | ✓+org | Kelola jasa |
-| GET | /catalog | ✓+org | Katalog organisasi |
+| GET | /catalog | ✓+org | Katalog organisasi (+ images & variants) |
 | GET | /products | — | Katalog publik + search + filter kategori |
-| GET | /products/{slug} | — | Detail produk (harga privat disembunyikan AD-3) |
+| GET | /products/{slug} | — | Detail produk (harga privat disembunyikan AD-3, + gambar/varian) |
 | GET | /storefront/{orgSlug} | — | Storefront organisasi |
-| POST | /inquiries | — | Inquiry produk/jasa (opsional login) |
+| POST | /inquiries | — | Inquiry produk/jasa (opsional login, form publik) |
+| POST | /reports | — | Laporkan produk/profil (guest boleh, throttle:api) |
 | GET | /product-categories | — | Kategori produk |
 
 ### E7 Messaging & Notifications
@@ -70,9 +75,15 @@ Semua endpoint di bawah prefix `/api/v1`. Auth: Sanctum SPA cookie (CSRF via `/s
 |---|---|---|---|
 | GET/POST | /conversations | ✓+org | Daftar/buat percakapan buyer↔supplier |
 | GET | /conversations/{id} · /{id}/messages | ✓+org | Detail & riwayat (participant-only) |
-| POST | /conversations/{id}/messages | ✓+org | Kirim pesan (+lampiran disk privat) |
+| POST | /conversations/{id}/messages | ✓+org | Kirim pesan (+lampiran disk privat, multipart) |
+| GET | /conversations/{id}/attachments/{attachmentId} | ✓+org | Unduh lampiran (peserta saja, AD-1) |
 | POST | /conversations/{id}/read | ✓+org | Tandai terbaca (clear notif) |
-| GET | /notifications · /notifications/unread-count | ✓ | Notifikasi user-level |
+| POST | /businesses/{slug}/follow · DELETE | ✓ | Follow/unfollow perusahaan (+notif produk baru) |
+| GET/POST/DELETE | /businesses/{slug}/reviews | ✓/— | Ulasan publik (1/user/bisnis) |
+| POST/GET | /businesses/{slug}/connections · /connections[/{id}/respond] | ✓+org | Handshake koneksi bisnis |
+| GET | /analytics/stats | ✓+org | Analitik organisasi (views/followers/RFQ) |
+| GET | /referrals/{code} | — | Resolusi kode referral |
+| GET/POST | /notifications · /notifications/unread-count | ✓ | Notifikasi user-level |
 | POST | /notifications/{id}/read · /read-all | ✓ | Tandai terbaca |
 
 ### E8 Admin & Moderation (platform.role gate)
@@ -83,8 +94,9 @@ Semua endpoint di bawah prefix `/api/v1`. Auth: Sanctum SPA cookie (CSRF via `/s
 | GET/POST | /admin/verifications[/{id}/review] | Antrean + review 5-status (anti self-approval) |
 | GET | /admin/verifications/{id}/document | Unduh dokumen privat (ter-audit) |
 | GET/POST | /admin/organizations[/{id}/status] | Suspensi/reinstatement |
-| GET/POST | /admin/reports[/{id}/resolve] | Laporan pengguna |
+| GET/POST | /admin/reports[/{id}/resolve] | Laporan pengguna (+tabel reports, create via POST /reports) |
 | GET | /admin/audit-logs · /admin/analytics | Jejak audit & KPI |
+| POST | /admin/products/{id}/feature | Featured listing `{ days }` (max 90, ter-audit) |
 
 ### E9 Billing & E10 Stats
 

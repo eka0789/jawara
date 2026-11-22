@@ -10,6 +10,7 @@ use App\Models\Service;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -23,7 +24,12 @@ class CatalogController extends Controller
     {
         $organization = $request->attributes->get('organization');
 
-        $products = Product::forOrganization($organization)->with('category:id,name,slug')->latest()->paginate(12);
+        // FR-5 gap closure: sertakan images & variants agar panel kelola
+        // katalog (UI) bisa mengelolanya tanpa endpoint tambahan.
+        $products = Product::forOrganization($organization)
+            ->with(['category:id,name,slug', 'images', 'variants'])
+            ->latest()
+            ->paginate(12);
         $services = Service::forOrganization($organization)->with('category:id,name,slug')->latest()->paginate(12);
 
         return response()->json(['data' => ['products' => $products->items(), 'services' => $services->items()], 'meta' => [
@@ -84,6 +90,94 @@ class CatalogController extends Controller
         $product->update(['status' => 'archived']);
 
         return response()->json(['data' => $product, 'message' => 'Produk diarsipkan.']);
+    }
+
+    /**
+     * FR-5 gap closure: supplier-side product image upload (model lama
+     * read-only). AD-11: whitelist gambar, cap ukuran, maks 6 gambar per
+     * produk; gambar pertama otomatis primary.
+     */
+    public function storeProductImage(Request $request, string $id): JsonResponse
+    {
+        $organization = $request->attributes->get('organization');
+
+        $product = Product::forOrganization($organization)->findOrFail($id);
+
+        $validated = $request->validate([
+            'image' => ['required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'], // AD-11
+        ]);
+
+        if ($product->images()->count() >= 6) {
+            throw ValidationException::withMessages([
+                'image' => ['Maksimal 6 gambar per produk.'],
+            ]);
+        }
+
+        $path = $validated['image']->store("products/{$organization->id}", 'public');
+
+        $isPrimary = $product->images()->count() === 0;
+
+        $image = $product->images()->create([
+            'path' => $path,
+            'sort_order' => (int) $product->images()->max('sort_order') + 1,
+            'is_primary' => $isPrimary,
+        ]);
+
+        return response()->json(['data' => $image, 'message' => 'Gambar produk diunggah.'], 201);
+    }
+
+    public function destroyProductImage(Request $request, string $id, string $imageId): JsonResponse
+    {
+        $organization = $request->attributes->get('organization');
+
+        $product = Product::forOrganization($organization)->findOrFail($id);
+        $image = $product->images()->findOrFail($imageId);
+
+        Storage::disk('public')->delete($image->path);
+        $image->delete();
+
+        // Promosikan gambar tersisa pertama sebagai primary.
+        if ($image->is_primary) {
+            $product->images()->first()?->update(['is_primary' => true]);
+        }
+
+        return response()->json(['message' => 'Gambar dihapus.']);
+    }
+
+    /**
+     * FR-5 gap closure: variant management (write side sebelumnya dormant).
+     */
+    public function storeProductVariant(Request $request, string $id): JsonResponse
+    {
+        $organization = $request->attributes->get('organization');
+
+        $product = Product::forOrganization($organization)->findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'sku' => ['nullable', 'string', 'max:80'],
+            'price_delta' => ['nullable', 'numeric', 'min:0'],
+            'stock_quantity' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        $variant = $product->variants()->create([
+            'name' => $validated['name'],
+            'sku' => $validated['sku'] ?? null,
+            'price_delta' => $validated['price_delta'] ?? 0,
+            'stock_quantity' => $validated['stock_quantity'] ?? null,
+        ]);
+
+        return response()->json(['data' => $variant, 'message' => 'Varian ditambahkan.'], 201);
+    }
+
+    public function destroyProductVariant(Request $request, string $id, string $variantId): JsonResponse
+    {
+        $organization = $request->attributes->get('organization');
+
+        $product = Product::forOrganization($organization)->findOrFail($id);
+        $product->variants()->findOrFail($variantId)->delete();
+
+        return response()->json(['message' => 'Varian dihapus.']);
     }
 
     public function storeService(Request $request): JsonResponse

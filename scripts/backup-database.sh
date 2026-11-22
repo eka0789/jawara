@@ -58,3 +58,11 @@ echo ">> Rotate: keep 7 daily + 4 weekly. Example cron:"
 echo "   15 2 * * * cd /var/www/jawara && ./scripts/backup-database.sh >> storage/logs/backup.log 2>&1"
 echo ">> Off-box copy (run after backup, from the VPS):"
 echo "   rsync -az ${FILE} backup-user@backup-host:/srv/jawara-backups/"
+
+# Audit infra: otomatisasi off-box — set BACKUP_REMOTE (user@host:/path) agar
+# dump langsung direplikasi ke host lain setiap backup berjalan.
+if [[ -n "${BACKUP_REMOTE:-}" ]]; then
+  echo ">> Replikasi off-box ke ${BACKUP_REMOTE}"
+  rsync -az "${FILE}" "${BACKUP_REMOTE}/" \
+    || echo ">> WARNING: replikasi off-box gagal — dump lokal tetap ada." >&2
+fi

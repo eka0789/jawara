@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\PublicCatalogController;
 use App\Http\Controllers\Api\V1\QuotationController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ReviewController;
 use App\Http\Controllers\Api\V1\RfqController;
 use App\Http\Controllers\Api\V1\StatsController;
@@ -51,6 +52,9 @@ Route::prefix('v1')->group(function () {
 
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
+        // GDPR: portabilitas + penghapusan akun (dengan konfirmasi password).
+        Route::get('/auth/me/export', [AuthController::class, 'exportData']);
+        Route::delete('/auth/me', [AuthController::class, 'destroyAccount']);
         Route::post('/auth/email/resend', [AuthController::class, 'resendVerification']);
 
         Route::get('/organizations', [OrganizationController::class, 'index']);
@@ -123,6 +127,11 @@ Route::prefix('v1')->group(function () {
             Route::post('/catalog/products', [CatalogController::class, 'storeProduct']);
             Route::patch('/catalog/products/{id}', [CatalogController::class, 'updateProduct']);
             Route::post('/catalog/products/{id}/archive', [CatalogController::class, 'archiveProduct']);
+            // FR-5 gap closure: supplier-side images & variants (write side).
+            Route::post('/catalog/products/{id}/images', [CatalogController::class, 'storeProductImage']);
+            Route::delete('/catalog/products/{id}/images/{imageId}', [CatalogController::class, 'destroyProductImage']);
+            Route::post('/catalog/products/{id}/variants', [CatalogController::class, 'storeProductVariant']);
+            Route::delete('/catalog/products/{id}/variants/{variantId}', [CatalogController::class, 'destroyProductVariant']);
             Route::post('/catalog/services', [CatalogController::class, 'storeService']);
             Route::patch('/catalog/services/{id}', [CatalogController::class, 'updateService']);
 
@@ -168,6 +177,9 @@ Route::prefix('v1')->group(function () {
     });
     Route::post('/inquiries', [PublicCatalogController::class, 'submitInquiry'])
         ->middleware('throttle:inquiry');
+
+    // FR-8 gap closure: report creation (guest diperbolehkan, throttle:api).
+    Route::post('/reports', [ReportController::class, 'store'])->middleware('throttle:api');
     Route::get('/product-categories', function () {
         return response()->json(['data' => ProductCategory::orderBy('name')->get(['id', 'name', 'slug'])]);
     });

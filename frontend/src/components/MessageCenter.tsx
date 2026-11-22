@@ -2,8 +2,9 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { API_URL, api, ApiError } from "@/lib/api";
+import { getEcho } from "@/lib/echo";
 import { formatDateTime } from "@/lib/format";
 import {
   Alert,
@@ -41,6 +42,7 @@ export function MessageCenter({
 }) {
   const queryClient = useQueryClient();
   const [body, setBody] = useState("");
+  const [attachment, setAttachment] = useState<File | null>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
   const conversations = useQuery({
@@ -62,14 +64,40 @@ export function MessageCenter({
   });
 
   const send = useMutation({
-    mutationFn: (payload: { body: string }) =>
-      api.post<{ message: string }>(
+    // FR-7 gap closure: dukung lampiran (multipart) — backend sudah terima
+    // `attachment` sejak awal, UI-nya yang tidak pernah ada.
+    mutationFn: (payload: { body: string; attachment?: File | null }) => {
+      if (payload.attachment) {
+        const formData = new FormData();
+        formData.append("body", payload.body);
+        formData.append("attachment", payload.attachment);
+
+        return fetch(`${API_URL}/api/v1/conversations/${conversationId}/messages`, {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "X-Organization-Id": orgId,
+          },
+          body: formData,
+        }).then(async (res) => {
+          const data = await res.json().catch(() => null);
+          if (!res.ok) {
+            throw new ApiError(res.status, data?.message ?? "Gagal mengirim pesan.", data?.errors);
+          }
+          return data as { message: string };
+        });
+      }
+
+      return api.post<{ message: string }>(
         `/conversations/${conversationId}/messages`,
-        payload,
+        { body: payload.body },
         orgId
-      ),
+      );
+    },
     onSuccess: () => {
       setBody("");
+      setAttachment(null);
       queryClient.invalidateQueries({ queryKey: ["messages", conversationId, orgId] });
       queryClient.invalidateQueries({ queryKey: ["conversations", orgId] });
     },
@@ -82,6 +110,31 @@ export function MessageCenter({
       queryClient.invalidateQueries({ queryKey: ["conversations", orgId] }),
     onError: (err) => handleError(err, setMessage),
   });
+
+  // Tier 4 realtime: pesan masuk tampil seketika via Reverb private channel.
+  // Degrade senyap ke fetch manual bila websocket tidak dikonfigurasi.
+  const threadRef = useRef(conversationId);
+  useEffect(() => {
+    threadRef.current = conversationId;
+  }, [conversationId]);
+  useEffect(() => {
+    const echo = getEcho();
+    if (!echo || !conversationId) return;
+
+    const channel = echo.private(`conversation.${conversationId}`).listen(
+      "MessageSent",
+      () => {
+        queryClient.invalidateQueries({
+          queryKey: ["messages", threadRef.current, orgId],
+        });
+        queryClient.invalidateQueries({ queryKey: ["conversations", orgId] });
+      },
+    );
+
+    return () => {
+      echo.leave(`conversation.${conversationId}`);
+    };
+  }, [conversationId, orgId, queryClient]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
@@ -167,22 +220,50 @@ export function MessageCenter({
             onSubmit={(e) => {
               e.preventDefault();
               if (body.trim()) {
-                send.mutate({ body });
+                send.mutate({ body, attachment });
                 markRead.mutate();
               }
             }}
-            className="flex flex-col gap-2.5 border-t border-[#E5E2DC] bg-white p-4 sm:flex-row"
+            className="flex flex-col gap-2.5 border-t border-[#E5E2DC] bg-white p-4 sm:flex-row sm:items-center"
           >
-            <label htmlFor="chat-body" className="sr-only">
-              Tulis pesan
-            </label>
-            <input
-              id="chat-body"
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder="Tulis pesan untuk mitra bisnis Anda..."
-              className="min-h-[44px] flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#B45309]/25"
-            />
+            <div className="flex flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+              <label htmlFor="chat-body" className="sr-only">
+                Tulis pesan
+              </label>
+              <input
+                id="chat-body"
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                placeholder="Tulis pesan untuk mitra bisnis Anda..."
+                className="min-h-[44px] flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#B45309]/25"
+              />
+              <label
+                htmlFor="chat-attachment"
+                className="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-[#F8F7F4]"
+              >
+                📎 Lampir
+              </label>
+              <input
+                id="chat-attachment"
+                type="file"
+                className="sr-only"
+                accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx"
+                onChange={(e) => setAttachment(e.target.files?.[0] ?? null)}
+              />
+            </div>
+            {attachment && (
+              <p className="max-w-full truncate rounded-lg bg-[#F1EFEA] px-3 py-1.5 text-xs font-semibold text-[#0B1F3A]">
+                {attachment.name} ({Math.round(attachment.size / 1024)} KB){" "}
+                <button
+                  type="button"
+                  onClick={() => setAttachment(null)}
+                  className="font-bold text-red-700 hover:underline"
+                  aria-label={`Hapus lampiran ${attachment.name}`}
+                >
+                  ×
+                </button>
+              </p>
+            )}
             <button
               type="submit"
               disabled={send.isPending || !body.trim()}

@@ -13,3 +13,6 @@ Schedule::command('jawara:send-onboarding-emails')->dailyAt('07:00');
 
 // Tier 5: semantic search index refresh. No-ops when AI is not configured.
 Schedule::command('jawara:ai-index-embeddings')->dailyAt('02:30');
+
+// ROADMAP: Meilisearch indexing pipeline. No-ops when Meilisearch unset.
+Schedule::command('jawara:search-index')->dailyAt('02:45');

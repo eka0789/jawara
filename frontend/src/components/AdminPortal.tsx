@@ -27,13 +27,38 @@ interface Verification {
   submitter?: { id: string; name: string; email: string } | null;
 }
 
+interface AdminReport {
+  id: string;
+  subject_type: string;
+  subject_id: string;
+  reason: string;
+  description: string | null;
+  status: string;
+  created_at: string;
+}
+
+interface AdminProduct {
+  id: string;
+  name: string;
+  slug: string;
+  price: string | null;
+  price_visibility: string;
+  currency: string;
+  featured: boolean;
+  category: string | null;
+  organization: { name: string; slug: string } | null;
+}
+
 // Platform moderation portal (FR-8, spec Phase 08). Access gated by
 // platform.role middleware server-side; UI hides non-staff via /auth/me.
 export function AdminPortal() {
   const queryClient = useQueryClient();
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
-  const [tab, setTab] = useState<"verifications" | "organizations" | "audit">("verifications");
+  const [tab, setTab] = useState<
+    "verifications" | "organizations" | "reports" | "products" | "audit"
+  >("verifications");
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [productSearch, setProductSearch] = useState("");
 
   const me = useQuery({
     queryKey: ["me-admin"],
@@ -45,30 +70,58 @@ export function AdminPortal() {
       ).data,
   });
 
+  // Audit fix: SEMUA endpoint admin membutuhkan konteks organisasi platform
+  // (header X-Organization-Id via org.member) — query sebelumnya tidak
+  // mengirim header dan selalu 400.
+  const orgId = me.data ? orgIdOf(me.data) : undefined;
+
   const overview = useQuery({
-    queryKey: ["admin-overview"],
+    queryKey: ["admin-overview", orgId],
     queryFn: async () =>
-      (await api.get<{ data: Record<string, number> }>("/admin/overview")).data,
+      (await api.get<{ data: Record<string, number> }>("/admin/overview", orgId)).data,
+    enabled: !!orgId,
   });
 
   const verifications = useQuery({
-    queryKey: ["admin-verifications"],
+    queryKey: ["admin-verifications", orgId],
     queryFn: async () =>
       (
         await api.get<{ data: Verification[] }>(
-          "/admin/verifications?status=pending"
+          "/admin/verifications?status=pending",
+          orgId
         )
       ).data,
+    enabled: !!orgId,
+  });
+
+  const reports = useQuery({
+    queryKey: ["admin-reports", orgId],
+    queryFn: async () =>
+      (await api.get<{ data: AdminReport[] }>("/admin/reports", orgId)).data,
+    enabled: !!orgId && tab === "reports",
+  });
+
+  const publicProducts = useQuery({
+    queryKey: ["admin-products", orgId, productSearch],
+    queryFn: async () =>
+      (
+        await api.get<{ data: AdminProduct[] }>(
+          `/products?per_page=8${productSearch ? `&q=${encodeURIComponent(productSearch)}` : ""}`,
+          orgId
+        )
+      ).data,
+    enabled: !!orgId && tab === "products",
   });
 
   const audit = useQuery({
-    queryKey: ["admin-audit"],
+    queryKey: ["admin-audit", orgId],
     queryFn: async () =>
       (
         await api.get<{
           data: { id: string; action: string; created_at: string; actor?: { name: string } }[];
-        }>("/admin/audit-logs")
+        }>("/admin/audit-logs", orgId)
       ).data,
+    enabled: !!orgId,
   });
 
   const review = useMutation({
@@ -84,13 +137,36 @@ export function AdminPortal() {
       api.post<{ message: string }>(
         `/admin/verifications/${id}/review`,
         { action, notes },
-        orgIdOf(me.data)
+        orgId
       ),
     onSuccess: (res) => {
       setMessage({ kind: "ok", text: res.message });
-      queryClient.invalidateQueries({ queryKey: ["admin-verifications"] });
-      queryClient.invalidateQueries({ queryKey: ["admin-overview"] });
-      queryClient.invalidateQueries({ queryKey: ["admin-audit"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-verifications", orgId] });
+      queryClient.invalidateQueries({ queryKey: ["admin-overview", orgId] });
+      queryClient.invalidateQueries({ queryKey: ["admin-audit", orgId] });
+    },
+    onError: (err) => handleError(err, setMessage),
+  });
+
+  // FR-8 gap closure: resolve laporan dari portal admin.
+  const resolveReport = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: string }) =>
+      api.post<{ message: string }>(`/admin/reports/${id}/resolve`, { status }, orgId),
+    onSuccess: (res) => {
+      setMessage({ kind: "ok", text: res.message });
+      queryClient.invalidateQueries({ queryKey: ["admin-reports", orgId] });
+      queryClient.invalidateQueries({ queryKey: ["admin-audit", orgId] });
+    },
+    onError: (err) => handleError(err, setMessage),
+  });
+
+  // Revenue stream #2: fiturkan produk (featured listing).
+  const featureProduct = useMutation({
+    mutationFn: ({ id, days }: { id: string; days: number }) =>
+      api.post<{ message: string }>(`/admin/products/${id}/feature`, { days }, orgId),
+    onSuccess: (res) => {
+      setMessage({ kind: "ok", text: res.message });
+      queryClient.invalidateQueries({ queryKey: ["admin-products", orgId] });
     },
     onError: (err) => handleError(err, setMessage),
   });
@@ -178,6 +254,8 @@ export function AdminPortal() {
           [
             { id: "verifications", label: "Antrean Verifikasi" },
             { id: "organizations", label: "Organisasi" },
+            { id: "reports", label: "Laporan" },
+            { id: "products", label: "Produk" },
             { id: "audit", label: "Audit Log" },
           ] as const
         ).map((t) => (
@@ -326,8 +404,158 @@ export function AdminPortal() {
         </div>
       )}
 
-      {tab === "organizations" && (
-        <OrgAdminPanel platformOrgId={orgIdOf(me.data)} />
+      {tab === "organizations" && orgId && (
+        <OrgAdminPanel platformOrgId={orgId} />
+      )}
+
+      {/* FR-8 gap closure: antrean laporan pengguna. */}
+      {tab === "reports" && (
+        <div className="mt-5 space-y-3">
+          {reports.isLoading ? (
+            <Loading label="Memuat laporan..." />
+          ) : reports.isError ? (
+            <ErrorState
+              title="Gagal memuat laporan"
+              onRetry={() => reports.refetch()}
+            />
+          ) : (reports.data?.length ?? 0) === 0 ? (
+            <EmptyState
+              title="Tidak ada laporan"
+              body="Laporan pengguna tentang produk atau profil bisnis akan tampil di sini."
+            />
+          ) : (
+            reports.data!.map((r) => (
+              <div
+                key={r.id}
+                className="rounded-xl border border-[#E5E2DC] bg-white p-5"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold text-[#0B1F3A]">
+                      {r.subject_type === "product" ? "Produk" : "Profil Bisnis"}{" "}
+                      <span className="font-mono text-xs font-medium text-slate-500">
+                        {r.subject_id.slice(0, 8)}…
+                      </span>
+                    </p>
+                    <p className="mt-1 text-xs font-medium text-slate-600">
+                      Alasan: <span className="font-semibold uppercase">{r.reason}</span>
+                      {r.description && <> · {r.description}</>} ·{" "}
+                      {formatDateTime(r.created_at)}
+                    </p>
+                  </div>
+                  <StatusBadge status={r.status} />
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#F1EFEA] pt-3">
+                  {r.status !== "resolved" && (
+                    <button
+                      type="button"
+                      disabled={resolveReport.isPending}
+                      onClick={() => resolveReport.mutate({ id: r.id, status: "resolved" })}
+                      className="inline-flex min-h-[36px] items-center rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
+                    >
+                      Selesaikan
+                    </button>
+                  )}
+                  {r.status === "open" && (
+                    <button
+                      type="button"
+                      disabled={resolveReport.isPending}
+                      onClick={() => resolveReport.mutate({ id: r.id, status: "reviewing" })}
+                      className="inline-flex min-h-[36px] items-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                    >
+                      Mulai Review
+                    </button>
+                  )}
+                  {r.status !== "dismissed" && (
+                    <button
+                      type="button"
+                      disabled={resolveReport.isPending}
+                      onClick={() => resolveReport.mutate({ id: r.id, status: "dismissed" })}
+                      className="inline-flex min-h-[36px] items-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                    >
+                      Abaikan
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {/* Revenue stream #2: featured listing dari sisi admin (search katalog publik). */}
+      {tab === "products" && (
+        <div className="mt-5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label htmlFor="admin-product-search" className="sr-only">
+              Cari produk
+            </label>
+            <input
+              id="admin-product-search"
+              value={productSearch}
+              onChange={(e) => setProductSearch(e.target.value)}
+              placeholder="Cari produk untuk ditampilkan di beranda..."
+              className="min-h-[44px] max-w-sm flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500"
+            />
+          </div>
+          <div className="mt-3 overflow-x-auto rounded-xl border border-[#E5E2DC] bg-white">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead>
+                <tr className="border-b border-[#E5E2DC] bg-[#F8F7F4] text-left text-xs font-semibold text-slate-600">
+                  <th className="px-4 py-3">Produk</th>
+                  <th className="px-4 py-3">Supplier</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F1EFEA]">
+                {publicProducts.data?.map((p) => (
+                  <tr key={p.id} className="transition hover:bg-[#F8F7F4]/60">
+                    <td className="px-4 py-3.5">
+                      <Link
+                        href={`/products/${p.slug}`}
+                        className="font-semibold text-[#0B1F3A] hover:text-[#B45309]"
+                      >
+                        {p.name}
+                      </Link>
+                      <p className="text-xs text-slate-500">{p.category ?? "-"}</p>
+                    </td>
+                    <td className="px-4 py-3.5 text-slate-600">
+                      {p.organization?.name ?? "-"}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      {p.featured ? (
+                        <span className="rounded-md bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-700/20">
+                          ⭐ Featured
+                        </span>
+                      ) : (
+                        <span className="text-xs text-slate-500">Reguler</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3.5 text-right">
+                      <button
+                        type="button"
+                        disabled={featureProduct.isPending}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              `Tampilkan "${p.name}" sebagai produk unggulan selama 7 hari? Aksi tercatat dalam audit log.`
+                            )
+                          ) {
+                            featureProduct.mutate({ id: p.id, days: 7 });
+                          }
+                        }}
+                        className="inline-flex min-h-[36px] items-center rounded-lg border border-amber-400 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 disabled:opacity-50"
+                      >
+                        ⭐ Fiturkan 7 Hari
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
 
       {tab === "audit" && (

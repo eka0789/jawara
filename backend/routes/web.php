@@ -1,11 +1,25 @@
 <?php
 
+use App\Models\ConversationParticipant;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return response()->json(['name' => 'JAWARA API', 'status' => 'ok']);
+});
+
+// Tier 4 realtime: private channel auth untuk Echo/Reverb (frontend SPA).
+// Sanctum cookie session — hanya peserta channel yang terotorisasi (AD-7).
+Broadcast::routes();
+
+// Otorisasi channel privat percakapan: hanya peserta percakapan.
+Broadcast::channel('conversation.{conversationId}', function (User $user, string $conversationId) {
+    return ConversationParticipant::query()
+        ->where('conversation_id', $conversationId)
+        ->where('user_id', $user->id)
+        ->exists();
 });
 
 // M11: signed email verification (Laravel standard). The MustVerifyEmail

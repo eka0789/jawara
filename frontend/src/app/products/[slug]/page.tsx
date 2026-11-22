@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
-import { fetchPublic } from "@/lib/api";
+import { ProductInquiryForm } from "@/components/public/ProductInquiryForm";
+import { ReportDialog } from "@/components/public/ReportDialog";
+import { API_URL, fetchPublic } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
 
 // SEO page with dynamic detail fetch: blocking render per Next 16 [block] option.
@@ -22,6 +24,7 @@ interface ProductDetail {
   category: string | null;
   organization: { name: string; slug: string } | null;
   variants?: { id: string; name: string; sku: string | null; price: string | null }[];
+  images?: { path: string; is_primary: boolean }[];
 }
 
 async function getProduct(slug: string): Promise<ProductDetail | null> {
@@ -87,6 +90,25 @@ async function Content({ slug }: { slug: string }) {
 
       <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-6">
+          {/* FR-5 gap closure: galeri gambar produk (primary dulu). */}
+          {(product.images?.length ?? 0) > 0 && (
+            <div className="rounded-2xl border border-[#E5E2DC] bg-white p-4 sm:p-5">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {[...product.images!]
+                  .sort((a, b) => Number(b.is_primary) - Number(a.is_primary))
+                  .map((img, i) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={img.path}
+                      src={`${API_URL}/storage/${img.path}`}
+                      alt={`Gambar ${i + 1} produk ${product.name}`}
+                      className="aspect-square w-full rounded-xl border border-[#E5E2DC] object-cover"
+                    />
+                  ))}
+              </div>
+            </div>
+          )}
+
           <div className="jawara-card rounded-2xl p-6 sm:p-8">
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600">
               Deskripsi Produk
@@ -100,6 +122,13 @@ async function Content({ slug }: { slug: string }) {
                 Belum ada deskripsi tambahan untuk produk ini.
               </p>
             )}
+            <div className="mt-4 border-t border-[#F1EFEA] pt-3">
+              <ReportDialog
+                subjectType="product"
+                subjectId={product.id}
+                subjectLabel={product.name}
+              />
+            </div>
           </div>
 
           {(product.variants?.length ?? 0) > 0 && (
@@ -191,6 +220,9 @@ async function Content({ slug }: { slug: string }) {
               </div>
             )}
           </div>
+
+          {/* FR-5 gap closure: jalur inquiry publik kini terhubung. */}
+          <ProductInquiryForm productId={product.id} productName={product.name} />
         </aside>
       </div>
     </main>

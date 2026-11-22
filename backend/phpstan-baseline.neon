@@ -357,6 +357,24 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\SubscriptionInvoice\:\:\$amount\.$#'
 			identifier: property.notFound
+			count: 2
+			path: app/Domain/Billing/Providers/MidtransProvider.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SubscriptionInvoice\:\:\$number\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Domain/Billing/Providers/MidtransProvider.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SubscriptionInvoice\:\:\$subscription\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Billing/Providers/MidtransProvider.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SubscriptionInvoice\:\:\$amount\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Domain/Billing/Providers/XenditProvider.php
 
@@ -375,12 +393,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\SubscriptionInvoice\:\:\$subscription\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Domain/Billing/Providers/XenditProvider.php
-
-		-
-			message: '#^Static method Illuminate\\Support\\Facades\\Http\:\:withBasicAuth\(\) invoked with 1 parameter, 2 required\.$#'
-			identifier: arguments.count
 			count: 1
 			path: app/Domain/Billing/Providers/XenditProvider.php
 
@@ -1045,6 +1057,18 @@ parameters:
 			path: app/Domain/Shared/Search/MeilisearchSearchService.php
 
 		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\BusinessProfile\>\:\:published\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/Shared/Search/SyncMeilisearchAction.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Product\>\:\:published\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/Shared/Search/SyncMeilisearchAction.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\Message\:\:\$body\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1221,6 +1245,36 @@ parameters:
 		-
 			message: '#^Call to an undefined method Illuminate\\Contracts\\Auth\\Guard\:\:logout\(\)\.$#'
 			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Api/V1/AuthController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AuditLog\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/AuthController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Notification\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: app/Http/Controllers/Api/V1/AuthController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationInvitation\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/AuthController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/AuthController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\ProductInquiry\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
 			count: 1
 			path: app/Http/Controllers/Api/V1/AuthController.php
 
@@ -1413,7 +1467,7 @@ parameters:
 		-
 			message: '#^Call to an undefined static method App\\Models\\Product\:\:forOrganization\(\)\.$#'
 			identifier: staticMethod.notFound
-			count: 3
+			count: 7
 			path: app/Http/Controllers/Api/V1/CatalogController.php
 
 		-
@@ -1841,6 +1895,24 @@ parameters:
 			identifier: staticMethod.notFound
 			count: 3
 			path: app/Http/Controllers/Api/V1/QuotationController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\BusinessProfile\>\:\:published\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/ReportController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Product\>\:\:published\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/ReportController.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Report\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/ReportController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\BusinessProfile\:\:\$organization_id\.$#'
@@ -2301,7 +2373,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 11
+			count: 18
 			path: tests/Feature/Api/V1/CatalogApiTest.php
 
 		-
@@ -2313,7 +2385,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Organization\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Organization\>\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 4
 			path: tests/Feature/Api/V1/CatalogApiTest.php
 
 		-
@@ -2325,25 +2397,43 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 2
 			path: tests/Feature/Api/V1/CatalogApiTest.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 19
+			path: tests/Feature/Api/V1/CatalogApiTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:assertExists\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Feature/Api/V1/CatalogApiTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:assertMissing\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Feature/Api/V1/CatalogApiTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:images\(\)\.$#'
+			identifier: method.notFound
+			count: 1
 			path: tests/Feature/Api/V1/CatalogApiTest.php
 
 		-
 			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:create\(\)\.$#'
 			identifier: staticMethod.notFound
-			count: 2
+			count: 3
 			path: tests/Feature/Api/V1/CatalogApiTest.php
 
 		-
 			message: '#^Call to an undefined static method App\\Models\\Role\:\:where\(\)\.$#'
 			identifier: staticMethod.notFound
-			count: 2
+			count: 3
 			path: tests/Feature/Api/V1/CatalogApiTest.php
 
 		-
@@ -2729,3 +2819,51 @@ parameters:
 			identifier: argument.unresolvableType
 			count: 2
 			path: tests/Feature/Database/MultiTenancyTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Organization\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Domain/Billing/MidtransProviderTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Plan\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Domain/Billing/MidtransProviderTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Subscription\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Domain/Billing/MidtransProviderTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\SubscriptionInvoice\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Domain/Billing/MidtransProviderTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Organization\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Feature/Domain/Billing/XenditProviderTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Plan\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: tests/Feature/Domain/Billing/XenditProviderTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Subscription\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: tests/Feature/Domain/Billing/XenditProviderTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\SubscriptionInvoice\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: tests/Feature/Domain/Billing/XenditProviderTest.php

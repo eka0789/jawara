@@ -3,12 +3,25 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { Suspense, useState } from "react";
 import { Alert, btnPrimary, inputClass } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 
+// useSearchParams() wajib di dalam <Suspense> agar prerender produksi lolos.
 export default function RegisterPage() {
+  return (
+    <main
+      id="main-content"
+      className="flex flex-1 items-center justify-center bg-[#F8F7F4] px-4 py-10 sm:px-6 sm:py-16"
+    >
+      <Suspense fallback={<div className="w-full max-w-md text-sm text-slate-500">Memuat...</div>}>
+        <RegisterForm />
+      </Suspense>
+    </main>
+  );
+}
+
+function RegisterForm() {
   const searchParams = useSearchParams();
   // Tier 3: referral attribution — /join/[code] lands here with ?ref=CODE.
   const referralCode = searchParams.get("ref");
@@ -56,11 +69,6 @@ export default function RegisterPage() {
 
   return (
     <>
-      <SiteHeader />
-      <main
-        id="main-content"
-        className="flex flex-1 items-center justify-center bg-[#F8F7F4] px-4 py-10 sm:px-6 sm:py-16"
-      >
         {success ? (
           <div className="jawara-card w-full max-w-md rounded-2xl border-emerald-200 p-8 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-xl font-bold text-emerald-800 ring-1 ring-inset ring-emerald-700/20">
@@ -247,8 +255,6 @@ export default function RegisterPage() {
             </div>
           </div>
         )}
-      </main>
-      <SiteFooter />
     </>
   );
 }

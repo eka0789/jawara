@@ -3,12 +3,26 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { Suspense, useState } from "react";
 import { Alert, btnPrimary, inputClass } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 
+// useSearchParams() wajib berada di dalam <Suspense> agar halaman bisa
+// di-prerender produksi (Next.js). Shell di luar, form di dalam.
 export default function LoginPage() {
+  return (
+    <main
+      id="main-content"
+      className="flex flex-1 items-center justify-center bg-[#F8F7F4] px-4 py-10 sm:px-6 sm:py-16"
+    >
+      <Suspense fallback={<div className="w-full max-w-md text-sm text-slate-500">Memuat...</div>}>
+        <LoginForm />
+      </Suspense>
+    </main>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   // Reset password sukses diarahkan ke sini dengan ?reset=ok — tampilkan
@@ -47,13 +61,7 @@ export default function LoginPage() {
   }
 
   return (
-    <>
-      <SiteHeader />
-      <main
-        id="main-content"
-        className="flex flex-1 items-center justify-center bg-[#F8F7F4] px-4 py-10 sm:px-6 sm:py-16"
-      >
-        <div className="jawara-card grid w-full max-w-4xl overflow-hidden rounded-2xl lg:grid-cols-[0.95fr_1.15fr]">
+    <div className="jawara-card grid w-full max-w-4xl overflow-hidden rounded-2xl lg:grid-cols-[0.95fr_1.15fr]">
           {/* Atmospheric brand context panel */}
           <div className="jawara-hero-surface flex flex-col justify-between p-7 text-white sm:p-9">
             <div>
@@ -184,9 +192,6 @@ export default function LoginPage() {
               </button>
             </form>
           </div>
-        </div>
-      </main>
-      <SiteFooter />
-    </>
+    </div>
   );
 }

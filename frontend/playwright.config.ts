@@ -6,6 +6,9 @@ export default defineConfig({
   testDir: "./e2e",
   timeout: 30000,
   retries: 1,
+  // Dev/CI backend memakai `artisan serve` single-threaded — request
+  // terserialisasi dan alur CSRF-retry bisa memakan >5s; beri kelonggaran.
+  expect: { timeout: 15000 },
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
     trace: "on-first-retry",

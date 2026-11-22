@@ -13,7 +13,7 @@ import {
   StatusBadge,
   textareaClass,
 } from "@/components/ui";
-import { API_URL, api, ApiError } from "@/lib/api";
+import { API_URL, api, ApiError, xsrfHeaders } from "@/lib/api";
 
 interface Profile {
   id: string | null;
@@ -115,7 +115,11 @@ export function ProfileManager({ orgId }: { orgId: string }) {
         {
           method: "POST",
           credentials: "include",
-          headers: { Accept: "application/json", "X-Organization-Id": orgId },
+          headers: {
+            Accept: "application/json",
+            "X-Organization-Id": orgId,
+            ...(await xsrfHeaders()),
+          },
           body: formData,
         }
       );

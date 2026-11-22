@@ -156,7 +156,7 @@ jobs:
 
       - name: Start backend
         run: |
-          php artisan serve --host=127.0.0.1 --port=8000 > backend-serve.log 2>&1 &
+          PHP_CLI_SERVER_WORKERS=4 php artisan serve --host=127.0.0.1 --port=8000 > backend-serve.log 2>&1 &
           for i in $(seq 1 30); do
             curl -sf http://127.0.0.1:8000/api/v1/health > /dev/null && break
             sleep 2
@@ -174,9 +174,11 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: http://127.0.0.1:8000
 
-      - name: Start frontend
+      - name: Start frontend (standalone — next start is incompatible with output: standalone)
         run: |
-          npm run start > frontend-start.log 2>&1 &
+          cp -r public .next/standalone/public
+          cp -r .next/static .next/standalone/.next/static
+          PORT=3000 HOSTNAME=127.0.0.1 node .next/standalone/server.js > frontend-start.log 2>&1 &
           for i in $(seq 1 30); do
             curl -sf http://127.0.0.1:3000 > /dev/null && break
             sleep 2
@@ -193,3 +195,14 @@ jobs:
         working-directory: frontend
         env:
           E2E_BASE_URL: http://127.0.0.1:3000
+
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            frontend/test-results/
+            frontend/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -11,13 +11,15 @@ test.describe("public discovery", () => {
   test("homepage renders hero and CTAs", async ({ page }) => {
     await page.goto(FRONTEND);
     await expect(page.getByRole("heading", { name: /Connecting Businesses/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Jelajahi Direktori/ })).toBeVisible();
+    // Copy hero pasca-redesign premium (spek lama: "Jelajahi Direktori").
+    await expect(page.getByRole("link", { name: "Telusuri Katalog Produk" })).toBeVisible();
   });
 
   test("directory page renders with search form", async ({ page }) => {
     await page.goto(`${FRONTEND}/directory`);
     await expect(page.getByRole("heading", { name: "Direktori Bisnis" })).toBeVisible();
-    await expect(page.getByPlaceholder(/Cari perusahaan/)).toBeVisible();
+    // Accessible name dari label (placeholder-nya "Cari nama perusahaan, ...").
+    await expect(page.getByRole("searchbox", { name: "Cari perusahaan atau produk" })).toBeVisible();
   });
 
   test("products catalog renders", async ({ page }) => {
@@ -40,14 +42,16 @@ test.describe("auth flows", () => {
     await page.getByLabel("Nama lengkap").fill(`E2E User ${unique}`);
     await page.getByLabel("Email").fill(`e2e-${unique}@example.test`);
     await page.getByLabel("Password", { exact: true }).fill("QaE2E123!");
-    await page.getByRole("button", { name: "Daftar", exact: true }).click();
+    // Copy tombol aktual: "Buat Akun" (spek lama: "Daftar").
+    await page.getByRole("button", { name: "Buat Akun", exact: true }).click();
     await expect(page.getByText("Registrasi berhasil")).toBeVisible();
   });
 
   test("forgot password page sends reset link message", async ({ page }) => {
     await page.goto(`${FRONTEND}/forgot-password`);
     await page.getByLabel("Email").fill("nobody@example.test");
-    await page.getByRole("button", { name: /Kirim tautan reset/ }).click();
+    // Copy tombol aktual: "Kirim Tautan Reset" (kapital T/R).
+    await page.getByRole("button", { name: /Kirim Tautan Reset/ }).click();
     await expect(page.getByText(/Periksa email Anda/)).toBeVisible();
   });
 

@@ -184,6 +184,13 @@ export function AdminPortal() {
   }
 
   if (me.isError) {
+    // Gate: /admin adalah area staf — guest (401) sama artinya ditolak,
+    // bukan error infrastruktur (audit e2e: gate test gagal karena
+    // guest mendapat ErrorState "Gagal memuat" alih-alih penolakan).
+    if (me.error instanceof ApiError && me.error.status === 401) {
+      return <AdminDenied />;
+    }
+
     return (
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
         <ErrorState
@@ -195,19 +202,7 @@ export function AdminPortal() {
   }
 
   if (!isStaff) {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
-        <div className="rounded-2xl border border-[#E5E2DC] bg-white p-10">
-          <h1 className="text-xl font-bold text-[#0B1F3A]">Akses ditolak</h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Portal ini khusus moderator dan administrator platform JAWARA.
-          </p>
-          <Link href="/dashboard" className={`${btnSecondary} mt-5`}>
-            Kembali ke Dashboard
-          </Link>
-        </div>
-      </div>
-    );
+    return <AdminDenied />;
   }
 
   return (
@@ -728,6 +723,22 @@ function orgIdOf(
     (o) => o.role === "super-admin" || o.role === "moderator"
   );
   return platform?.id ?? me?.organizations[0]?.id ?? "";
+}
+
+function AdminDenied() {
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
+      <div className="rounded-2xl border border-[#E5E2DC] bg-white p-10">
+        <h1 className="text-xl font-bold text-[#0B1F3A]">Akses ditolak</h1>
+        <p className="mt-2 text-sm text-slate-600">
+          Portal ini khusus moderator dan administrator platform JAWARA.
+        </p>
+        <Link href="/dashboard" className={`${btnSecondary} mt-5`}>
+          Kembali ke Dashboard
+        </Link>
+      </div>
+    </div>
+  );
 }
 
 function handleError(

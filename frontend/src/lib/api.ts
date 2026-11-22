@@ -27,14 +27,25 @@ function readXsrfCookie(): string | null {
   return raw ? decodeURIComponent(raw) : null;
 }
 
-async function ensureCsrfCookie(): Promise<void> {
-  if (typeof document === "undefined" || readXsrfCookie()) return;
+async function ensureCsrfCookie(force = false): Promise<void> {
+  if (!force && (typeof document === "undefined" || readXsrfCookie())) return;
   await fetch(`${API_URL}/sanctum/csrf-cookie`, { credentials: "include" });
+}
+
+/**
+ * Untuk raw fetch multipart (upload): pastikan cookie CSRF ada lalu berikan
+ * header X-XSRF-TOKEN — tanpa ini POST stateful ditolak 419.
+ */
+export async function xsrfHeaders(): Promise<Record<string, string>> {
+  await ensureCsrfCookie().catch(() => undefined);
+  const token = readXsrfCookie();
+  return token ? { "X-XSRF-TOKEN": token } : {};
 }
 
 async function request<T>(
   path: string,
-  options: RequestInit & { orgId?: string } = {}
+  options: RequestInit & { orgId?: string } = {},
+  csrfRetry = false
 ): Promise<T> {
   const { orgId, headers, method = "GET", ...rest } = options;
 
@@ -60,6 +71,14 @@ async function request<T>(
       ...headers,
     },
   });
+
+  // CSRF race: respons GET bersamaan (mis. /auth/me dari header) dapat
+  // menimpa cookie XSRF setelah kita membacanya → 419. Segarkan token dan
+  // ulangi SEKALI (pola umum SPA Laravel).
+  if (res.status === 419 && isWrite && !csrfRetry) {
+    await ensureCsrfCookie(true).catch(() => undefined);
+    return request<T>(path, options, true);
+  }
 
   const payload = await res.json().catch(() => null);
 

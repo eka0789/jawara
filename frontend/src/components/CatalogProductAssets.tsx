@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { API_URL, api, ApiError } from "@/lib/api";
+import { API_URL, api, ApiError, xsrfHeaders } from "@/lib/api";
 
 interface ProductImage {
   id: string;
@@ -71,6 +71,7 @@ export function CatalogProductAssets({ orgId, product }: { orgId: string; produc
         headers: {
           Accept: "application/json",
           "X-Organization-Id": orgId,
+          ...(await xsrfHeaders()),
         },
         body: formData,
       });

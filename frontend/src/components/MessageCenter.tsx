@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { API_URL, api, ApiError } from "@/lib/api";
+import { API_URL, api, ApiError, xsrfHeaders } from "@/lib/api";
 import { getEcho } from "@/lib/echo";
 import { formatDateTime } from "@/lib/format";
 import {
@@ -66,7 +66,7 @@ export function MessageCenter({
   const send = useMutation({
     // FR-7 gap closure: dukung lampiran (multipart) — backend sudah terima
     // `attachment` sejak awal, UI-nya yang tidak pernah ada.
-    mutationFn: (payload: { body: string; attachment?: File | null }) => {
+    mutationFn: async (payload: { body: string; attachment?: File | null }) => {
       if (payload.attachment) {
         const formData = new FormData();
         formData.append("body", payload.body);
@@ -78,6 +78,7 @@ export function MessageCenter({
           headers: {
             Accept: "application/json",
             "X-Organization-Id": orgId,
+            ...(await xsrfHeaders()),
           },
           body: formData,
         }).then(async (res) => {

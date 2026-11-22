@@ -22,6 +22,7 @@ Dokumen ini di-update setiap migrasi baru. Referensi ERD asli: [spec-source/JAWA
 | Messaging | conversations, conversation_participants, messages, message_attachments, notifications |
 | Billing (skim) | plans, plan_features, subscriptions |
 | Governance | audit_logs, reports, moderation_actions |
+| AI (Tier 5) | ai_usage — ledger generasi AI sukses (org, user, feature, model, tokens); sumber kuota harian per organisasi, append-only |
 
 ## ERD inti
 

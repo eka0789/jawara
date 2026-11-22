@@ -20,6 +20,15 @@
 
 - `audit_logs`: actor (user), action, subject type/id, before/after JSON, ip. Wajib untuk: moderasi (AD-12), procurement kritis (accept, PO issue/cancel), perubahan peran/keanggotaan.
 
+## AI (Tier 5, JAWARA Pintar)
+
+- Output AI selalu **data-only**: tervalidasi post-generation (JSON schema + batas panjang/jumlah) dan tidak pernah menulis data bisnis — konfirmasi manusia wajib (human-in-the-loop) melalui endpoint RFQ/katalog reguler.
+- Grounding asisten hanya data **publik** (katalog & direktori berstatus published); data privat organisasi (RFQ, quotation, PO, member) tidak pernah di-inject ke prompt — isolasi lintas-tenant mustahil terlewati secara konstruksi.
+- Konten user tidak pernah masuk `systemInstruction`; system prompt memerintahkan mengabaikan instruksi tertanam dalam data referensi (mitigasi prompt-injection).
+- API key provider (`GEMINI_API_KEY`) hanya di env server, tidak pernah dikirim ke frontend; key kosong → driver `NullAiProvider` (fail-closed, 503).
+- Kendali biaya/abuse: throttle 10 req/menit/user + kuota harian per organisasi (ledger append-only `ai_usage`, konfigurasi `ai.quotas`).
+- Degradasi aman: `capabilities` memungkinkan frontend menyembunyikan affordance AI tanpa konfigurasi; tidak pernah ada jawaban palsu/fallback mengarang.
+
 ## Checklist rilis (dipakai QA Phase 11)
 
 - [ ] Cross-tenant tests hijau (semua resource privat)

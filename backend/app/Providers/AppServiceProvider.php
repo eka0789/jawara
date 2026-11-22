@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Domain\AI\Contracts\AiProvider;
+use App\Domain\AI\Providers\GeminiProvider;
+use App\Domain\AI\Providers\NullAiProvider;
 use App\Domain\Billing\Contracts\PaymentProvider;
 use App\Domain\Billing\Providers\ManualPaymentProvider;
 use App\Domain\Billing\Providers\XenditProvider;
@@ -36,6 +39,16 @@ class AppServiceProvider extends ServiceProvider
                 ? new MeilisearchSearchService
                 : new DatabaseSearchService;
         });
+
+        // Tier 5 (JAWARA Pintar): LLM features behind an interface. Binds to
+        // GeminiProvider only when AI_PROVIDER=gemini AND a key is present;
+        // otherwise NullAiProvider serves a graceful "AI disabled" state and
+        // the capabilities endpoint hides AI affordances in the frontend.
+        $this->app->bind(AiProvider::class, function ($app) {
+            return config('jawara.ai.driver') === 'gemini' && config('jawara.ai.key') !== ''
+                ? new GeminiProvider
+                : new NullAiProvider;
+        });
     }
 
     /**
@@ -63,6 +76,12 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(5)->by($request->ip()),
                 Limit::perDay(50)->by($request->ip()),
             ];
+        });
+
+        // Tier 5: AI endpoints trigger paid LLM calls — burst cap per user on
+        // top of the daily per-organization quota in AiQuotaService.
+        RateLimiter::for('ai', function (Request $request) {
+            return Limit::perMinute(10)->by('ai|'.($request->user()?->getAuthIdentifier() ?? $request->ip()));
         });
     }
 }

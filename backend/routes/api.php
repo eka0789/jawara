@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\AdminController;
+use App\Http\Controllers\Api\V1\AiController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AwardController;
 use App\Http\Controllers\Api\V1\BillingController;
@@ -105,6 +106,14 @@ Route::prefix('v1')->group(function () {
             Route::get('/connections', [BusinessInteractionController::class, 'myConnections']);
             Route::post('/connections/{id}/respond', [BusinessInteractionController::class, 'respond']);
             Route::get('/analytics/stats', [OrgAnalyticsController::class, 'stats']);
+
+            // Tier 5 (JAWARA Pintar): AI behind AiProvider + daily org quotas.
+            Route::middleware('throttle:ai')->group(function () {
+                Route::get('/ai/capabilities', [AiController::class, 'capabilities']);
+                Route::post('/ai/rfq-draft', [AiController::class, 'rfqDraft']);
+                Route::post('/ai/products/description', [AiController::class, 'productDescription']);
+                Route::post('/ai/assistant/chat', [AiController::class, 'assistantChat']);
+            });
 
             // Catalog management (FR-5).
             Route::get('/catalog', [CatalogController::class, 'index']);

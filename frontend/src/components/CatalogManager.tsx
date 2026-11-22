@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
+import { AiDescriptionButton } from "@/components/ai/AiDescriptionButton";
 import {
   Alert,
   btnPrimary,
@@ -270,9 +271,16 @@ export function CatalogManager({ orgId }: { orgId: string }) {
           </div>
 
           <div>
-            <label htmlFor="cat-desc" className="block text-sm font-semibold text-slate-800">
-              Deskripsi produk
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="cat-desc" className="block text-sm font-semibold text-slate-800">
+                Deskripsi produk
+              </label>
+              <AiDescriptionButton
+                orgId={orgId}
+                productName={form.name}
+                onGenerated={(description) => setForm((f) => ({ ...f, description }))}
+              />
+            </div>
             <textarea
               id="cat-desc"
               rows={3}

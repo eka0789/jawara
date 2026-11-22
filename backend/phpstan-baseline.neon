@@ -7,6 +7,120 @@ parameters:
 			path: app/Console/Commands/SendOnboardingEmailsCommand.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\BusinessProfile\:\:\$category\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BusinessProfile\:\:\$display_name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BusinessProfile\:\:\$location\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BusinessProfile\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$category\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$organization\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$price_visibility\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$unit_of_measure\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\BusinessProfile\>\:\:published\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Product\>\:\:published\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/GenerateProductDescriptionAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/GenerateRfqDraftAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Services/AiQuotaService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Services/AiQuotaService.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AiUsage\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/AI/Services/AiQuotaService.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1877,6 +1991,60 @@ parameters:
 			identifier: staticMethod.notFound
 			count: 1
 			path: database/seeders/RoleSeeder.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\AiUsage\:\:\$input_tokens\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AiApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\AiUsage\:\:\$organization_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AiApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\AiUsage\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AiApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: tests/Feature/Api/V1/AiApiTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Feature/Api/V1/AiApiTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AiApiTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AiUsage\:\:count\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AiApiTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AiApiTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Role\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AiApiTest.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'

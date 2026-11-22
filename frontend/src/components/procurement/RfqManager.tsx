@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { formatDateTime, formatRupiah } from "@/lib/format";
+import { fetchAiCapabilities, type AiRfqDraft } from "@/lib/ai";
+import { AiRfqDraftPanel } from "@/components/ai/AiRfqDraftPanel";
 import {
   Alert,
   btnAccent,
@@ -70,12 +72,35 @@ const emptyForm = {
 };
 
 // Buyer RFQ management (FR-6): list, create wizard, publish, close, view quotations.
+// Tier 5: "Draft dengan AI" builds the same form from natural language.
 export function RfqManager({ orgId }: { orgId: string }) {
   const queryClient = useQueryClient();
-  const [mode, setMode] = useState<"list" | "create" | "detail">("list");
+  const [mode, setMode] = useState<"list" | "create" | "ai-draft" | "detail">("list");
   const [selected, setSelected] = useState<Rfq | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
+  const aiCaps = useQuery({
+    queryKey: ["ai-capabilities", orgId],
+    queryFn: () => fetchAiCapabilities(orgId),
+    staleTime: 60_000,
+  });
+
+  function applyAiDraft(draft: AiRfqDraft) {
+    setForm({
+      title: draft.title,
+      description: draft.description ?? "",
+      quotation_deadline_at: "",
+      items: draft.items.map((item) => ({
+        product_name: item.name,
+        specification: "",
+        quantity: String(item.quantity),
+        unit_of_measure: item.unit,
+      })),
+    });
+    setMode("create");
+    setMessage({ kind: "ok", text: "Draf AI diterapkan — tinjau dan sesuaikan sebelum menyimpan." });
+  }
 
   function setItem(index: number, patch: Partial<RfqItem>) {
     setForm((f) => ({
@@ -154,6 +179,10 @@ export function RfqManager({ orgId }: { orgId: string }) {
     },
     onError: (err) => handleError(err, setMessage),
   });
+
+  if (mode === "ai-draft") {
+    return <AiRfqDraftPanel orgId={orgId} onApply={applyAiDraft} onBack={() => setMode("list")} />;
+  }
 
   if (mode === "create") {
     return (
@@ -575,13 +604,24 @@ export function RfqManager({ orgId }: { orgId: string }) {
         title="RFQ Pembelian"
         subtitle="Kelola permintaan penawaran ke supplier dan tinjau quotation yang masuk."
         actions={
-          <button
-            type="button"
-            onClick={() => setMode("create")}
-            className={btnPrimary}
-          >
-            + Buat RFQ Baru
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {aiCaps.data?.features.rfq_draft.enabled && (
+              <button
+                type="button"
+                onClick={() => setMode("ai-draft")}
+                className={btnAccent}
+              >
+                ✨ Draft dengan AI
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setMode("create")}
+              className={btnPrimary}
+            >
+              + Buat RFQ Baru
+            </button>
+          </div>
         }
       />
       {message && <Alert kind={message.kind} text={message.text} />}

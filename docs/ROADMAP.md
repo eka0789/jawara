@@ -48,6 +48,16 @@ Monetisasi tidak mendahului proof-of-value. Fitur premium harus memberi manfaat 
 
 **Total: 84 test backend hijau (294 assertions), 32 route frontend, semua gates hijau.**
 
+## JAWARA Pintar (AI, Tier 5) — ✅ SELESAI (2026-11-22)
+
+- [x] **Fondasi AI**: abstraksi `AiProvider` (driver GeminiProvider + NullAiProvider fail-closed, pola PaymentProvider), kuota harian per organisasi (`AiQuotaService` + ledger `ai_usage`), rate limiter `ai` (10 req/menit/user), endpoint capabilities untuk feature-flag UI
+- [x] **Draft RFQ AI**: deskripsi bahasa natural → draf RFQ terstruktur via Gemini structured output (responseSchema), tervalidasi post-generation, human-in-the-loop (simpan tetap via endpoint RFQ AD-4)
+- [x] **Tulis dengan AI**: copywriting deskripsi produk/jasa katalog (Bahasa Indonesia, SEO, anti-klaim palsu)
+- [x] **Asisten JAWARA**: chat dashboard grounded pada katalog & direktori publik via `SearchService` (AD-10) — hanya data publik yang di-inject, references link chips dari entri DB nyata
+- [x] **Frontend**: halaman `/dashboard/org/[orgId]/assistant`, panel "Draft dengan AI" di RfqManager, tombol "Tulis dengan AI" di CatalogManager; affordance AI otomatis disembunyikan saat fitur nonaktif
+
+**Total: 103 test backend hijau (353 assertions, termasuk 19 test AI: kuota, cross-tenant, rank gate, fail-closed), 34 route frontend.**
+
 ## Roadmap lanjutan
 
 - Meilisearch indexing pipeline (sync job katalog → index)
@@ -55,3 +65,6 @@ Monetisasi tidak mendahului proof-of-value. Fitur premium harus memberi manfaat 
 - Qualified-lead packaging (RFQ match → lead terkualifikasi)
 - Blog/CMS SEO (Phase 10)
 - Playwright E2E di CI (butuh service container)
+- Semantic search via embeddings (upgrade Asisten JAWARA + pencarian katalog)
+- Perbandingan penawaran AI (analisis quotation buyer-side)
+- AI plan-gated via EntitlementService (kuota AI sebagai fitur premium)

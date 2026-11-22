@@ -36,6 +36,7 @@ const NAV_GROUPS = [
     items: [
       { key: "profil", label: "Profil Bisnis", href: (id: string) => `/dashboard/org/${id}` },
       { key: "catalog", label: "Katalog", href: (id: string) => `/dashboard/org/${id}/catalog` },
+      { key: "assistant", label: "Asisten AI", href: (id: string) => `/dashboard/org/${id}/assistant` },
     ],
   },
   {

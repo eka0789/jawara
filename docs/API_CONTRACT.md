@@ -95,6 +95,19 @@ Semua endpoint di bawah prefix `/api/v1`. Auth: Sanctum SPA cookie (CSRF via `/s
 | POST | /billing/invoices/{id}/confirm | Konfirmasi manual (admin platform) |
 | POST | /webhooks/payments | Webhook provider (signature verified, idempotent) |
 
+### E12 AI — JAWARA Pintar (Tier 5)
+
+Semua endpoint di bawah konteks organisasi (`X-Organization-Id`), throttled 10 req/menit/user, dan menghitung kuota harian per organisasi (ledger `ai_usage`, konfigurasi `config/jawara.php` → `ai.quotas`). Output AI selalu bersifat **draft** — tidak ada endpoint AI yang menulis data bisnis; penyimpanan tetap lewat endpoint reguler (human-in-the-loop). Tanpa konfigurasi provider (`AI_PROVIDER`/`GEMINI_API_KEY`) semua fitur mengembalikan 503 dan `capabilities` melaporkan disabled agar UI menyembunyikan affordance AI.
+
+| Method | Path | Auth | Keterangan |
+|---|---|---|---|
+| GET | /ai/capabilities | ✓+org | Status fitur AI + sisa kuota harian per fitur (`assistant`, `rfq_draft`, `product_description`) |
+| POST | /ai/rfq-draft | ✓+org (rank ≥2) | Draf RFQ dari deskripsi bahasa natural → `{title, description, category_suggestion, items[]}`; simpan via POST /rfqs |
+| POST | /ai/products/description | ✓+org | Copywriting deskripsi produk/jasa Bahasa Indonesia → `{description}` |
+| POST | /ai/assistant/chat | ✓+org | Asisten platform grounded pada katalog & direktori publik → `{reply, references[]}` (type: product\|business + slug) |
+
+Error AI: `429` kuota harian habis · `503` AI tidak tersedia / output tidak valid / ditolak filter konten · `422` validasi input.
+
 ## State machines (AD-4)
 
 - **RFQ**: `draft → published → closed|cancelled`, `published → awarded`

@@ -24,6 +24,7 @@
 
 - Output AI selalu **data-only**: tervalidasi post-generation (JSON schema + batas panjang/jumlah) dan tidak pernah menulis data bisnis — konfirmasi manusia wajib (human-in-the-loop) melalui endpoint RFQ/katalog reguler.
 - Grounding asisten hanya data **publik** (katalog & direktori berstatus published); data privat organisasi (RFQ, quotation, PO, member) tidak pernah di-inject ke prompt — isolasi lintas-tenant mustahil terlewati secara konstruksi.
+- Pengecualian terkendali: analisis penawaran AI sengaja meng-inject data privat **milik organisasi itu sendiri** (quotation pada RFQ-nya) — kepemilikan RFQ diverifikasi `Rfq::forOrganization` (AD-1) sebelum generasi; RFQ organisasi lain → 404; hasil hanya untuk org pemilik (rank procurement ≥2).
 - Konten user tidak pernah masuk `systemInstruction`; system prompt memerintahkan mengabaikan instruksi tertanam dalam data referensi (mitigasi prompt-injection).
 - API key provider (`GEMINI_API_KEY`) hanya di env server, tidak pernah dikirim ke frontend; key kosong → driver `NullAiProvider` (fail-closed, 503).
 - Kendali biaya/abuse: throttle 10 req/menit/user + kuota harian per organisasi (ledger append-only `ai_usage`, konfigurasi `ai.quotas`).

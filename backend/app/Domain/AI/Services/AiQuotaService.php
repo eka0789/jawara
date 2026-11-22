@@ -16,7 +16,7 @@ use App\Models\User;
  */
 final class AiQuotaService
 {
-    public const FEATURES = ['assistant', 'rfq_draft', 'product_description'];
+    public const FEATURES = ['assistant', 'rfq_draft', 'product_description', 'quotation_comparison'];
 
     /** Whether the AI subsystem is wired to a real provider. */
     public static function providerEnabled(): bool

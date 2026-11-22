@@ -16,6 +16,7 @@ export interface AiCapabilities {
     assistant: AiFeatureStatus;
     rfq_draft: AiFeatureStatus;
     product_description: AiFeatureStatus;
+    quotation_comparison: AiFeatureStatus;
   };
 }
 
@@ -43,6 +44,18 @@ export interface AiChatTurn {
   content: string;
 }
 
+export interface QuotationInsight {
+  supplier: string;
+  highlights: string;
+  concerns: string;
+}
+
+export interface QuotationAnalysis {
+  summary: string;
+  insights: QuotationInsight[];
+  recommendation: string;
+}
+
 export async function fetchAiCapabilities(orgId: string): Promise<AiCapabilities> {
   return (await api.get<{ data: AiCapabilities }>("/ai/capabilities", orgId)).data;
 }
@@ -68,6 +81,17 @@ export async function chatWithAssistant(
   return (await api.post<{ data: { reply: string; references: AiReference[] } }>(
     "/ai/assistant/chat",
     { message, history },
+    orgId
+  )).data;
+}
+
+export async function analyzeQuotationsWithAi(
+  orgId: string,
+  rfqId: string
+): Promise<{ analysis: QuotationAnalysis; quotations_compared: number }> {
+  return (await api.post<{ data: { analysis: QuotationAnalysis; quotations_compared: number } }>(
+    `/ai/rfqs/${rfqId}/quotation-insights`,
+    {},
     orgId
   )).data;
 }

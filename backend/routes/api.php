@@ -113,6 +113,7 @@ Route::prefix('v1')->group(function () {
                 Route::post('/ai/rfq-draft', [AiController::class, 'rfqDraft']);
                 Route::post('/ai/products/description', [AiController::class, 'productDescription']);
                 Route::post('/ai/assistant/chat', [AiController::class, 'assistantChat']);
+                Route::post('/ai/rfqs/{rfqId}/quotation-insights', [AiController::class, 'quotationInsights']);
             });
 
             // Catalog management (FR-5).

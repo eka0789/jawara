@@ -101,10 +101,11 @@ Semua endpoint di bawah konteks organisasi (`X-Organization-Id`), throttled 10 r
 
 | Method | Path | Auth | Keterangan |
 |---|---|---|---|
-| GET | /ai/capabilities | ✓+org | Status fitur AI + sisa kuota harian per fitur (`assistant`, `rfq_draft`, `product_description`) |
+| GET | /ai/capabilities | ✓+org | Status fitur AI + sisa kuota harian per fitur (`assistant`, `rfq_draft`, `product_description`, `quotation_comparison`) |
 | POST | /ai/rfq-draft | ✓+org (rank ≥2) | Draf RFQ dari deskripsi bahasa natural → `{title, description, category_suggestion, items[]}`; simpan via POST /rfqs |
 | POST | /ai/products/description | ✓+org | Copywriting deskripsi produk/jasa Bahasa Indonesia → `{description}` |
 | POST | /ai/assistant/chat | ✓+org | Asisten platform grounded pada katalog & direktori publik → `{reply, references[]}` (type: product\|business + slug) |
+| POST | /ai/rfqs/{rfqId}/quotation-insights | ✓+org (rank ≥2) | Analisis perbandingan penawaran pada RFQ milik org sendiri → `{analysis: {summary, insights[], recommendation}, quotations_compared}`; 422 bila belum ada penawaran aktif |
 
 Error AI: `429` kuota harian habis · `503` AI tidak tersedia / output tidak valid / ditolak filter konten · `422` validasi input.
 

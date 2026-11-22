@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\AI\Actions\AnswerAssistantAction;
+use App\Domain\AI\Actions\CompareQuotationsAction;
 use App\Domain\AI\Actions\GenerateProductDescriptionAction;
 use App\Domain\AI\Actions\GenerateRfqDraftAction;
 use App\Domain\AI\Contracts\AiProvider;
@@ -12,6 +13,7 @@ use App\Domain\AI\Exceptions\AiUnavailableException;
 use App\Domain\AI\Services\AiQuotaService;
 use App\Domain\Identity\RoleRank;
 use App\Http\Controllers\Controller;
+use App\Models\Rfq;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -98,6 +100,21 @@ class AiController extends Controller
         return $this->serve(function () use ($organization, $request, $validated) {
             return app(AnswerAssistantAction::class)
                 ->execute($organization, $request->user(), $validated['history'] ?? [], $validated['message']);
+        });
+    }
+
+    public function quotationInsights(Request $request, string $rfqId): JsonResponse
+    {
+        $organization = $request->attributes->get('organization');
+        $this->authorizeProcurement($request);
+
+        // AD-1: analysis is only served for the context organization's own
+        // RFQ — another org's RFQ resolves to 404.
+        $rfq = Rfq::forOrganization($organization)->findOrFail($rfqId);
+
+        return $this->serve(function () use ($organization, $request, $rfq) {
+            return app(CompareQuotationsAction::class)
+                ->execute($organization, $request->user(), $rfq);
         });
     }
 

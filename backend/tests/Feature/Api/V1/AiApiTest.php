@@ -6,6 +6,8 @@ use App\Models\AiUsage;
 use App\Models\Organization;
 use App\Models\OrganizationMember;
 use App\Models\Product;
+use App\Models\Quotation;
+use App\Models\Rfq;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
@@ -275,6 +277,135 @@ class AiApiTest extends TestCase
         ], $this->headers($this->buyerOrg))->assertStatus(429);
     }
 
+    public function test_quotation_insights_compare_active_quotations(): void
+    {
+        $this->enableAi(['quotation_comparison' => 10]);
+        $this->fakeGemini(json_encode([
+            'summary' => 'Dua penawaran masuk dengan trade-off harga vs kecepatan pengiriman.',
+            'insights' => [
+                ['supplier' => 'CV Katering A', 'highlights' => 'Harga total paling murah.', 'concerns' => 'Lead time 14 hari, lebih lambat.'],
+                ['supplier' => 'CV Katering B', 'highlights' => 'Pengiriman tercepat 5 hari.', 'concerns' => 'Biaya total lebih tinggi.'],
+            ],
+            'recommendation' => 'Pertimbangkan prioritas Anda: harga (A) atau kecepatan (B). Keputusan akhir ada pada buyer.',
+        ]));
+
+        $rfq = Rfq::factory()->create([
+            'buyer_organization_id' => $this->buyerOrg->id,
+            'created_by' => $this->buyer->id,
+        ]);
+
+        Quotation::factory()->create([
+            'rfq_id' => $rfq->id,
+            'supplier_organization_id' => $this->secondOrg->id,
+            'created_by' => $this->buyer->id,
+            'total_amount' => 8000000,
+            'lead_time_days' => 14,
+        ]);
+        Quotation::factory()->create([
+            'rfq_id' => $rfq->id,
+            'supplier_organization_id' => $this->buyerOrg->id,
+            'created_by' => $this->buyer->id,
+            'total_amount' => 9500000,
+            'lead_time_days' => 5,
+        ]);
+
+        $response = $this->actingAs($this->buyer)->postJson(
+            "/api/v1/ai/rfqs/{$rfq->id}/quotation-insights",
+            [],
+            $this->headers($this->buyerOrg)
+        );
+
+        $response->assertOk()
+            ->assertJsonPath('data.quotations_compared', 2)
+            ->assertJsonPath('data.analysis.insights.0.supplier', 'CV Katering A');
+
+        $this->assertDatabaseHas('ai_usage', ['feature' => 'quotation_comparison']);
+    }
+
+    public function test_quotation_insights_reject_when_no_active_quotations(): void
+    {
+        $this->enableAi();
+
+        $rfq = Rfq::factory()->create([
+            'buyer_organization_id' => $this->buyerOrg->id,
+            'created_by' => $this->buyer->id,
+        ]);
+
+        $this->actingAs($this->buyer)->postJson(
+            "/api/v1/ai/rfqs/{$rfq->id}/quotation-insights",
+            [],
+            $this->headers($this->buyerOrg)
+        )->assertStatus(422);
+    }
+
+    public function test_quotation_insights_cannot_reach_other_organizations_rfq(): void
+    {
+        $this->enableAi();
+
+        // RFQ belongs to buyerOrg, but the request carries the second org's
+        // context — must resolve as not-found (AD-1).
+        $rfq = Rfq::factory()->create([
+            'buyer_organization_id' => $this->buyerOrg->id,
+            'created_by' => $this->buyer->id,
+        ]);
+
+        $this->actingAs($this->buyer)->postJson(
+            "/api/v1/ai/rfqs/{$rfq->id}/quotation-insights",
+            [],
+            $this->headers($this->secondOrg)
+        )->assertNotFound();
+    }
+
+    public function test_quotation_insights_require_procurement_rank(): void
+    {
+        $this->enableAi();
+
+        $rfq = Rfq::factory()->create([
+            'buyer_organization_id' => $this->buyerOrg->id,
+            'created_by' => $this->buyer->id,
+        ]);
+
+        $this->actingAs($this->staff)->postJson(
+            "/api/v1/ai/rfqs/{$rfq->id}/quotation-insights",
+            [],
+            $this->headers($this->buyerOrg)
+        )->assertForbidden();
+    }
+
+    public function test_quotation_insights_quota_is_enforced(): void
+    {
+        $this->enableAi(['quotation_comparison' => 1]);
+        $this->fakeGemini(json_encode([
+            'summary' => 'Satu penawaran aktif.',
+            'insights' => [
+                ['supplier' => 'CV Katering A', 'highlights' => 'Harga murah.', 'concerns' => 'Lead time panjang.'],
+            ],
+            'recommendation' => 'Pertimbangkan negosiasi lead time.',
+        ]));
+
+        $rfq = Rfq::factory()->create([
+            'buyer_organization_id' => $this->buyerOrg->id,
+            'created_by' => $this->buyer->id,
+        ]);
+        Quotation::factory()->create([
+            'rfq_id' => $rfq->id,
+            'supplier_organization_id' => $this->secondOrg->id,
+            'created_by' => $this->buyer->id,
+        ]);
+
+        $this->actingAs($this->buyer)->postJson(
+            "/api/v1/ai/rfqs/{$rfq->id}/quotation-insights",
+            [],
+            $this->headers($this->buyerOrg)
+        )->assertOk();
+
+        $this->actingAs($this->buyer)->postJson(
+            "/api/v1/ai/rfqs/{$rfq->id}/quotation-insights",
+            [],
+            $this->headers($this->buyerOrg)
+        )->assertStatus(429);
+    }
+
     /** Enables the Gemini driver for this test. */
     private function enableAi(array $quotas = []): void
     {
@@ -285,6 +416,7 @@ class AiApiTest extends TestCase
                 'assistant' => 20,
                 'rfq_draft' => 10,
                 'product_description' => 15,
+                'quotation_comparison' => 10,
             ], $quotas),
         ]);
     }

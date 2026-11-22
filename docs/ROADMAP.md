@@ -54,9 +54,10 @@ Monetisasi tidak mendahului proof-of-value. Fitur premium harus memberi manfaat 
 - [x] **Draft RFQ AI**: deskripsi bahasa natural → draf RFQ terstruktur via Gemini structured output (responseSchema), tervalidasi post-generation, human-in-the-loop (simpan tetap via endpoint RFQ AD-4)
 - [x] **Tulis dengan AI**: copywriting deskripsi produk/jasa katalog (Bahasa Indonesia, SEO, anti-klaim palsu)
 - [x] **Asisten JAWARA**: chat dashboard grounded pada katalog & direktori publik via `SearchService` (AD-10) — hanya data publik yang di-inject, references link chips dari entri DB nyata
-- [x] **Frontend**: halaman `/dashboard/org/[orgId]/assistant`, panel "Draft dengan AI" di RfqManager, tombol "Tulis dengan AI" di CatalogManager; affordance AI otomatis disembunyikan saat fitur nonaktif
+- [x] **Analisis Penawaran AI**: perbandingan quotation pada RFQ milik buyer sendiri (summary, insights per supplier, pertimbangan netral — bukan keputusan award); data privat org sendiri di-inject setelah verifikasi kepemilikan RFQ (AD-1), model dibatasi hanya memakai angka yang diberikan
+- [x] **Frontend**: halaman `/dashboard/org/[orgId]/assistant`, panel "Draft dengan AI" di RfqManager, tombol "Tulis dengan AI" di CatalogManager, panel "Analisis dengan AI" di detail RFQ; affordance AI otomatis disembunyikan saat fitur nonaktif
 
-**Total: 103 test backend hijau (353 assertions, termasuk 19 test AI: kuota, cross-tenant, rank gate, fail-closed), 34 route frontend.**
+**Total: 109 test backend hijau (termasuk 24 test AI: kuota, cross-tenant, rank gate, fail-closed), 34 route frontend.**
 
 ## Roadmap lanjutan
 
@@ -66,5 +67,4 @@ Monetisasi tidak mendahului proof-of-value. Fitur premium harus memberi manfaat 
 - Blog/CMS SEO (Phase 10)
 - Playwright E2E di CI (butuh service container)
 - Semantic search via embeddings (upgrade Asisten JAWARA + pencarian katalog)
-- Perbandingan penawaran AI (analisis quotation buyer-side)
 - AI plan-gated via EntitlementService (kuota AI sebagai fitur premium)

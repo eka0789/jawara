@@ -94,6 +94,84 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 1
+			path: app/Domain/AI/Actions/CompareQuotationsAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/CompareQuotationsAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$delivery_cost\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/AI/Actions/CompareQuotationsAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$items\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/CompareQuotationsAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$lead_time_days\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/CompareQuotationsAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/CompareQuotationsAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$terms\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/CompareQuotationsAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$total_amount\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/AI/Actions/CompareQuotationsAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$valid_until\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/CompareQuotationsAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rfq\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/CompareQuotationsAction.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Query\\Builder\:\:with\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/AI/Actions/CompareQuotationsAction.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\Quotation\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/AI/Actions/CompareQuotationsAction.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/AI/Actions/CompareQuotationsAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
 			path: app/Domain/AI/Actions/GenerateProductDescriptionAction.php
 
 		-
@@ -1075,6 +1153,12 @@ parameters:
 			path: app/Http/Controllers/Api/V1/Admin/AdminController.php
 
 		-
+			message: '#^Call to an undefined static method App\\Models\\Rfq\:\:forOrganization\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/AiController.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$email\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2013,13 +2097,19 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 5
+			count: 13
 			path: tests/Feature/Api/V1/AiApiTest.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 10
+			path: tests/Feature/Api/V1/AiApiTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 9
 			path: tests/Feature/Api/V1/AiApiTest.php
 
 		-

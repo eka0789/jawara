@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { formatDateTime, formatRupiah } from "@/lib/format";
-import { fetchAiCapabilities, type AiRfqDraft } from "@/lib/ai";
+import { analyzeQuotationsWithAi, fetchAiCapabilities, type AiRfqDraft, type QuotationAnalysis } from "@/lib/ai";
 import { AiRfqDraftPanel } from "@/components/ai/AiRfqDraftPanel";
 import {
   Alert,
@@ -79,6 +79,7 @@ export function RfqManager({ orgId }: { orgId: string }) {
   const [selected, setSelected] = useState<Rfq | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [insights, setInsights] = useState<QuotationAnalysis | null>(null);
 
   const aiCaps = useQuery({
     queryKey: ["ai-capabilities", orgId],
@@ -165,6 +166,19 @@ export function RfqManager({ orgId }: { orgId: string }) {
     },
     onError: (err) => handleError(err, setMessage),
   });
+
+  const analyze = useMutation({
+    mutationFn: (rfqId: string) => analyzeQuotationsWithAi(orgId, rfqId),
+    onSuccess: (res) => {
+      setInsights(res.analysis);
+      capsQuotaRefetch();
+    },
+    onError: (err) => handleError(err, setMessage),
+  });
+
+  function capsQuotaRefetch() {
+    queryClient.invalidateQueries({ queryKey: ["ai-capabilities", orgId] });
+  }
 
   const createPo = useMutation({
     mutationFn: (quotationId: string) =>
@@ -495,9 +509,21 @@ export function RfqManager({ orgId }: { orgId: string }) {
         </section>
 
         <section className="mt-6 rounded-2xl border border-[#E5E2DC] bg-white p-6 sm:p-7">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
-            Penawaran Masuk ({quotations.length})
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+              Penawaran Masuk ({quotations.length})
+            </h3>
+            {aiCaps.data?.features.quotation_comparison.enabled && quotations.length >= 2 && (
+              <button
+                type="button"
+                onClick={() => analyze.mutate(rfq.id)}
+                disabled={analyze.isPending}
+                className="inline-flex min-h-[36px] items-center rounded-lg border border-amber-400 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 disabled:opacity-50"
+              >
+                {analyze.isPending ? "Menganalisis..." : "✨ Analisis dengan AI"}
+              </button>
+            )}
+          </div>
           {quotations.length === 0 ? (
             <p className="mt-3 text-sm text-slate-600">
               Belum ada penawaran dari supplier untuk RFQ ini.
@@ -593,6 +619,44 @@ export function RfqManager({ orgId }: { orgId: string }) {
             </div>
           )}
         </section>
+
+        {insights && (
+          <section
+            aria-label="Analisis penawaran AI"
+            className="mt-4 rounded-2xl border border-amber-300 bg-amber-50/60 p-6 sm:p-7"
+          >
+            <h3 className="text-xs font-bold uppercase tracking-wider text-amber-800">
+              Analisis Penawaran AI ({insights.insights.length} penawaran dibandingkan)
+            </h3>
+            <p className="mt-3 text-sm leading-relaxed text-slate-700">{insights.summary}</p>
+            <ul className="mt-4 space-y-3">
+              {insights.insights.map((insight) => (
+                <li
+                  key={insight.supplier}
+                  className="rounded-xl border border-[#E5E2DC] bg-white p-4 text-sm"
+                >
+                  <p className="font-bold text-[#0B1F3A]">{insight.supplier}</p>
+                  <p className="mt-1.5 text-emerald-800">
+                    <span className="font-semibold">Keunggulan: </span>
+                    {insight.highlights}
+                  </p>
+                  <p className="mt-1 text-slate-700">
+                    <span className="font-semibold">Perlu dicermati: </span>
+                    {insight.concerns}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm leading-relaxed text-slate-700">
+              <span className="font-semibold">Pertimbangan: </span>
+              {insights.recommendation}
+            </p>
+            <p className="mt-2 text-xs text-slate-500">
+              Analisis AI bersifat membantu pertimbangan berdasarkan angka penawaran —
+              keputusan akhir tetap Anda sebagai buyer.
+            </p>
+          </section>
+        )}
       </div>
     );
   }
@@ -656,6 +720,7 @@ export function RfqManager({ orgId }: { orgId: string }) {
               type="button"
               onClick={() => {
                 setSelected(rfq);
+                setInsights(null);
                 setMode("detail");
               }}
               className="group w-full rounded-xl border border-[#E5E2DC] bg-white p-5 text-left transition hover:border-[#0B1F3A]/40 hover:shadow-md"

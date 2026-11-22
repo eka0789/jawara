@@ -19,6 +19,7 @@ return [
             'assistant' => env('AI_QUOTA_ASSISTANT', 20),
             'rfq_draft' => env('AI_QUOTA_RFQ_DRAFT', 10),
             'product_description' => env('AI_QUOTA_PRODUCT_DESCRIPTION', 15),
+            'quotation_comparison' => env('AI_QUOTA_QUOTATION_COMPARISON', 10),
         ],
     ],
 ];

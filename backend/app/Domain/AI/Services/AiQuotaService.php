@@ -4,19 +4,25 @@ namespace App\Domain\AI\Services;
 
 use App\Domain\AI\Exceptions\AiQuotaExceededException;
 use App\Domain\AI\Support\AiResult;
+use App\Domain\Billing\Services\EntitlementService;
 use App\Models\AiUsage;
 use App\Models\Organization;
 use App\Models\User;
 
 /**
- * Daily per-organization AI allowances (Tier 5). The ai_usage ledger is the
- * source of truth: quota checks count today's successful generations for the
- * organization + feature against config('jawara.ai.quotas'). A feature with
- * quota 0 (or missing from config) is disabled regardless of provider state.
+ * Daily per-organization AI allowances (Tier 5). Quota precedence:
+ * plan entitlement (plan_features key "ai_<feature>", monetization — paid
+ * plans raise quotas, 0 disables a feature) → platform default
+ * (config/jawara.php → ai.quotas). The ai_usage ledger is the source of
+ * truth for usage: quota checks count today's successful generations.
  */
 final class AiQuotaService
 {
     public const FEATURES = ['assistant', 'rfq_draft', 'product_description', 'quotation_comparison'];
+
+    public function __construct(
+        private readonly EntitlementService $entitlements,
+    ) {}
 
     /** Whether the AI subsystem is wired to a real provider. */
     public static function providerEnabled(): bool
@@ -25,29 +31,38 @@ final class AiQuotaService
             && (string) config('jawara.ai.key') !== '';
     }
 
-    public static function featureEnabled(string $feature): bool
+    public function featureEnabled(Organization $organization, string $feature): bool
     {
-        return self::providerEnabled() && self::dailyQuota($feature) > 0;
+        return self::providerEnabled() && $this->dailyQuota($organization, $feature) > 0;
     }
 
-    public static function dailyQuota(string $feature): int
+    /** Effective daily quota for the organization (plan entitlement first). */
+    public function dailyQuota(Organization $organization, string $feature): int
+    {
+        $planLimit = $this->entitlements->limitFor($organization, "ai_{$feature}");
+
+        return $planLimit ?? self::dailyQuotaDefault($feature);
+    }
+
+    /** Platform default quota when no plan feature row applies. */
+    public static function dailyQuotaDefault(string $feature): int
     {
         return (int) config("jawara.ai.quotas.{$feature}", 0);
     }
 
-    public function remainingToday(string $organizationId, string $feature): int
+    public function remainingToday(Organization $organization, string $feature): int
     {
-        return max(0, self::dailyQuota($feature) - $this->usedToday($organizationId, $feature));
+        return max(0, $this->dailyQuota($organization, $feature) - $this->usedToday($organization->id, $feature));
     }
 
     /**
      * @throws AiQuotaExceededException when today's allowance is exhausted
      */
-    public function assertWithinQuota(string $organizationId, string $feature): void
+    public function assertWithinQuota(Organization $organization, string $feature): void
     {
-        if ($this->remainingToday($organizationId, $feature) <= 0) {
+        if ($this->remainingToday($organization, $feature) <= 0) {
             throw new AiQuotaExceededException(
-                "Kuota harian fitur AI \"{$feature}\" untuk organisasi ini sudah habis. Coba lagi besok."
+                "Kuota harian fitur AI \"{$feature}\" untuk organisasi ini sudah habis. Coba lagi besok atau tingkatkan langganan Anda."
             );
         }
     }

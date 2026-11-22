@@ -97,7 +97,7 @@ Semua endpoint di bawah prefix `/api/v1`. Auth: Sanctum SPA cookie (CSRF via `/s
 
 ### E12 AI — JAWARA Pintar (Tier 5)
 
-Semua endpoint di bawah konteks organisasi (`X-Organization-Id`), throttled 10 req/menit/user, dan menghitung kuota harian per organisasi (ledger `ai_usage`, konfigurasi `config/jawara.php` → `ai.quotas`). Output AI selalu bersifat **draft** — tidak ada endpoint AI yang menulis data bisnis; penyimpanan tetap lewat endpoint reguler (human-in-the-loop). Tanpa konfigurasi provider (`AI_PROVIDER`/`GEMINI_API_KEY`) semua fitur mengembalikan 503 dan `capabilities` melaporkan disabled agar UI menyembunyikan affordance AI.
+Semua endpoint di bawah konteks organisasi (`X-Organization-Id`), throttled 10 req/menit/user, dan menghitung kuota harian per organisasi (ledger `ai_usage`). Kuota bersifat **plan-aware** (monetisasi): entitlement plan (`plan_features` key `ai_assistant`, `ai_rfq_draft`, `ai_product_description`, `ai_quotation_comparison`) meng-override default platform `config/jawara.php` → `ai.quotas`; nilai `0` menonaktifkan fitur (UI menampilkan CTA upgrade ke Billing). Output AI selalu bersifat **draft** — tidak ada endpoint AI yang menulis data bisnis; penyimpanan tetap lewat endpoint reguler (human-in-the-loop). Tanpa konfigurasi provider (`AI_PROVIDER`/`GEMINI_API_KEY`) semua fitur mengembalikan 503 dan `capabilities` melaporkan disabled agar UI menyembunyikan affordance AI.
 
 | Method | Path | Auth | Keterangan |
 |---|---|---|---|

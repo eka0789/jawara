@@ -57,7 +57,7 @@ TXT;
      */
     public function execute(Organization $organization, User $user, array $history, string $message): array
     {
-        $this->quota->assertWithinQuota($organization->id, 'assistant');
+        $this->quota->assertWithinQuota($organization, 'assistant');
 
         [$contextBlock, $references] = $this->buildContext($message);
 

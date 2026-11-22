@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { useState } from "react";
 import { ApiError } from "@/lib/api";
 import { describeProductWithAi, fetchAiCapabilities } from "@/lib/ai";
@@ -37,7 +38,25 @@ export function AiDescriptionButton({
     },
   });
 
-  if (caps.isLoading || !caps.data?.features.product_description.enabled) {
+  if (caps.isLoading || !caps.data) {
+    return null;
+  }
+
+  const feature = caps.data.features.product_description;
+
+  if (!feature.enabled) {
+    // Provider aktif tapi kuota plan 0 → tawarkan upgrade, bukan sekadar hilang.
+    if (caps.data.enabled) {
+      return (
+        <Link
+          href={`/dashboard/org/${orgId}/billing`}
+          className="inline-flex min-h-[36px] items-center rounded-lg border border-amber-400 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
+        >
+          AI — Upgrade Plan
+        </Link>
+      );
+    }
+
     return null;
   }
 

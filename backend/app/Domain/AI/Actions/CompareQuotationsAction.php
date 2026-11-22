@@ -71,7 +71,7 @@ TXT;
      */
     public function execute(Organization $organization, User $user, Rfq $rfq): array
     {
-        $this->quota->assertWithinQuota($organization->id, 'quotation_comparison');
+        $this->quota->assertWithinQuota($organization, 'quotation_comparison');
 
         $quotations = $rfq->quotations()
             ->whereIn('status', self::COMPARABLE_STATUSES)

@@ -5,11 +5,15 @@ namespace Tests\Feature\Api\V1;
 use App\Models\AiUsage;
 use App\Models\Organization;
 use App\Models\OrganizationMember;
+use App\Models\Plan;
+use App\Models\PlanFeature;
 use App\Models\Product;
 use App\Models\Quotation;
 use App\Models\Rfq;
 use App\Models\Role;
+use App\Models\Subscription;
 use App\Models\User;
+use Database\Seeders\PlanSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -404,6 +408,53 @@ class AiApiTest extends TestCase
             [],
             $this->headers($this->buyerOrg)
         )->assertStatus(429);
+    }
+
+    public function test_quotas_follow_active_plan_entitlements(): void
+    {
+        $this->enableAi();
+        $this->seed(PlanSeeder::class);
+
+        // Without a subscription the Free plan entitlement applies (20/day).
+        $this->actingAs($this->buyer)
+            ->getJson('/api/v1/ai/capabilities', $this->headers($this->buyerOrg))
+            ->assertOk()
+            ->assertJsonPath('data.features.assistant.daily_limit', 20)
+            ->assertJsonPath('data.features.assistant.remaining_today', 20);
+
+        // An active Starter subscription raises the AI allowance (50/day).
+        Subscription::create([
+            'organization_id' => $this->buyerOrg->id,
+            'plan_id' => Plan::where('slug', 'starter')->firstOrFail()->id,
+            'status' => 'active',
+            'starts_at' => now(),
+            'current_period_ends_at' => now()->addMonth(),
+        ]);
+
+        $this->actingAs($this->buyer)
+            ->getJson('/api/v1/ai/capabilities', $this->headers($this->buyerOrg))
+            ->assertOk()
+            ->assertJsonPath('data.features.assistant.daily_limit', 50)
+            ->assertJsonPath('data.features.assistant.remaining_today', 50);
+    }
+
+    public function test_zero_plan_quota_disables_feature_while_provider_stays_on(): void
+    {
+        $this->enableAi();
+        $this->seed(PlanSeeder::class);
+
+        // Platform operator switches the assistant off for the Free plan.
+        PlanFeature::query()
+            ->where('feature_key', 'ai_assistant')
+            ->whereHas('plan', fn ($q) => $q->where('slug', 'free'))
+            ->update(['limit_value' => '0']);
+
+        $this->actingAs($this->buyer)
+            ->getJson('/api/v1/ai/capabilities', $this->headers($this->buyerOrg))
+            ->assertOk()
+            ->assertJsonPath('data.enabled', true)                      // provider on
+            ->assertJsonPath('data.features.assistant.enabled', false)  // plan quota 0
+            ->assertJsonPath('data.features.assistant.remaining_today', 0);
     }
 
     /** Enables the Gemini driver for this test. */

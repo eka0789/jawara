@@ -93,6 +93,25 @@ export function AiAssistantPanel({ orgId }: { orgId: string }) {
   const assistant = caps.data.features.assistant;
 
   if (!assistant.enabled) {
+    // Provider aktif tapi kuota plan 0 → fitur dimatikan oleh plan: tawarkan upgrade.
+    if (caps.data.enabled) {
+      return (
+        <div className="jawara-card rounded-2xl border-amber-300 p-6" role="note">
+          <h2 className="text-base font-bold text-[#0B1F3A]">Asisten AI belum termasuk plan Anda</h2>
+          <p className="mt-2 text-sm text-slate-600">
+            Kuota AI pada plan organisasi Anda saat ini adalah 0. Tingkatkan langganan
+            untuk mengaktifkan Asisten JAWARA dan fitur AI lainnya.
+          </p>
+          <Link
+            href={`/dashboard/org/${orgId}/billing`}
+            className={`${btnPrimary} mt-4`}
+          >
+            Lihat Plan Langganan
+          </Link>
+        </div>
+      );
+    }
+
     return (
       <div className="jawara-card rounded-2xl p-6" role="note">
         <h2 className="text-base font-bold text-[#0B1F3A]">Asisten AI belum aktif</h2>

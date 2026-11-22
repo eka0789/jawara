@@ -34,11 +34,11 @@ class AiController extends Controller
 
         $features = [];
         foreach (AiQuotaService::FEATURES as $feature) {
-            $enabled = AiQuotaService::featureEnabled($feature);
+            $enabled = $this->quota->featureEnabled($organization, $feature);
             $features[$feature] = [
                 'enabled' => $enabled,
-                'remaining_today' => $enabled ? $this->quota->remainingToday($organization->id, $feature) : 0,
-                'daily_limit' => AiQuotaService::dailyQuota($feature),
+                'remaining_today' => $enabled ? $this->quota->remainingToday($organization, $feature) : 0,
+                'daily_limit' => $this->quota->dailyQuota($organization, $feature),
             ];
         }
 

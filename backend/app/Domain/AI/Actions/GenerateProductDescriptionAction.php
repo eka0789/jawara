@@ -45,7 +45,7 @@ TXT;
      */
     public function execute(Organization $organization, User $user, string $name, ?string $category = null, array $keywords = []): array
     {
-        $this->quota->assertWithinQuota($organization->id, 'product_description');
+        $this->quota->assertWithinQuota($organization, 'product_description');
 
         $facts = 'Nama produk/jasa: '.$name;
         $facts .= $category !== null && $category !== '' ? "\nKategori: ".$category : '';

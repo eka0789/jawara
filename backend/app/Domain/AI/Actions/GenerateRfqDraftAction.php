@@ -63,7 +63,7 @@ TXT;
      */
     public function execute(Organization $organization, User $user, string $description): array
     {
-        $this->quota->assertWithinQuota($organization->id, 'rfq_draft');
+        $this->quota->assertWithinQuota($organization, 'rfq_draft');
 
         $result = $this->ai->generate(
             self::SYSTEM_PROMPT,

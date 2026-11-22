@@ -55,9 +55,10 @@ Monetisasi tidak mendahului proof-of-value. Fitur premium harus memberi manfaat 
 - [x] **Tulis dengan AI**: copywriting deskripsi produk/jasa katalog (Bahasa Indonesia, SEO, anti-klaim palsu)
 - [x] **Asisten JAWARA**: chat dashboard grounded pada katalog & direktori publik via `SearchService` (AD-10) — hanya data publik yang di-inject, references link chips dari entri DB nyata
 - [x] **Analisis Penawaran AI**: perbandingan quotation pada RFQ milik buyer sendiri (summary, insights per supplier, pertimbangan netral — bukan keputusan award); data privat org sendiri di-inject setelah verifikasi kepemilikan RFQ (AD-1), model dibatasi hanya memakai angka yang diberikan
+- [x] **AI Plan-Gated (monetisasi)**: kuota harian AI jadi entitlement plan (`ai_*` di plan_features, Free = default platform, Starter 2,5×, Professional 6×, Business 15×, Enterprise 25×; 0 menonaktifkan) via `EntitlementService` — frontend menampilkan CTA upgrade saat fitur dimatikan plan
 - [x] **Frontend**: halaman `/dashboard/org/[orgId]/assistant`, panel "Draft dengan AI" di RfqManager, tombol "Tulis dengan AI" di CatalogManager, panel "Analisis dengan AI" di detail RFQ; affordance AI otomatis disembunyikan saat fitur nonaktif
 
-**Total: 109 test backend hijau (termasuk 24 test AI: kuota, cross-tenant, rank gate, fail-closed), 34 route frontend.**
+**Total: 110 test backend hijau (termasuk 26 test AI: kuota plan-aware, cross-tenant, rank gate, fail-closed), 34 route frontend.**
 
 ## Roadmap lanjutan
 
@@ -67,4 +68,3 @@ Monetisasi tidak mendahului proof-of-value. Fitur premium harus memberi manfaat 
 - Blog/CMS SEO (Phase 10)
 - Playwright E2E di CI (butuh service container)
 - Semantic search via embeddings (upgrade Asisten JAWARA + pencarian katalog)
-- AI plan-gated via EntitlementService (kuota AI sebagai fitur premium)

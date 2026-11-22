@@ -174,7 +174,7 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: http://127.0.0.1:8000
 
-      - name: Start frontend (standalone — next start is incompatible with output: standalone)
+      - name: "Start frontend (standalone server — next start incompatible with output: standalone)"
         run: |
           cp -r public .next/standalone/public
           cp -r .next/static .next/standalone/.next/static

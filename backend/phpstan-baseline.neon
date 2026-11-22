@@ -7,6 +7,24 @@ parameters:
 			path: app/Console/Commands/SendOnboardingEmailsCommand.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\AiEmbedding\:\:\$embedding\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\AiEmbedding\:\:\$entity_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\AiEmbedding\:\:\$entity_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\BusinessProfile\:\:\$category\.$#'
 			identifier: property.notFound
 			count: 1
@@ -16,6 +34,12 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\BusinessProfile\:\:\$display_name\.$#'
 			identifier: property.notFound
 			count: 2
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BusinessProfile\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
 			path: app/Domain/AI/Actions/AnswerAssistantAction.php
 
 		-
@@ -32,6 +56,12 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Product\:\:\$category\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Domain/AI/Actions/AnswerAssistantAction.php
@@ -75,14 +105,38 @@ parameters:
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\BusinessProfile\>\:\:published\(\)\.$#'
 			identifier: method.notFound
-			count: 1
+			count: 2
 			path: app/Domain/AI/Actions/AnswerAssistantAction.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Product\>\:\:published\(\)\.$#'
 			identifier: method.notFound
+			count: 2
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Method App\\Domain\\AI\\Actions\\AnswerAssistantAction\:\:keywordSearch\(\) should return array\{Illuminate\\Support\\Collection\<int, App\\Models\\Product\>, Illuminate\\Support\\Collection\<int, App\\Models\\BusinessProfile\>\} but returns array\{Illuminate\\Support\\Collection\<int, stdClass\>, Illuminate\\Support\\Collection\<int, stdClass\>\}\.$#'
+			identifier: return.type
 			count: 1
 			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,stdClass\>\:\:map\(\) expects callable\(stdClass, int\)\: \(array\{row\: App\\Models\\AiEmbedding, similarity\: float\}\|null\), Closure\(App\\Models\\AiEmbedding\)\: \(array\{row\: App\\Models\\AiEmbedding, similarity\: float\}\|null\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/AI/Actions/AnswerAssistantAction.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\BusinessProfile\>\:\:published\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/AI/Actions/BuildEmbeddingIndexAction.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Product\>\:\:published\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/AI/Actions/BuildEmbeddingIndexAction.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Quotation\:\:\$currency\.$#'
@@ -237,7 +291,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 2
 			path: app/Domain/Billing/Actions/SubscribeOrganizationAction.php
 
 		-
@@ -249,7 +303,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Plan\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 3
 			path: app/Domain/Billing/Actions/SubscribeOrganizationAction.php
 
 		-
@@ -261,6 +315,18 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Subscription\:\:\$current_period_ends_at\.$#'
 			identifier: property.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/SubscribeOrganizationAction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Billing/Actions/SubscribeOrganizationAction.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AuditLog\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
 			count: 1
 			path: app/Domain/Billing/Actions/SubscribeOrganizationAction.php
 
@@ -2073,7 +2139,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 14
+			count: 21
 			path: tests/Feature/Api/V1/AiApiTest.php
 
 		-
@@ -2085,13 +2151,25 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 9
+			count: 12
 			path: tests/Feature/Api/V1/AiApiTest.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 2
+			path: tests/Feature/Api/V1/AiApiTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AiEmbedding\:\:count\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 3
+			path: tests/Feature/Api/V1/AiApiTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AiEmbedding\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 3
 			path: tests/Feature/Api/V1/AiApiTest.php
 
 		-

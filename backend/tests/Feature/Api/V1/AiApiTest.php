@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api\V1;
 
+use App\Models\AiEmbedding;
 use App\Models\AiUsage;
 use App\Models\Organization;
 use App\Models\OrganizationMember;
@@ -16,6 +17,7 @@ use App\Models\User;
 use Database\Seeders\PlanSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -455,6 +457,143 @@ class AiApiTest extends TestCase
             ->assertJsonPath('data.enabled', true)                      // provider on
             ->assertJsonPath('data.features.assistant.enabled', false)  // plan quota 0
             ->assertJsonPath('data.features.assistant.remaining_today', 0);
+    }
+
+    public function test_assistant_falls_back_to_semantic_search_when_keyword_misses(): void
+    {
+        $this->enableAi();
+
+        Http::fake([
+            '*generateContent*' => Http::response([
+                'candidates' => [
+                    ['content' => ['parts' => [['text' => 'Saya menemukan produk yang relevan.']], 'role' => 'model', 'finishReason' => 'STOP']],
+                ],
+                'usageMetadata' => ['promptTokenCount' => 80, 'candidatesTokenCount' => 20],
+            ]),
+            '*embedContent*' => Http::response([
+                'embedding' => ['values' => [1.0, 0.0]],
+            ]),
+        ]);
+
+        // Neither name nor description contains the query phrase, so keyword
+        // search misses and the embedding fallback must supply the product.
+        $near = Product::factory()->create([
+            'organization_id' => $this->buyerOrg->id,
+            'name' => 'Kopi Lampung Grade A',
+            'description' => 'Robusta single origin dari kebun Lampung.',
+        ]);
+        $far = Product::factory()->create([
+            'organization_id' => $this->buyerOrg->id,
+            'name' => 'Meja Kayu Jati',
+            'description' => 'Furniture kayu solid untuk kantor.',
+        ]);
+
+        AiEmbedding::create([
+            'entity_type' => AiEmbedding::TYPE_PRODUCT,
+            'entity_id' => $near->id,
+            'embedding' => [1.0, 0.02],
+            'model' => 'gemini-embedding-001',
+            'dimensions' => 2,
+        ]);
+        AiEmbedding::create([
+            'entity_type' => AiEmbedding::TYPE_PRODUCT,
+            'entity_id' => $far->id,
+            'embedding' => [0.0, 1.0],
+            'model' => 'gemini-embedding-001',
+            'dimensions' => 2,
+        ]);
+
+        $response = $this->actingAs($this->buyer)->postJson('/api/v1/ai/assistant/chat', [
+            'message' => 'Tolong cari biji gourmand',
+        ], $this->headers($this->buyerOrg));
+
+        $response->assertOk()
+            ->assertJsonPath('data.references.0.slug', $near->slug)
+            ->assertJsonCount(1, 'data.references');
+    }
+
+    public function test_assistant_does_not_surface_unpublished_entities_from_stale_embeddings(): void
+    {
+        $this->enableAi();
+
+        Http::fake([
+            '*generateContent*' => Http::response([
+                'candidates' => [
+                    ['content' => ['parts' => [['text' => 'Belum ditemukan.']], 'role' => 'model', 'finishReason' => 'STOP']],
+                ],
+            ]),
+            '*embedContent*' => Http::response([
+                'embedding' => ['values' => [1.0, 0.0]],
+            ]),
+        ]);
+
+        // Indexed once, then unpublished: the stale embedding must not surface it.
+        $unpublished = Product::factory()->create([
+            'organization_id' => $this->buyerOrg->id,
+            'name' => 'Kopi Lampung Grade A',
+            'status' => 'draft',
+        ]);
+
+        AiEmbedding::create([
+            'entity_type' => AiEmbedding::TYPE_PRODUCT,
+            'entity_id' => $unpublished->id,
+            'embedding' => [1.0, 0.01],
+            'model' => 'gemini-embedding-001',
+            'dimensions' => 2,
+        ]);
+
+        $response = $this->actingAs($this->buyer)->postJson('/api/v1/ai/assistant/chat', [
+            'message' => 'Tolong cari biji gourmand',
+        ], $this->headers($this->buyerOrg));
+
+        $response->assertOk()->assertJsonCount(0, 'data.references');
+    }
+
+    public function test_ai_index_command_builds_embeddings_for_published_entities(): void
+    {
+        $this->enableAi();
+
+        Http::fake([
+            '*embedContent*' => Http::response([
+                'embedding' => ['values' => [0.5, 0.5]],
+            ]),
+        ]);
+
+        Product::factory()->count(2)->create(['organization_id' => $this->buyerOrg->id]);
+        Product::factory()->create(['organization_id' => $this->buyerOrg->id, 'status' => 'draft']);
+
+        Artisan::call('jawara:ai-index-embeddings');
+
+        $this->assertSame(2, AiEmbedding::count());
+    }
+
+    public function test_ai_index_command_is_idempotent(): void
+    {
+        $this->enableAi();
+
+        Http::fake([
+            '*embedContent*' => Http::response([
+                'embedding' => ['values' => [0.5, 0.5]],
+            ]),
+        ]);
+
+        Product::factory()->count(2)->create(['organization_id' => $this->buyerOrg->id]);
+
+        Artisan::call('jawara:ai-index-embeddings');
+        Artisan::call('jawara:ai-index-embeddings');
+
+        // Second run re-indexes nothing — upsert by (entity_type, entity_id).
+        $this->assertSame(2, AiEmbedding::count());
+    }
+
+    public function test_ai_index_command_skips_when_ai_unconfigured(): void
+    {
+        Product::factory()->count(2)->create(['organization_id' => $this->buyerOrg->id]);
+
+        $exitCode = Artisan::call('jawara:ai-index-embeddings');
+
+        $this->assertSame(0, $exitCode);
+        $this->assertSame(0, AiEmbedding::count());
     }
 
     /** Enables the Gemini driver for this test. */

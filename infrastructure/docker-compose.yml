@@ -7,6 +7,10 @@
 # Usage (on a Docker host):
 #   docker compose up -d
 #   docker compose exec app php artisan migrate --force --seed
+#
+# Services: app (php-fpm) · worker (queue) · scheduler (cron via
+# schedule:work) · reverb (websockets) · nginx (http) · frontend (Next.js).
+# TLS terminates in front of nginx (see docs/DEPLOYMENT.md).
 
 services:
   db:
@@ -60,6 +64,7 @@ services:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - app
+      - reverb
     restart: unless-stopped
 
   worker:
@@ -81,12 +86,56 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Scheduler: keeps quotations expiring + onboarding emails + AI embedding
+  # index running. `schedule:work` runs schedule:run every minute — no host
+  # cron needed in the Docker topology.
+  scheduler:
+    build:
+      context: ../backend
+      dockerfile: ../infrastructure/backend.Dockerfile
+    command: ["php", "artisan", "schedule:work"]
+    env_file: ../backend/.env
+    environment:
+      DB_HOST: db
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      REDIS_HOST: redis
+      SESSION_DRIVER: redis
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Laravel Reverb: realtime messaging (MessageSent events). nginx proxies
+  # /app/* here; the frontend connects with REVERB_* env values.
+  reverb:
+    build:
+      context: ../backend
+      dockerfile: ../infrastructure/backend.Dockerfile
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+    env_file: ../backend/.env
+    environment:
+      DB_HOST: db
+      CACHE_STORE: redis
+      REDIS_HOST: redis
+      REVERB_HOST: reverb
+      REVERB_PORT: 8080
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
   frontend:
     build:
       context: ../frontend
       dockerfile: ../infrastructure/frontend.Dockerfile
+      args:
+        # Compile-time inlined by Next.js — MUST come through build.args.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
     environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
       NODE_ENV: production
     ports:
       - "${FRONTEND_PORT:-3000}:3000"

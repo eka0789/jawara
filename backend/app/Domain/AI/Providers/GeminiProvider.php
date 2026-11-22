@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Log;
  */
 class GeminiProvider implements AiProvider
 {
-    private const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent';
+    private const MODEL_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/%s';
 
     public function key(): string
     {
@@ -63,7 +63,7 @@ class GeminiProvider implements AiProvider
         $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
             ->acceptJson()
             ->timeout(45)
-            ->post(sprintf(self::ENDPOINT, $model), $payload);
+            ->post(sprintf(self::MODEL_BASE, $model).':generateContent', $payload);
 
         if ($response->failed()) {
             Log::error('ai.gemini.request_failed', [
@@ -101,5 +101,46 @@ class GeminiProvider implements AiProvider
             outputTokens: (int) $response->json('usageMetadata.candidatesTokenCount', 0),
             model: $model,
         );
+    }
+
+    public function embed(string $text, string $taskType = 'RETRIEVAL_DOCUMENT'): array
+    {
+        $apiKey = (string) config('jawara.ai.key', '');
+        $model = (string) config('jawara.ai.embedding_model', 'gemini-embedding-001');
+
+        // Fail-closed: without credentials there is nothing to call.
+        if ($apiKey === '') {
+            Log::error('ai.gemini.key_missing');
+
+            throw AiUnavailableException::unconfigured();
+        }
+
+        $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
+            ->acceptJson()
+            ->timeout(30)
+            ->post(sprintf(self::MODEL_BASE, $model).':embedContent', [
+                'model' => 'models/'.$model,
+                'content' => ['parts' => [['text' => $text]]],
+                'taskType' => $taskType,
+            ]);
+
+        if ($response->failed()) {
+            Log::error('ai.gemini.embed_failed', [
+                'status' => $response->status(),
+                'body' => $response->json(),
+            ]);
+
+            throw AiUnavailableException::unreachable();
+        }
+
+        $values = $response->json('embedding.values');
+
+        if (! is_array($values) || $values === []) {
+            Log::error('ai.gemini.embed_empty');
+
+            throw AiUnavailableException::emptyCandidate();
+        }
+
+        return array_map(fn ($value): float => (float) $value, $values);
     }
 }

@@ -137,4 +137,58 @@ class GeminiProviderTest extends TestCase
 
         $this->provider->generate('system', [['role' => 'user', 'content' => 'halo']]);
     }
+
+    public function test_embed_returns_vector_and_sends_task_type(): void
+    {
+        config(['jawara.ai.embedding_model' => 'gemini-test']);
+
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'embedding' => ['values' => [0.1, -0.2, 0.3]],
+            ]),
+        ]);
+
+        $vector = $this->provider->embed('kopi robusta lampung', 'RETRIEVAL_QUERY');
+
+        $this->assertSame([0.1, -0.2, 0.3], $vector);
+
+        Http::assertSent(function ($request) {
+            $payload = $request->data();
+
+            return str_contains($request->url(), 'models/gemini-test:embedContent')
+                && $payload['taskType'] === 'RETRIEVAL_QUERY'
+                && $payload['content']['parts'][0]['text'] === 'kopi robusta lampung';
+        });
+    }
+
+    public function test_embed_throws_when_unconfigured(): void
+    {
+        config(['jawara.ai.key' => '']);
+
+        $this->expectException(AiUnavailableException::class);
+
+        $this->provider->embed('teks');
+    }
+
+    public function test_embed_throws_on_http_error(): void
+    {
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response(['error' => ['message' => 'boom']], 503),
+        ]);
+
+        $this->expectException(AiUnavailableException::class);
+
+        $this->provider->embed('teks');
+    }
+
+    public function test_embed_throws_on_missing_values(): void
+    {
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([]),
+        ]);
+
+        $this->expectException(AiUnavailableException::class);
+
+        $this->provider->embed('teks');
+    }
 }

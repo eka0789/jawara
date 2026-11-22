@@ -56,9 +56,21 @@ Monetisasi tidak mendahului proof-of-value. Fitur premium harus memberi manfaat 
 - [x] **Asisten JAWARA**: chat dashboard grounded pada katalog & direktori publik via `SearchService` (AD-10) — hanya data publik yang di-inject, references link chips dari entri DB nyata
 - [x] **Analisis Penawaran AI**: perbandingan quotation pada RFQ milik buyer sendiri (summary, insights per supplier, pertimbangan netral — bukan keputusan award); data privat org sendiri di-inject setelah verifikasi kepemilikan RFQ (AD-1), model dibatasi hanya memakai angka yang diberikan
 - [x] **AI Plan-Gated (monetisasi)**: kuota harian AI jadi entitlement plan (`ai_*` di plan_features, Free = default platform, Starter 2,5×, Professional 6×, Business 15×, Enterprise 25×; 0 menonaktifkan) via `EntitlementService` — frontend menampilkan CTA upgrade saat fitur dimatikan plan
+- [x] **Semantic Search (embeddings)**: `AiProvider::embed` (gemini-embedding-001), tabel `ai_embeddings` (JSON vektor, cosinus PHP), command terjadwal `jawara:ai-index-embeddings` (nightly 02:30, no-op aman saat AI off), fallback semantik Asisten saat keyword FULLTEXT meleset — entitas selalu diverifikasi ulang published sehingga embedding basi tidak pernah tampil
 - [x] **Frontend**: halaman `/dashboard/org/[orgId]/assistant`, panel "Draft dengan AI" di RfqManager, tombol "Tulis dengan AI" di CatalogManager, panel "Analisis dengan AI" di detail RFQ; affordance AI otomatis disembunyikan saat fitur nonaktif
 
-**Total: 110 test backend hijau (termasuk 26 test AI: kuota plan-aware, cross-tenant, rank gate, fail-closed), 34 route frontend.**
+## Production Hardening (audit 2026-11-22) — ✅ SELESAI
+
+- [x] **BLOCKER**: disk `private` terkonfigurasi (verifikasi dokumen & lampiran chat sebelumnya 500 di produksi)
+- [x] **BLOCKER**: config/route cache pindah ke runtime entrypoint Docker (tidak lagi bake env kosong saat build)
+- [x] **BLOCKER**: `NEXT_PUBLIC_API_URL`/`NEXT_PUBLIC_APP_URL` via build.args (sebelumnya image produksi manggil localhost)
+- [x] Throttle default `throttle:api` 60/menit/user untuk seluruh surface authenticated (sebelumnya write endpoints tanpa throttle)
+- [x] `config/broadcasting.php` dibuat (Reverb sebelumnya diam-diam mati); service `reverb` + `scheduler` di compose; websocket location di nginx
+- [x] `.env.production.example` dilengkapi (Xendit, Reverb, Meilisearch, AI embedding, DB MariaDB konsisten)
+- [x] Health endpoint menambah queue state (pending/failed jobs); backup script mendukung bare-metal + Docker; DEPLOYMENT.md jadi runbook lengkap (TLS, smoke test, off-box backup, go-live checklist)
+- [x] Audit log `billing.subscription_subscribe` (AD-12); API key duplikat frontend disatukan ke `lib/api.ts`
+
+**Total: 125 test backend hijau (392 assertions, termasuk 42 test AI/semantic: kuota plan-aware, cross-tenant, rank gate, fail-closed, embeddings), 34 route frontend.**
 
 ## Roadmap lanjutan
 

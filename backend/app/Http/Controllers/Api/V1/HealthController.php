@@ -11,8 +11,9 @@ class HealthController extends Controller
     /**
      * GET /api/v1/health
      *
-     * Reports application, database, and cache health. Used by monitoring
-     * and deployment health checks (docs/DEPLOYMENT.md).
+     * Reports application, database, and cache health plus queue state
+     * (informational — pending/failed counts, not a hard gate). Used by
+     * monitoring and deployment health checks (docs/DEPLOYMENT.md).
      */
     public function __invoke(): JsonResponse
     {
@@ -27,6 +28,7 @@ class HealthController extends Controller
         return response()->json([
             'status' => $healthy ? 'ok' : 'degraded',
             'checks' => $checks,
+            'queue' => $this->queueState(),
             'time' => now()->toIso8601String(),
         ], $healthy ? 200 : 503);
     }
@@ -50,6 +52,25 @@ class HealthController extends Controller
             return cache()->get('health_probe') === true ? 'ok' : 'fail';
         } catch (\Throwable) {
             return 'fail';
+        }
+    }
+
+    /**
+     * Queue visibility for monitoring: pending jobs + failed jobs. Never
+     * fails the health check by itself — a non-empty backlog is an alerting
+     * signal, not an outage.
+     *
+     * @return array{pending_jobs: int, failed_jobs: int}|null
+     */
+    private function queueState(): ?array
+    {
+        try {
+            return [
+                'pending_jobs' => (int) DB::table('jobs')->count(),
+                'failed_jobs' => (int) DB::table('failed_jobs')->count(),
+            ];
+        } catch (\Throwable) {
+            return null;
         }
     }
 }

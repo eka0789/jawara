@@ -34,7 +34,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/password/reset', [AuthController::class, 'resetPassword']);
     });
 
-    Route::middleware('auth:sanctum')->group(function () {
+    // Audit HIGH: default throttle for the whole authenticated surface
+    // (60/min/user); stricter limiters stack where configured.
+    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         // Notifications are user-scoped, not organization-scoped (FR-7).
         Route::get('/notifications', [NotificationController::class, 'index']);
         Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);

@@ -83,5 +83,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('ai', function (Request $request) {
             return Limit::perMinute(10)->by('ai|'.($request->user()?->getAuthIdentifier() ?? $request->ip()));
         });
+
+        // Audit HIGH: every authenticated write was previously unthrottled —
+        // a stolen session/PAT could write (and fan out sync mail/broadcast)
+        // at wire speed. Default cap for the whole sanctum surface; stricter
+        // limiters (ai, inquiry) stack on top where configured.
+        RateLimiter::for('api', function (Request $request) {
+            return Limit::perMinute(60)->by($request->user()?->getAuthIdentifier() ?? $request->ip());
+        });
     }
 }

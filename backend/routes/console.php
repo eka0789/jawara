@@ -10,3 +10,6 @@ Schedule::command('quotations:expire')->dailyAt('01:00');
 
 // Tier 3: email onboarding sequence (day 1/3/7), daily at 07:00.
 Schedule::command('jawara:send-onboarding-emails')->dailyAt('07:00');
+
+// Tier 5: semantic search index refresh. No-ops when AI is not configured.
+Schedule::command('jawara:ai-index-embeddings')->dailyAt('02:30');

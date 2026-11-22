@@ -28,4 +28,15 @@ interface AiProvider
      * @throws AiUnavailableException when the provider cannot serve the request
      */
     public function generate(string $systemPrompt, array $messages, ?array $schema = null, array $options = []): AiResult;
+
+    /**
+     * Embeds one text into a vector (semantic search / retrieval grounding).
+     * $taskType tunes the embedding for its purpose (document indexing vs
+     * query embedding) — provider-specific, ignored by drivers without it.
+     *
+     * @return array<int, float>
+     *
+     * @throws AiUnavailableException when the provider cannot serve the request
+     */
+    public function embed(string $text, string $taskType = 'RETRIEVAL_DOCUMENT'): array;
 }

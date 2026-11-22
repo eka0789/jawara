@@ -13,6 +13,7 @@ return [
         'driver' => env('AI_PROVIDER', 'null'),   // null|gemini
         'key' => env('GEMINI_API_KEY', ''),
         'model' => env('AI_MODEL', 'gemini-2.5-flash'),
+        'embedding_model' => env('AI_EMBEDDING_MODEL', 'gemini-embedding-001'),
         // Daily per-organization generation allowances (ledger: ai_usage).
         // A feature with quota 0 (or missing) is treated as disabled.
         'quotas' => [

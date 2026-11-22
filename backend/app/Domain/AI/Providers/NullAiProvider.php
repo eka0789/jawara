@@ -23,4 +23,9 @@ class NullAiProvider implements AiProvider
     {
         throw AiUnavailableException::unconfigured();
     }
+
+    public function embed(string $text, string $taskType = 'RETRIEVAL_DOCUMENT'): array
+    {
+        throw AiUnavailableException::unconfigured();
+    }
 }

@@ -1,7 +1,9 @@
 // API client for the JAWARA backend (docs/API_CONTRACT.md).
 // AD-7: cookie-based Sanctum SPA auth — credentials are always included.
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+// Exported for the few places that need raw fetch (multipart uploads);
+// NEXT_PUBLIC_* is compile-time inlined, so this is the single source.
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export class ApiError extends Error {
   status: number;

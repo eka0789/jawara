@@ -13,7 +13,7 @@ import {
   StatusBadge,
   textareaClass,
 } from "@/components/ui";
-import { api, ApiError } from "@/lib/api";
+import { API_URL, api, ApiError } from "@/lib/api";
 
 interface Profile {
   id: string | null;
@@ -103,7 +103,7 @@ export function ProfileManager({ orgId }: { orgId: string }) {
   const submitVerification = useMutation({
     mutationFn: async (formData: FormData) => {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/api/v1/businesses/profile/verification`,
+        `${API_URL}/api/v1/businesses/profile/verification`,
         {
           method: "POST",
           credentials: "include",

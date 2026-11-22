@@ -13,11 +13,13 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --prefer-dist --no-interaction --no-progress
 
 COPY . .
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress \
-    && php artisan config:cache --no-ansi || true \
-    && php artisan route:cache --no-ansi || true
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 
-RUN chown -R www-data:www-data storage bootstrap/cache
+# Runtime-only caches: config:cache runs in docker/entrypoint.sh when the
+# container starts (env vars exist then) — never at build time.
+RUN chown -R www-data:www-data storage bootstrap/cache \
+    && chmod +x docker/entrypoint.sh
 
 EXPOSE 9000
+ENTRYPOINT ["/var/www/html/docker/entrypoint.sh"]
 CMD ["php-fpm"]

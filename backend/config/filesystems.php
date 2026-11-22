@@ -38,6 +38,17 @@ return [
             'report' => false,
         ],
 
+        // AD-11: non-public storage for verification documents and chat
+        // attachments. Never served directly — downloads stream through
+        // authorized controllers only. Shares the local root; the difference
+        // is this disk has no public URL and no `serve` capability.
+        'private' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private'),
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

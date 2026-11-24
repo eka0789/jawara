@@ -15,6 +15,9 @@ class Quotation extends Model
 {
     use BelongsToOrganization, HasFactory, HasUuids, SoftDeletes;
 
+    /** AD-1: quotations are owned by the supplier side (multi-sided document). */
+    protected string $organizationForeignKey = 'supplier_organization_id';
+
     protected $fillable = [
         'rfq_id',
         'supplier_organization_id',

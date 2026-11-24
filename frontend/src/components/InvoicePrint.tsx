@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { formatDate, formatRupiah, STATUS_LABELS } from "@/lib/format";
 
 interface Invoice {

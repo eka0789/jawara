@@ -38,14 +38,13 @@ function Stars({ value }: { value: number }) {
 
 interface ProfileTrustProps {
   slug: string;
-  organizationName: string;
 }
 
 // Tier 1 trust widgets (audit feature plan): rating + reviews + follow.
 // Anonymous visitors see everything read-only; logged-in users can follow
 // and write one review per business.
 
-export function ProfileTrustWidgets({ slug, organizationName }: ProfileTrustProps) {
+export function ProfileTrustWidgets({ slug }: ProfileTrustProps) {
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [rating, setRating] = useState(5);
@@ -235,12 +234,12 @@ export function ProfileTrustWidgets({ slug, organizationName }: ProfileTrustProp
         </p>
       )}
 
-      <ReviewsList slug={slug} reviews={reviews.data?.data ?? []} />
+      <ReviewsList reviews={reviews.data?.data ?? []} />
     </div>
   );
 }
 
-function ReviewsList({ slug, reviews }: { slug: string; reviews: Review[] }) {
+function ReviewsList({ reviews }: { reviews: Review[] }) {
   if (reviews.length === 0) return null;
 
   return (

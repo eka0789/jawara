@@ -21,7 +21,10 @@ class InviteMemberAction
     public function execute(Organization $organization, User $invitedBy, string $email, Role $role, OrganizationMember $actor): OrganizationInvitation
     {
         if ($role->scope === 'platform') {
-            throw new \InvalidArgumentException('Platform roles are managed by the platform, not organization owners.');
+            // Audit 2026-11-24: sebelumnya InvalidArgumentException — tidak
+            // ditangkap controller (hanya DomainException) sehingga 500.
+            // Sama seperti ChangeMemberRoleAction: pelanggaran aturan domain.
+            throw new \DomainException('Peran platform tidak dapat diatur dari konteks organisasi.');
         }
 
         // C4 (audit 2026-11-21): same rank ceiling as role-change — an Admin

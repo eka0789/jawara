@@ -197,7 +197,7 @@ function ProfileBody({ company }: { company: CompanyProfile }) {
 
       {/* Tier 1 trust widgets: rating, reviews, follow */}
       <div className="mx-auto max-w-5xl px-4 pb-10 sm:px-6">
-        <ProfileTrustWidgets slug={company.slug} organizationName={company.display_name} />
+        <ProfileTrustWidgets slug={company.slug} />
       </div>
 
       {/* FR-8 gap closure: laporan profil ke moderator (sisi admin resolve sudah ada). */}

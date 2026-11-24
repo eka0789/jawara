@@ -29,7 +29,20 @@ class Product extends Model
         'price_visibility',
         'stock_quantity',
         'status',
+        // Audit 2026-11-24: featured listing admin-managed. Tanpa entri ini
+        // mass-assignment membuang nilainya secara senyap → featured admin 500
+        // dan katalog publik tidak pernah bisa mengunggulkan produk.
+        'featured_until',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            // Diperlukan oleh PublicCatalogController (`isFuture()`) dan
+            // AdminController (`toIso8601String()`).
+            'featured_until' => 'datetime',
+        ];
+    }
 
     /** @return BelongsTo<ProductCategory, $this> */
     public function category(): BelongsTo

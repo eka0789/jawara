@@ -2341,6 +2341,72 @@ parameters:
 			path: tests/Feature/Api/V1/AuditFixesTest.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\Organization\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 8
+			path: tests/Feature/Api/V1/AuditRegressionTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Organization\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Organization\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 7
+			path: tests/Feature/Api/V1/AuditRegressionTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AuditRegressionTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AuditRegressionTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\AuditLog\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AuditRegressionTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Organization\:\:firstOrCreate\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AuditRegressionTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:create\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AuditRegressionTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\OrganizationMember\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AuditRegressionTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Quotation\:\:firstOrFail\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AuditRegressionTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Rfq\:\:findOrFail\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Feature/Api/V1/AuditRegressionTest.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\Role\:\:where\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: tests/Feature/Api/V1/AuditRegressionTest.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\Organization\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Organization\>\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 1

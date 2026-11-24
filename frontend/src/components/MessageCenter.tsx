@@ -122,7 +122,7 @@ export function MessageCenter({
     const echo = getEcho();
     if (!echo || !conversationId) return;
 
-    const channel = echo.private(`conversation.${conversationId}`).listen(
+    echo.private(`conversation.${conversationId}`).listen(
       "MessageSent",
       () => {
         queryClient.invalidateQueries({

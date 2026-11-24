@@ -37,3 +37,7 @@ Thumbs.db
 # Logs
 npm-debug.log*
 *.log
+
+# QA evidence lokal (screenshot/skrip probe) — catatan durabel ada di docs/AUDIT-*.md
+gui-test-screenshots/
+.zcode/

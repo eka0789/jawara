@@ -138,10 +138,12 @@ class DirectoryApiTest extends TestCase
         $organization = Organization::factory()->create();
         $this->makeOwner($user, $organization, 'member');
 
+        // Audit 2026-11-24: penolakan peran = 403 (otorisasi), bukan 422
+        // (validasi) — amplop 422 menyamarkan bahwa ini gate izin.
         $this->actingAs($user, 'sanctum')->putJson('/api/v1/businesses/profile', [
             'display_name' => 'Tidak Boleh',
         ], ['X-Organization-Id' => $organization->id])
-            ->assertUnprocessable();
+            ->assertForbidden();
     }
 
     public function test_verification_document_is_stored_on_private_disk(): void

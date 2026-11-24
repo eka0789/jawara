@@ -45,7 +45,9 @@ class BusinessProfileController extends Controller
         $membership = $request->attributes->get('membership');
 
         if (! in_array($membership->role->slug, ['organization-owner', 'organization-admin', 'business-manager'], true)) {
-            throw ValidationException::withMessages(['profile' => 'Peran Anda tidak dapat mengelola profil bisnis.']);
+            // Audit 2026-11-24: ini penolakan OTORISASI, bukan validasi input —
+            // 403 (sebelumnya ValidationException → amplop 422 yang menyesatkan).
+            abort(403, 'Peran Anda tidak dapat mengelola profil bisnis.');
         }
 
         $profile = $action->execute($organization, $request->validated());
@@ -59,7 +61,7 @@ class BusinessProfileController extends Controller
         $membership = $request->attributes->get('membership');
 
         if (! in_array($membership->role->slug, ['organization-owner', 'organization-admin', 'business-manager'], true)) {
-            throw ValidationException::withMessages(['logo' => 'Peran Anda tidak dapat mengelola profil bisnis.']);
+            abort(403, 'Peran Anda tidak dapat mengelola profil bisnis.');
         }
 
         $request->validate([
